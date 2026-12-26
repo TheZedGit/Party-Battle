@@ -1,0 +1,540 @@
+import 'dart:async';
+import 'package:clock/clock.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+
+import 'game.dart';
+import 'lobby.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final deck = Deck.fromJson(
+    await rootBundle.loadString('content/el/wordplay.json'),
+  );
+  runApp(PartyBattle(deck: deck));
+}
+
+class PartyBattle extends StatefulWidget {
+  const PartyBattle({super.key, required this.deck});
+  final Deck deck;
+  @override
+  State<PartyBattle> createState() => _PartyBattleState();
+}
+
+class _PartyBattleState extends State<PartyBattle> {
+  Widget? match;
+  ThemeData theme(Brightness b) {
+    final dark = b == Brightness.dark;
+    return ThemeData(
+      brightness: b,
+      colorSchemeSeed: const Color(0xff6331c6),
+      scaffoldBackgroundColor: Color(dark ? 0xff120e21 : 0xfff7f5fc),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: const Color(0xff6331c6),
+          foregroundColor: Colors.white,
+          minimumSize: const Size(64, 54),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'Party Battle',
+    debugShowCheckedModeBanner: false,
+    locale: const Locale('el'),
+    supportedLocales: const [Locale('el')],
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    theme: theme(Brightness.light),
+    darkTheme: theme(Brightness.dark),
+    home:
+        match ??
+        Lobby(
+          deck: widget.deck,
+          onStart: (categories, profile, teams, players) {
+            setState(
+              () => match = TableGame(
+                game: MatchGame(widget.deck, categories, profile),
+                teams: teams,
+                players: players,
+                onExit: () => setState(() => match = null),
+              ),
+            );
+          },
+        ),
+  );
+}
+
+enum _Stage { handoff, ready, countdown, playing, review, result }
+
+const _labels = {
+  Outcome.correct: 'Σωστό',
+  Outcome.pass: 'Πάσο',
+  Outcome.violation: 'Παράβαση',
+  Outcome.timeout: 'Λήξη',
+};
+
+class TableGame extends StatefulWidget {
+  const TableGame({
+    super.key,
+    required this.game,
+    required this.teams,
+    required this.players,
+    required this.onExit,
+  });
+  final MatchGame game;
+  final List<String> teams;
+  final List<List<String>> players;
+  final VoidCallback onExit;
+  @override
+  State<TableGame> createState() => _TableGameState();
+}
+
+class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
+  MatchGame get g => widget.game;
+  _Stage phase = _Stage.handoff;
+  int level = 2, count = 3;
+  final watch = clock.stopwatch();
+  Timer? timer;
+  bool hidden = false;
+  final changes = <int, Outcome>{};
+  final approvals = <int>{};
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    watch.stop();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed &&
+        !hidden &&
+        phase != _Stage.result) {
+      watch.stop();
+      setState(() => hidden = true);
+    }
+  }
+
+  void begin() {
+    if (phase != _Stage.ready || hidden) return;
+    timer?.cancel();
+    watch
+      ..reset()
+      ..start();
+    setState(() {
+      phase = _Stage.countdown;
+      count = 3;
+    });
+    timer = Timer.periodic(
+      const Duration(milliseconds: 100),
+      (_) => syncTime(),
+    );
+  }
+
+  void syncTime([Outcome? action, WordCard? displayed]) {
+    if (phase != _Stage.countdown && phase != _Stage.playing) return;
+    if (action != null && !identical(displayed, g.current)) return;
+    if (hidden) return;
+    final sec = watch.elapsed.inSeconds;
+    if (sec < 3) {
+      if (count != 3 - sec) setState(() => count = 3 - sec);
+      return;
+    }
+    final before = g.remaining;
+    final started = phase == _Stage.countdown;
+    if (started) {
+      g.start(level);
+      phase = _Stage.playing;
+    }
+    g.tick(sec - 3);
+    if (g.playing && action != null) g.mark(action);
+    if (!g.playing) {
+      watch.stop();
+      timer?.cancel();
+      phase = _Stage.review;
+    }
+    if (started || before != g.remaining || action != null || !g.playing)
+      setState(() {});
+  }
+
+  void confirm() {
+    for (final e in changes.entries) {
+      g.correct(e.key, e.value);
+    }
+    changes.clear();
+    approvals.clear();
+    g.confirm();
+    setState(() {
+      phase = g.finished ? _Stage.result : _Stage.handoff;
+      level = 2;
+    });
+  }
+
+  Widget title(String text) => Text(
+    text,
+    textAlign: TextAlign.center,
+    style: const TextStyle(
+      fontSize: 30,
+      fontWeight: FontWeight.w900,
+      letterSpacing: -.8,
+    ),
+  );
+  Widget note(String text) => Text(
+    text,
+    textAlign: TextAlign.center,
+    style: const TextStyle(
+      fontSize: 16,
+      height: 1.4,
+      fontWeight: FontWeight.w600,
+    ),
+  );
+  Widget action(String label, VoidCallback? fn) =>
+      FilledButton(onPressed: fn, child: Text(label));
+  Widget sheet(List<Widget> children) => Center(
+    child: SingleChildScrollView(
+      key: ValueKey(phase),
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children
+            .map(
+              (w) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: w,
+              ),
+            )
+            .toList(),
+      ),
+    ),
+  );
+  Widget scores() => Row(
+    children: [
+      for (int i = 0; i < 2; i++)
+        Expanded(
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                children: [note(widget.teams[i]), title('${g.scores[i]}')],
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
+  Widget board() {
+    if (hidden)
+      return sheet([
+        const Icon(Icons.lock_outline, size: 48),
+        title('Σε παύση'),
+        note('Επίστρεψε το κινητό στον παίκτη.'),
+        action('Συνέχεια', () {
+          setState(() => hidden = false);
+          if (phase == _Stage.playing || phase == _Stage.countdown)
+            watch.start();
+        }),
+      ]);
+    if (phase == _Stage.result) {
+      final diff = g.scores[0] - g.scores[1];
+      return sheet([
+        const Icon(
+          Icons.emoji_events_rounded,
+          size: 82,
+          color: Color(0xffefac28),
+        ),
+        note('WORDPLAY  /  ΤΕΛΙΚΟ ΣΚΟΡ'),
+        title(
+          diff == 0 ? 'Ισοπαλία!' : 'Νίκη • ${widget.teams[diff > 0 ? 0 : 1]}',
+        ),
+        scores(),
+        action('Νέα παρτίδα', widget.onExit),
+      ]);
+    }
+    final team = widget.teams[g.team];
+    final player = widget.players[g.team][g.turn ~/ 2];
+    switch (phase) {
+      case _Stage.handoff:
+        return sheet([
+          note('WORDPLAY   •   ${g.turn + 1} / 4'),
+          scores(),
+          const Icon(Icons.phone_iphone_rounded, size: 60),
+          note('Δώσε το κινητό στον παίκτη'),
+          title(player),
+          note(team),
+          action('Έτοιμος', () => setState(() => phase = _Stage.ready)),
+          TextButton(
+            onPressed: exit,
+            child: const Text('Έξοδος από την παρτίδα'),
+          ),
+        ]);
+      case _Stage.ready:
+        return sheet([
+          note('$team  •  $player'),
+          title('Διάλεξε επίπεδο'),
+          for (int i = 1; i <= 3; i++)
+            ChoiceChip(
+              showCheckmark: true,
+              label: Text(
+                "${['Easy', 'Medium', 'Hard'][i - 1]}   ·   ${2 * i + 1} απαγορεύσεις   ·   +$i",
+              ),
+              selected: level == i,
+              onSelected: (_) => setState(() => level = i),
+            ),
+          note(
+            '60″  •  Από το τρίτο πάσο −3″ κάθε φορά.\nΜόνο εσύ και ο κριτής βλέπετε την κάρτα. Με εκφώνηση οθόνης, βάλε ακουστικά.',
+          ),
+          action('Έναρξη', begin),
+        ]);
+      case _Stage.countdown:
+        return Center(
+          child: Text(
+            '$count',
+            style: const TextStyle(
+              fontWeight: FontWeight.w900,
+              fontSize: 124,
+              color: Color(0xff9865ed),
+            ),
+          ),
+        );
+      case _Stage.playing:
+        return playing();
+      case _Stage.review:
+        final proposed = [
+          for (int i = 0; i < g.entries.length; i++)
+            changes[i] ?? g.entries[i].outcome,
+        ];
+        return sheet([
+          note(team),
+          title('Ανασκόπηση'),
+          note(
+            "+${proposed.where((e) => e == Outcome.correct).length * level} πόντοι   •   ${g.passes} πάσο",
+          ),
+          note('Ο κριτής μπορεί να αλλάξει το αποτέλεσμα κάθε κάρτας.'),
+          for (int i = 0; i < g.entries.length; i++)
+            Row(
+              children: [
+                Expanded(child: Text(g.entries[i].card.target)),
+                DropdownButton<Outcome>(
+                  value: proposed[i],
+                  items: [
+                    for (final o in Outcome.values)
+                      if (o != Outcome.timeout || g.entries[i].outcome == o)
+                        DropdownMenuItem(value: o, child: Text(_labels[o]!)),
+                  ],
+                  onChanged: (v) {
+                    if (v == null) return;
+                    setState(() {
+                      approvals.clear();
+                      if (v == g.entries[i].outcome) {
+                        changes.remove(i);
+                      } else {
+                        changes[i] = v;
+                      }
+                    });
+                  },
+                ),
+              ],
+            ),
+          if (changes.isNotEmpty) ...[
+            note(
+              'Οι διορθώσεις αλλάζουν μόνο τους πόντους. Απαιτείται συμφωνία των αρχηγών.',
+            ),
+            for (int i = 0; i < 2; i++)
+              CheckboxListTile(
+                value: approvals.contains(i),
+                onChanged: (v) => setState(() {
+                  if (v == true) {
+                    approvals.add(i);
+                  } else {
+                    approvals.remove(i);
+                  }
+                }),
+                title: Text(widget.teams[i]),
+              ),
+          ],
+          action(
+            'Κλείδωμα σκορ',
+            changes.isEmpty || approvals.length == 2 ? confirm : null,
+          ),
+        ]);
+      case _Stage.result:
+        throw StateError('Result already rendered');
+    }
+  }
+
+  Future<void> exit() async {
+    final leave = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Τέλος παρτίδας;'),
+        content: const Text('Το σκορ θα χαθεί.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Άκυρο'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Έξοδος'),
+          ),
+        ],
+      ),
+    );
+    if (leave == true && mounted) widget.onExit();
+  }
+
+  Widget playing() {
+    final c = g.current!;
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  widget.teams[g.team],
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
+                ),
+              ),
+              title('${g.remaining}″'),
+              Expanded(child: note('+${g.points}')),
+            ],
+          ),
+          const SizedBox(height: 10),
+          LinearProgressIndicator(
+            value: g.remaining / 60,
+            minHeight: 7,
+            borderRadius: BorderRadius.circular(8),
+            color: g.remaining <= 10
+                ? Colors.deepOrange
+                : const Color(0xff9865ed),
+          ),
+          Expanded(
+            child: Center(
+              child: SingleChildScrollView(
+                key: ValueKey(c.target),
+                child: Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.symmetric(vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 20,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xff241e36),
+                    borderRadius: BorderRadius.circular(28),
+                  ),
+                  child: DefaultTextStyle.merge(
+                    style: const TextStyle(color: Colors.white),
+                    child: Column(
+                      children: [
+                        Text(
+                          categoryLabels[c.category] ?? c.category,
+                          style: const TextStyle(
+                            color: Color(0xffbd9bff),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        title(c.target),
+                        if (c.sense != null) Text(c.sense!),
+                        const Divider(height: 32, color: Color(0xff534868)),
+                        const Text(
+                          'ΜΗΝ ΠΕΙΣ',
+                          style: TextStyle(
+                            color: Color(0xffff9bcd),
+                            letterSpacing: 2,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            for (final word in c.forbidden)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 8,
+                                ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(14),
+                                  color: const Color(0xff403653),
+                                ),
+                                child: Text(
+                                  word,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 18,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          action('Σωστό', () => syncTime(Outcome.correct, c)),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => syncTime(Outcome.pass, c),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 50),
+                  ),
+                  child: Text(g.passes < 2 ? 'Πάσο' : 'Πάσο −3″'),
+                ),
+              ),
+              Expanded(
+                child: TextButton(
+                  onPressed: () => syncTime(Outcome.violation, c),
+                  child: const Text('Παράβαση'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 580),
+          child: board(),
+        ),
+      ),
+    ),
+  );
+}

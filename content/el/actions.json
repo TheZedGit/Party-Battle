@@ -1,0 +1,511 @@
+{
+  "version": 1,
+  "source": "PB-original-01",
+  "locale": "el",
+  "scope": "Universal",
+  "period": "Timeless",
+  "cards": [
+    {
+      "id": "el-ch-1",
+      "game": "Charades",
+      "category": "Everyday Life",
+      "variant": "Classic",
+      "action": "Σιδερώνεις ένα πουκάμισο",
+      "accepted": [
+        "Σιδερώνεις ένα πουκάμισο",
+        "σιδερώνω ρούχα"
+      ],
+      "seatedAction": "Κάνε ότι περνάς σίδερο πάνω από μανίκι στο τραπέζι."
+    },
+    {
+      "id": "el-ch-2",
+      "game": "Charades",
+      "category": "Food & Drinks",
+      "variant": "Classic",
+      "action": "Στύβεις πορτοκάλια",
+      "accepted": [
+        "Στύβεις πορτοκάλια",
+        "φτιάχνω χυμό πορτοκάλι"
+      ],
+      "seatedAction": "Μιμήσου το κόψιμο και το στύψιμο στο ύψος της μέσης."
+    },
+    {
+      "id": "el-ch-3",
+      "game": "Charades",
+      "category": "Sports",
+      "variant": "Classic",
+      "action": "Παίζεις πινγκ πονγκ",
+      "accepted": [
+        "Παίζεις πινγκ πονγκ",
+        "παίζω επιτραπέζια αντισφαίριση"
+      ],
+      "seatedAction": "Δείξε μικρή ρακέτα και εναλλάξ χτυπήματα με τον καρπό."
+    },
+    {
+      "id": "el-ch-4",
+      "game": "Charades",
+      "category": "Everyday Life",
+      "variant": "Classic",
+      "action": "Βουρτσίζεις τα δόντια σου",
+      "accepted": [
+        "Βουρτσίζεις τα δόντια σου",
+        "πλένω τα δόντια μου"
+      ],
+      "seatedAction": "Μιμήσου το άνοιγμα της οδοντόκρεμας και το βούρτσισμα."
+    },
+    {
+      "id": "el-ch-5",
+      "game": "Charades",
+      "category": "Food & Drinks",
+      "variant": "Modifier",
+      "action": "Τυλίγεις μακαρόνια σε πιρούνι",
+      "accepted": [
+        "Τυλίγεις μακαρόνια σε πιρούνι",
+        "τρώω μακαρόνια με πιρούνι"
+      ],
+      "seatedAction": "Κάνε περιστροφές καρπού πάνω από νοητό πιάτο.",
+      "modifier": "Σε πολύ αργή κίνηση"
+    },
+    {
+      "id": "el-ch-6",
+      "game": "Charades",
+      "category": "Sports",
+      "variant": "Modifier",
+      "action": "Σουτάρεις σε μπασκέτα",
+      "accepted": [
+        "Σουτάρεις σε μπασκέτα",
+        "ρίχνω βολές στο μπάσκετ"
+      ],
+      "seatedAction": "Μιμήσου ντρίμπλα και σουτ με τα χέρια.",
+      "modifier": "Σαν ρομπότ"
+    },
+    {
+      "id": "el-ch-7",
+      "game": "Charades",
+      "category": "Everyday Life",
+      "variant": "Plot Twist",
+      "action": "Ανοίγεις ομπρέλα",
+      "accepted": [
+        "Ανοίγεις ομπρέλα",
+        "κρατάω ομπρέλα"
+      ],
+      "seatedAction": "Κάνε ότι κρατάς τη λαβή και δείξε το γύρισμα με τις παλάμες.",
+      "twist": "Ο αέρας γυρίζει την ομπρέλα ανάποδα",
+      "twistAccepted": [
+        "Ο αέρας γυρίζει την ομπρέλα ανάποδα",
+        "αναποδογυρίζει η ομπρέλα"
+      ]
+    },
+    {
+      "id": "el-ch-8",
+      "game": "Charades",
+      "category": "Food & Drinks",
+      "variant": "Plot Twist",
+      "action": "Τρως παγωτό σε χωνάκι",
+      "accepted": [
+        "Τρως παγωτό σε χωνάκι",
+        "γλείφω ένα χωνάκι παγωτό"
+      ],
+      "seatedAction": "Κράτα νοητό χωνάκι και παρακολούθησε με τα μάτια την πτώση.",
+      "twist": "Η μπάλα του παγωτού πέφτει κάτω",
+      "twistAccepted": [
+        "Η μπάλα του παγωτού πέφτει κάτω",
+        "πέφτει το παγωτό"
+      ]
+    },
+    {
+      "id": "el-ch-9",
+      "game": "Charades",
+      "category": "Sports",
+      "variant": "Plot Twist",
+      "action": "Παίζεις τένις",
+      "accepted": [
+        "Παίζεις τένις",
+        "κάνω σερβίς στο τένις"
+      ],
+      "seatedAction": "Μιμήσου τη ρακέτα και έπειτα δύο κομμάτια της στα χέρια.",
+      "twist": "Η ρακέτα σπάει στα δύο",
+      "twistAccepted": [
+        "Η ρακέτα σπάει στα δύο",
+        "σπάει η ρακέτα"
+      ]
+    },
+    {
+      "id": "el-ch-10",
+      "game": "Charades",
+      "category": "Everyday Life",
+      "variant": "Plot Twist",
+      "action": "Λούζεις τα μαλλιά σου",
+      "accepted": [
+        "Λούζεις τα μαλλιά σου",
+        "βάζω σαμπουάν"
+      ],
+      "seatedAction": "Τρίψε το κεφάλι και δείξε με το χέρι ότι η ροή σταμάτησε.",
+      "twist": "Κόβεται το νερό",
+      "twistAccepted": [
+        "Κόβεται το νερό",
+        "σταματά να τρέχει νερό"
+      ]
+    },
+    {
+      "id": "el-ts-1",
+      "game": "Ten Seconds",
+      "profile": "Casual",
+      "category": "Everyday Life",
+      "prompt": "Πες τρία αντικείμενα που βρίσκεις σε γραφείο.",
+      "validityRule": "Συνήθη αντικείμενα σε χώρο γραφείου",
+      "examples": [
+        "στυλό",
+        "μολύβι",
+        "τετράδιο",
+        "υπολογιστής",
+        "συρραπτικό"
+      ]
+    },
+    {
+      "id": "el-ts-2",
+      "game": "Ten Seconds",
+      "profile": "Casual",
+      "category": "Food & Drinks",
+      "prompt": "Πες τρία φρούτα.",
+      "validityRule": "Φρούτα με τη μαγειρική έννοια",
+      "examples": [
+        "μήλο",
+        "αχλάδι",
+        "ροδάκινο",
+        "πορτοκάλι",
+        "κεράσι"
+      ]
+    },
+    {
+      "id": "el-ts-3",
+      "game": "Ten Seconds",
+      "profile": "Casual",
+      "category": "Sports",
+      "prompt": "Πες τρία αθλήματα με μπάλα.",
+      "validityRule": "Η μπάλα αποτελεί μέρος του κανονικού παιχνιδιού",
+      "examples": [
+        "ποδόσφαιρο",
+        "μπάσκετ",
+        "βόλεϊ",
+        "τένις",
+        "χάντμπολ"
+      ]
+    },
+    {
+      "id": "el-ts-4",
+      "game": "Ten Seconds",
+      "profile": "Casual",
+      "category": "Everyday Life",
+      "prompt": "Πες τρία ρούχα.",
+      "validityRule": "Ενδύματα χωρίς υποδήματα ή αξεσουάρ",
+      "examples": [
+        "παντελόνι",
+        "φούστα",
+        "πουκάμισο",
+        "φόρεμα",
+        "μπλούζα"
+      ]
+    },
+    {
+      "id": "el-ts-5",
+      "game": "Ten Seconds",
+      "profile": "Casual",
+      "category": "Food & Drinks",
+      "prompt": "Πες τρία λαχανικά.",
+      "validityRule": "Λαχανικά με τη μαγειρική έννοια",
+      "examples": [
+        "καρότο",
+        "λάχανο",
+        "μαρούλι",
+        "αγγούρι",
+        "κολοκύθι"
+      ]
+    },
+    {
+      "id": "el-ts-6",
+      "game": "Ten Seconds",
+      "profile": "Casual",
+      "category": "Sports",
+      "prompt": "Πες τρία αντικείμενα αθλητικού εξοπλισμού.",
+      "validityRule": "Φορητός εξοπλισμός άθλησης",
+      "examples": [
+        "ρακέτα",
+        "μπάλα",
+        "βαράκι",
+        "στρώμα",
+        "σχοινάκι"
+      ]
+    },
+    {
+      "id": "el-ts-7",
+      "game": "Ten Seconds",
+      "profile": "Casual",
+      "category": "Everyday Life",
+      "prompt": "Πες τρία έπιπλα.",
+      "validityRule": "Κινητά έπιπλα σπιτιού",
+      "examples": [
+        "καρέκλα",
+        "τραπέζι",
+        "καναπές",
+        "πολυθρόνα",
+        "κρεβάτι"
+      ]
+    },
+    {
+      "id": "el-ts-8",
+      "game": "Ten Seconds",
+      "profile": "Casual",
+      "category": "Food & Drinks",
+      "prompt": "Πες τρία γλυκά.",
+      "validityRule": "Ξεχωριστά είδη γλυκισμάτων",
+      "examples": [
+        "τούρτα",
+        "μπακλαβάς",
+        "κανταΐφι",
+        "παγωτό",
+        "χαλβάς"
+      ]
+    },
+    {
+      "id": "el-ts-9",
+      "game": "Ten Seconds",
+      "profile": "Standard",
+      "category": "Everyday Life",
+      "prompt": "Πες τρία πράγματα που γράφουν σε χαρτί.",
+      "validityRule": "Εργαλεία γραφής ή σχεδίου με δικό τους υλικό",
+      "examples": [
+        "μολύβι",
+        "στυλό",
+        "μαρκαδόρος",
+        "κηρομπογιά",
+        "παστέλ"
+      ]
+    },
+    {
+      "id": "el-ts-10",
+      "game": "Ten Seconds",
+      "profile": "Standard",
+      "category": "Food & Drinks",
+      "prompt": "Πες τρία υλικά για χωριάτικη σαλάτα.",
+      "validityRule": "Συνήθη συστατικά ελληνικής χωριάτικης",
+      "examples": [
+        "ντομάτα",
+        "αγγούρι",
+        "κρεμμύδι",
+        "φέτα",
+        "ελιά"
+      ]
+    },
+    {
+      "id": "el-ts-11",
+      "game": "Ten Seconds",
+      "profile": "Standard",
+      "category": "Sports",
+      "prompt": "Πες τρία ομαδικά αθλήματα με μπάλα.",
+      "validityRule": "Δύο ομάδες με μπάλα και τουλάχιστον τρεις παίκτες ανά ομάδα στη βασική μορφή",
+      "examples": [
+        "ποδόσφαιρο",
+        "μπάσκετ",
+        "βόλεϊ",
+        "χάντμπολ",
+        "πόλο"
+      ]
+    },
+    {
+      "id": "el-ts-12",
+      "game": "Ten Seconds",
+      "profile": "Standard",
+      "category": "Everyday Life",
+      "prompt": "Πες τρεις ηλεκτρικές συσκευές κουζίνας.",
+      "validityRule": "Οικιακές συσκευές προετοιμασίας ή συντήρησης τροφίμων",
+      "examples": [
+        "ψυγείο",
+        "μίξερ",
+        "βραστήρας",
+        "τοστιέρα",
+        "φούρνος"
+      ]
+    },
+    {
+      "id": "el-ts-13",
+      "game": "Ten Seconds",
+      "profile": "Standard",
+      "category": "Food & Drinks",
+      "prompt": "Πες τρία μπαχαρικά σε σκόνη.",
+      "validityRule": "Μπαχαρικά που χρησιμοποιούνται τριμμένα",
+      "examples": [
+        "κανέλα",
+        "πάπρικα",
+        "πιπέρι",
+        "κύμινο",
+        "κουρκουμάς"
+      ]
+    },
+    {
+      "id": "el-ts-14",
+      "game": "Ten Seconds",
+      "profile": "Standard",
+      "category": "Sports",
+      "prompt": "Πες τρία αθλήματα στο νερό.",
+      "validityRule": "Αθλήματα μέσα ή πάνω σε νερό σε υγρή μορφή",
+      "examples": [
+        "κολύμβηση",
+        "πόλο",
+        "ιστιοπλοΐα",
+        "κωπηλασία",
+        "καταδύσεις"
+      ]
+    },
+    {
+      "id": "el-ts-15",
+      "game": "Ten Seconds",
+      "profile": "Standard",
+      "category": "Everyday Life",
+      "prompt": "Πες τρία πράγματα που κλείνουν με φερμουάρ.",
+      "validityRule": "Είδη που κυκλοφορούν συχνά με φερμουάρ",
+      "examples": [
+        "μπουφάν",
+        "παντελόνι",
+        "τσάντα",
+        "βαλίτσα",
+        "κασετίνα"
+      ]
+    },
+    {
+      "id": "el-ts-16",
+      "game": "Ten Seconds",
+      "profile": "Standard",
+      "category": "Food & Drinks",
+      "prompt": "Πες τρία ροφήματα που σερβίρονται ζεστά.",
+      "validityRule": "Μη αλκοολούχα ροφήματα",
+      "examples": [
+        "καφές",
+        "τσάι",
+        "σοκολάτα",
+        "χαμομήλι",
+        "φασκόμηλο"
+      ]
+    },
+    {
+      "id": "el-ts-17",
+      "game": "Ten Seconds",
+      "profile": "Competitive",
+      "category": "Everyday Life",
+      "prompt": "Πες τρία αντικείμενα μπάνιου από σίγμα.",
+      "validityRule": "Κοινά είδη μπάνιου με αρχικό σ",
+      "examples": [
+        "σαπούνι",
+        "σαμπουάν",
+        "σφουγγάρι",
+        "σαπουνοθήκη",
+        "σκουφάκι"
+      ]
+    },
+    {
+      "id": "el-ts-18",
+      "game": "Ten Seconds",
+      "profile": "Competitive",
+      "category": "Food & Drinks",
+      "prompt": "Πες τρία φρούτα με ένα μεγάλο κουκούτσι.",
+      "validityRule": "Κάθε καρπός έχει έναν πυρήνα",
+      "examples": [
+        "ροδάκινο",
+        "βερίκοκο",
+        "κεράσι",
+        "δαμάσκηνο",
+        "νεκταρίνι"
+      ]
+    },
+    {
+      "id": "el-ts-19",
+      "game": "Ten Seconds",
+      "profile": "Competitive",
+      "category": "Sports",
+      "prompt": "Πες τρία αθλήματα με ρακέτα και δίχτυ.",
+      "validityRule": "Η ρακέτα στέλνει μπάλα ή φτερό πάνω από δίχτυ",
+      "examples": [
+        "τένις",
+        "πινγκ πονγκ",
+        "μπάντμιντον",
+        "πάντελ",
+        "τένις παραλίας"
+      ]
+    },
+    {
+      "id": "el-ts-20",
+      "game": "Ten Seconds",
+      "profile": "Competitive",
+      "category": "Everyday Life",
+      "prompt": "Πες τρεις συσκευές σπιτιού που ζεσταίνουν νερό.",
+      "validityRule": "Θερμαίνουν νερό ως κανονικό μέρος λειτουργίας",
+      "examples": [
+        "βραστήρας",
+        "θερμοσίφωνας",
+        "καφετιέρα",
+        "πλυντήριο πιάτων",
+        "πλυντήριο ρούχων"
+      ]
+    },
+    {
+      "id": "el-ts-21",
+      "game": "Ten Seconds",
+      "profile": "Competitive",
+      "category": "Food & Drinks",
+      "prompt": "Πες τρία όσπρια που τρώμε ξερά αφού τα βράσουμε.",
+      "validityRule": "Είδη οσπρίων που μαγειρεύονται από αποξηραμένο σπόρο",
+      "examples": [
+        "φακές",
+        "ρεβίθια",
+        "φασόλια",
+        "κουκιά",
+        "λαθούρι"
+      ]
+    },
+    {
+      "id": "el-ts-22",
+      "game": "Ten Seconds",
+      "profile": "Competitive",
+      "category": "Sports",
+      "prompt": "Πες τρία αγωνίσματα στίβου με άλμα ή ρίψη.",
+      "validityRule": "Επίσημα αγωνίσματα άλματος ή ρίψης",
+      "examples": [
+        "μήκος",
+        "ύψος",
+        "τριπλούν",
+        "δισκοβολία",
+        "σφαιροβολία"
+      ]
+    },
+    {
+      "id": "el-ts-23",
+      "game": "Ten Seconds",
+      "profile": "Competitive",
+      "category": "Everyday Life",
+      "prompt": "Πες τρία μικρά μεταλλικά αντικείμενα γραφείου.",
+      "validityRule": "Αντικείμενα που χωρούν στην παλάμη και είναι κυρίως μεταλλικά",
+      "examples": [
+        "συνδετήρας",
+        "πινέζα",
+        "καρφίτσα",
+        "ανταλλακτικό σύρμα συρραπτικού",
+        "μεταλλικό κλιπ εγγράφων"
+      ]
+    },
+    {
+      "id": "el-ts-24",
+      "game": "Ten Seconds",
+      "profile": "Competitive",
+      "category": "Food & Drinks",
+      "prompt": "Πες τρία πράσινα φυλλώδη λαχανικά.",
+      "validityRule": "Τρώμε τα πράσινα φύλλα τους ως λαχανικό",
+      "examples": [
+        "σπανάκι",
+        "μαρούλι",
+        "ρόκα",
+        "σέσκουλο",
+        "αντίδι"
+      ]
+    }
+  ]
+}
