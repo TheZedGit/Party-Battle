@@ -115,6 +115,48 @@ void main() {
     },
   );
   testWidgets(
+    'Word Rush requires both captains again after changing a verdict',
+    (t) async {
+      final raw = jsonDecode(File('content/el/rush.json').readAsStringSync());
+      final s = Fixture(
+        'Word Rush',
+        List<Map<String, dynamic>>.from(raw['cards']),
+      );
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: WordsGame(session: s)),
+        ),
+      );
+      final lock = find.widgetWithText(FilledButton, 'Κλείδωμα σκορ');
+      for (int duel = 0; duel < 4; duel++) {
+        await tap(t, 'Έναρξη');
+        await t.pump(const Duration(seconds: 3));
+        for (int word = 0; word < 10; word++) {
+          await tap(t, duel == 0 && word < 2 ? 'Αμφισβήτηση' : 'Πάσο');
+        }
+        if (duel == 0) {
+          await tap(t, '1. Α1 · Αμφισβήτηση');
+          for (final team in s.teams) {
+            expect(t.widget<FilledButton>(lock).onPressed, isNull);
+            await tap(t, team);
+          }
+          expect(t.widget<FilledButton>(lock).onPressed, isNotNull);
+
+          await tap(t, '2. Β1 · Αμφισβήτηση');
+          for (final team in s.teams.reversed) {
+            final approval = find.widgetWithText(CheckboxListTile, team);
+            expect(t.widget<CheckboxListTile>(approval).value, isFalse);
+            expect(t.widget<FilledButton>(lock).onPressed, isNull);
+            await tap(t, team);
+          }
+          expect(t.widget<FilledButton>(lock).onPressed, isNotNull);
+        }
+        await tap(t, 'Κλείδωμα σκορ');
+      }
+      expect(s.result, [1, 1]);
+    },
+  );
+  testWidgets(
     'Popular Answer hides solutions, handles aliases, repeats and one steal',
     (t) async {
       final s = Fixture(

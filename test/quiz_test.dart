@@ -109,6 +109,56 @@ void main() {
     expect(s.result, [14, 12]);
     expect(s.revealed.map((c) => c['repeatKey']).toSet(), hasLength(15));
   });
+  testWidgets('Rapid Fire wrong answers and passes reset the streak', (
+    t,
+  ) async {
+    final s = _Session('Rapid Quiz');
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: QuizGame(session: s)),
+      ),
+    );
+    const levels = [
+      'Easy',
+      'Medium',
+      'Easy',
+      'Easy',
+      'Medium',
+      'Easy',
+      'Easy',
+      'Medium',
+      'Hard',
+      'Easy',
+      'Medium',
+      'Hard',
+    ];
+    for (int i = 0; i < 15; i++) {
+      await tap(t, 'Έτοιμοι');
+      await tap(t, 'Έναρξη');
+      await t.pump(const Duration(seconds: 3));
+      if (i < levels.length) {
+        expect(
+          s.revealed.last['level'],
+          levels[i],
+          reason: 'Question ${i + 1}',
+        );
+        await tap(t, 'Χρόνος 10″');
+      } else {
+        await tap(t, s.teams[s.first]);
+      }
+
+      if (i == 4 || i >= levels.length) {
+        await tap(t, 'Πάσο');
+        expect(find.text('Χωρίς πόντο'), findsOneWidget);
+      } else {
+        await tap(t, 'Απάντησαν');
+        await tap(t, i == 1 ? 'Λάθος' : 'Σωστό');
+        if (i == 1) expect(find.text('Χωρίς πόντο'), findsOneWidget);
+      }
+      await tap(t, 'Κλείδωμα');
+    }
+    expect(s.result, [8, 8]);
+  });
   testWidgets(
     'Rank It never starts solved, auto-submits, accepts full order only',
     (t) async {

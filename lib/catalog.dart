@@ -8,6 +8,19 @@ import 'words.dart';
 const catalogCategories = {'Everyday Life', 'Food & Drinks', 'Sports'};
 const catalogProfiles = ['Casual', 'Standard', 'Competitive'];
 
+const _accentedRushLetters = 'άέήίϊΐόύϋΰώς';
+const _plainRushLetters = 'αεηιιιουυυωσ';
+final _rushLetterVariants = RegExp('[$_accentedRushLetters]');
+final _nonRushLetters = RegExp('[^α-ω]');
+
+String _rushExampleKey(String example) => example
+    .toLowerCase()
+    .replaceAllMapped(
+      _rushLetterVariants,
+      (match) => _plainRushLetters[_accentedRushLetters.indexOf(match[0]!)],
+    )
+    .replaceAll(_nonRushLetters, '');
+
 class Catalog {
   Catalog._(this._games);
 
@@ -43,12 +56,18 @@ class Catalog {
     if (game == 'Popular Answer') return eligibleSurvey(row, profile);
     if (row['profile'] != null && row['profile'] != profile) return false;
     if (game == 'Word Rush') {
-      final minimum = {
-        'Casual': 30,
-        'Standard': 20,
-        'Competitive': 12,
-      }[profile]!;
-      return (row['examples'] as List).toSet().length >= minimum;
+      final (requiredExamples, minimumLetters) = switch (profile) {
+        'Casual' => (30, 0),
+        'Standard' => (20, 5),
+        'Competitive' => (12, 7),
+        _ => throw ArgumentError.value(profile, 'profile'),
+      };
+      final examples = (row['examples'] as List)
+          .whereType<String>()
+          .map(_rushExampleKey)
+          .where((key) => key.isNotEmpty && key.length >= minimumLetters)
+          .toSet();
+      return examples.length >= requiredExamples;
     }
     return true;
   }
