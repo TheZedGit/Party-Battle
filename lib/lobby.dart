@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'game.dart';
+import 'catalog.dart';
+import 'hub.dart' show GameInfo;
 
 const _violet = Color(0xff6331c6);
 const _mint = Color(0xff66e5c2);
@@ -17,7 +19,15 @@ const categoryLabels = {
 };
 
 class Lobby extends StatefulWidget {
-  const Lobby({super.key, required this.deck, required this.onStart});
+  const Lobby({
+    super.key,
+    required this.deck,
+    required this.onStart,
+    this.info,
+    this.catalog,
+  }) : assert((info == null) == (catalog == null));
+  final GameInfo? info;
+  final Catalog? catalog;
   final Deck deck;
   final void Function(
     Set<String> categories,
@@ -33,6 +43,7 @@ class Lobby extends StatefulWidget {
 
 class _LobbyState extends State<Lobby> {
   int page = 0;
+  int get firstPage => widget.info == null ? 0 : 1;
   String profile = 'Standard';
   final selected = <String>{};
   final teams = ['Αστέρια', 'Κεραυνοί'];
@@ -44,6 +55,11 @@ class _LobbyState extends State<Lobby> {
   @override
   void initState() {
     super.initState();
+    page = firstPage;
+    if (widget.info != null) {
+      selected.addAll(catalogCategories);
+      return;
+    }
     final names = widget.deck.categories;
     selected.addAll(
       [
@@ -56,7 +72,14 @@ class _LobbyState extends State<Lobby> {
   }
 
   bool get enough =>
-      selected.length >= 3 && widget.deck.available(selected) >= 36;
+      widget.catalog?.ready(widget.info!.title, profile) ??
+      (selected.length >= 3 && widget.deck.available(selected) >= 36);
+  int get freshCount =>
+      widget.catalog?.fresh(widget.info!.title, profile) ??
+      widget.deck.fresh(selected);
+  bool get needsRepeats =>
+      !(widget.catalog?.ready(widget.info!.title, profile, freshOnly: true) ??
+          (freshCount >= 36));
 
   bool valid(List<String> labels) {
     final values = labels.map((x) => x.trim().toLowerCase()).toSet();
@@ -71,19 +94,21 @@ class _LobbyState extends State<Lobby> {
   }
 
   Future<void> confirmCategories() async {
-    final fresh = widget.deck.fresh(selected);
-    if (fresh < 36) {
+    final fresh = freshCount;
+    if (needsRepeats) {
       final accept = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
           title: const Text('Πιθανές επαναλήψεις'),
           content: Text(
-            'Νέες κάρτες: $fresh από τις 36 που προτείνουμε. Όταν εξαντληθούν θα επιστρέψουν πρώτα οι παλιότερες.',
+            widget.info != null
+                ? 'Νέες κάρτες: $fresh. Για να ολοκληρωθεί η παρτίδα μπορεί να χρειαστούν παλιότερες κάρτες.'
+                : 'Νέες κάρτες: $fresh από τις 36 που προτείνουμε. Όταν εξαντληθούν θα επιστρέψουν πρώτα οι παλιότερες.',
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Αλλαγή κατηγοριών'),
+              child: Text(widget.info == null ? 'Αλλαγή κατηγοριών' : 'Πίσω'),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
@@ -123,13 +148,19 @@ class _LobbyState extends State<Lobby> {
           children: [
             heading('Πώς παίζεται'),
             const SizedBox(height: 12),
-            const Text(
-              'Δύο ομάδες, δύο προσπάθειες για καθεμία. Σε κάθε προσπάθεια ένας περιγράφει και οι υπόλοιποι μαντεύουν για 60″. Ένας αντίπαλος βλέπει την κάρτα μαζί με τον παίκτη και κρίνει.\n\n'
-              'Απαγορεύονται η λέξη, οι όροι της κάρτας, κλίσεις, παράγωγα και σύνθετα με την ίδια σημασία. Χωρίς κινήσεις, συλλαβές, αρχικά ή μετάφραση. Μπορείς να πεις συνώνυμα που επιτρέπονται.\n\n'
-              'Easy · 3 όροι · 1 πόντος\nMedium · 5 όροι · 2 πόντοι\nHard · 7 όροι · 3 πόντοι\n\n'
-              'Η παράβαση ακυρώνει μόνο την κάρτα. Τα δύο πρώτα πάσο κάθε προσπάθειας είναι δωρεάν. Κάθε επόμενο κοστίζει 3″. Νικά η ομάδα με τους περισσότερους πόντους.',
-              style: TextStyle(height: 1.45, fontSize: 16),
-            ),
+            if (widget.info != null)
+              Text(
+                widget.info!.rules,
+                style: const TextStyle(height: 1.45, fontSize: 16),
+              )
+            else
+              const Text(
+                'Δύο ομάδες, δύο προσπάθειες για καθεμία. Σε κάθε προσπάθεια ένας περιγράφει και οι υπόλοιποι μαντεύουν για 60″. Ένας αντίπαλος βλέπει την κάρτα μαζί με τον παίκτη και κρίνει.\n\n'
+                'Απαγορεύονται η λέξη, οι όροι της κάρτας, κλίσεις, παράγωγα και σύνθετα με την ίδια σημασία. Χωρίς κινήσεις, συλλαβές, αρχικά ή μετάφραση. Μπορείς να πεις συνώνυμα που επιτρέπονται.\n\n'
+                'Easy · 3 όροι · 1 πόντος\nMedium · 5 όροι · 2 πόντοι\nHard · 7 όροι · 3 πόντοι\n\n'
+                'Η παράβαση ακυρώνει μόνο την κάρτα. Τα δύο πρώτα πάσο κάθε προσπάθειας είναι δωρεάν. Κάθε επόμενο κοστίζει 3″. Νικά η ομάδα με τους περισσότερους πόντους.',
+                style: TextStyle(height: 1.45, fontSize: 16),
+              ),
             const SizedBox(height: 20),
             FilledButton(
               onPressed: () => Navigator.pop(context),
@@ -173,9 +204,9 @@ class _LobbyState extends State<Lobby> {
       ),
     );
     return PopScope(
-      canPop: page == 0,
+      canPop: page == firstPage,
       onPopInvokedWithResult: (popped, _) {
-        if (!popped && page > 0) go(page - 1);
+        if (!popped && page > firstPage) go(page - 1);
       },
       child: Scaffold(
         body: SafeArea(
@@ -190,16 +221,22 @@ class _LobbyState extends State<Lobby> {
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        if (page != 0)
+                        if (page > firstPage || Navigator.canPop(context))
                           IconButton(
                             icon: const Icon(Icons.arrow_back_ios_new_rounded),
                             tooltip: 'Πίσω',
-                            onPressed: () => go(page - 1),
+                            onPressed: () {
+                              if (page > firstPage) {
+                                go(page - 1);
+                              } else {
+                                Navigator.pop(context);
+                              }
+                            },
                           ),
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Party Battle',
-                            style: TextStyle(
+                            widget.info?.title ?? 'Party Battle',
+                            style: const TextStyle(
                               fontSize: 23,
                               letterSpacing: -1,
                               fontWeight: FontWeight.w900,
@@ -298,15 +335,21 @@ class _LobbyState extends State<Lobby> {
   ];
 
   List<Widget> setup() {
-    final count = widget.deck.available(selected);
-    final fresh = widget.deck.fresh(selected);
+    final count =
+        widget.catalog?.count(widget.info!.title, profile) ??
+        widget.deck.available(selected);
+    final fresh = freshCount;
     return [
+      if (widget.info != null) ...[
+        Text(widget.info!.subtitle),
+        TextButton(onPressed: rules, child: const Text('Πώς παίζεται')),
+      ],
       heading('Προφίλ παιχνιδιού'),
       const SizedBox(height: 10),
       Wrap(
         spacing: 6,
         children: [
-          for (final p in ['Casual', 'Standard', 'Competitive'])
+          for (final p in catalogProfiles)
             ChoiceChip(
               label: Text(p),
               selected: profile == p,
@@ -316,59 +359,75 @@ class _LobbyState extends State<Lobby> {
         ],
       ),
       const SizedBox(height: 8),
-      Text(switch (profile) {
-        'Casual' => 'Πιο χαλαροί περιορισμοί στην περιγραφή.',
-        'Standard' => 'Ισορροπημένοι περιορισμοί στην περιγραφή.',
-        _ => 'Οι πιο χρήσιμες λέξεις απαγορεύονται.',
-      }),
+      if (widget.info == null)
+        Text(switch (profile) {
+          'Casual' => 'Πιο χαλαροί περιορισμοί στην περιγραφή.',
+          'Standard' => 'Ισορροπημένοι περιορισμοί στην περιγραφή.',
+          _ => 'Οι πιο χρήσιμες λέξεις απαγορεύονται.',
+        }),
       const SizedBox(height: 28),
       heading('Κατηγορίες'),
       const SizedBox(height: 6),
-      Text('Επίλεξε 3 έως 5  ·  ${selected.length} επιλεγμένες'),
-      const SizedBox(height: 8),
-      Wrap(
-        spacing: 8,
-        runSpacing: 4,
-        children: [
-          for (final name in widget.deck.categories)
-            FilterChip(
-              label: Text(categoryLabels[name] ?? name),
-              selected: selected.contains(name),
-              onSelected: selected.length == 5 && !selected.contains(name)
-                  ? null
-                  : (value) => setState(() {
-                      if (value) {
-                        selected.add(name);
-                      } else {
-                        selected.remove(name);
-                      }
-                    }),
-            ),
-        ],
-      ),
+      if (widget.info != null)
+        Text(selected.map((c) => categoryLabels[c] ?? c).join(' · '))
+      else ...[
+        Text('Επίλεξε 3 έως 5  ·  ${selected.length} επιλεγμένες'),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            for (final name in widget.deck.categories)
+              FilterChip(
+                label: Text(categoryLabels[name] ?? name),
+                selected: selected.contains(name),
+                onSelected: selected.length == 5 && !selected.contains(name)
+                    ? null
+                    : (value) => setState(() {
+                        if (value) {
+                          selected.add(name);
+                        } else {
+                          selected.remove(name);
+                        }
+                      }),
+              ),
+          ],
+        ),
+      ],
       const SizedBox(height: 18),
       Text(
         '$count κάρτες  ·  $fresh νέες',
         style: const TextStyle(fontWeight: FontWeight.bold),
       ),
-      const Text('Ελληνικές λέξεις • Διαχρονικές έννοιες'),
-      if (!enough)
-        const Text('Πρόσθεσε κατηγορίες για να φτάσεις τις 36 κάρτες.'),
-      if (enough && fresh < 36)
-        const Text(
-          'Λιγότερες από 36 νέες κάρτες. Άλλαξε κατηγορίες για να βρεις περισσότερες.',
-        ),
-      if (enough && fresh >= 36)
-        const Text(
-          'Όταν τελειώσουν οι νέες κάρτες, επιστρέφουν πρώτα οι παλιότερες.',
-        ),
+      if (widget.info != null) ...[
+        if (!enough)
+          const Text('Δεν υπάρχουν αρκετές κάρτες για αυτό το προφίλ.')
+        else if (needsRepeats)
+          const Text('Ενδέχεται να επαναληφθούν κάρτες.'),
+      ] else ...[
+        const Text('Ελληνικές λέξεις • Διαχρονικές έννοιες'),
+        if (!enough)
+          const Text('Πρόσθεσε κατηγορίες για να φτάσεις τις 36 κάρτες.'),
+        if (enough && fresh < 36)
+          const Text(
+            'Λιγότερες από 36 νέες κάρτες. Άλλαξε κατηγορίες για να βρεις περισσότερες.',
+          ),
+        if (enough && fresh >= 36)
+          const Text(
+            'Όταν τελειώσουν οι νέες κάρτες, επιστρέφουν πρώτα οι παλιότερες.',
+          ),
+      ],
     ];
   }
 
   List<Widget> roster() => [
     heading('Οι ομάδες σας'),
     const SizedBox(height: 8),
-    Text('$profile  ·  2 προσπάθειες ανά ομάδα\n2–6 παίκτες ανά ομάδα'),
+    Text(
+      widget.info == null
+          ? '$profile  ·  2 προσπάθειες ανά ομάδα\n2–6 παίκτες ανά ομάδα'
+          : '$profile  ·  2–6 παίκτες ανά ομάδα',
+    ),
     for (int i = 0; i < 2; i++) ...[
       const SizedBox(height: 20),
       Card(

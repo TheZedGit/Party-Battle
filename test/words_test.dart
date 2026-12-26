@@ -1,0 +1,150 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:party_battle/session.dart';
+import 'package:party_battle/words.dart';
+
+Map<String, dynamic> survey([
+  List<int> counts = const [31, 23, 17, 14, 9, 6],
+]) => {
+  'question': 'Δοκιμή',
+  'population': 'Τεχνητό δείγμα',
+  'date': '2025-02-01',
+  'sampleSize': 100,
+  'onePerPerson': true,
+  'verified': true,
+  'evidence': 'fixture',
+  'rows': [
+    for (int i = 0; i < counts.length; i++)
+      {
+        'count': counts[i],
+        'label': 'Λέξη $i',
+        'aliases': ['Όρος $i'],
+      },
+  ],
+};
+
+class Fixture extends Fake implements Session {
+  Fixture(this.game, this.cards);
+  @override
+  final String game;
+  @override
+  final List<Map<String, dynamic>> cards;
+  @override
+  final profile = 'Standard';
+  @override
+  final teams = ['Ομάδα Α', 'Ομάδα Β'];
+  @override
+  final players = [
+    ['Α1', 'Α2'],
+    ['Β1', 'Β2'],
+  ];
+  @override
+  final first = 0;
+  final exposed = <Map<String, dynamic>>[];
+  List<int>? result;
+  @override
+  void Function(List<int>) get finish => (scores) {
+    result = scores;
+  };
+  @override
+  void Function(RowData) get seen => exposed.add;
+}
+
+Future<void> tap(WidgetTester t, String label) async {
+  final finder = find.text(label);
+  await t.ensureVisible(finder);
+  await t.tap(finder);
+  await t.pump();
+}
+
+void main() {
+  test('survey rejects ties, malformed and unverified frequency tables', () {
+    expect(eligibleSurvey(survey(), 'Standard'), isTrue);
+    expect(eligibleSurvey(survey(), 'Casual'), isFalse);
+    expect(eligibleSurvey(survey([40, 20, 16, 12, 8, 4]), 'Casual'), isTrue);
+    expect(eligibleSurvey(survey([25, 23, 19, 15, 12, 6]), 'Standard'), isTrue);
+    expect(
+      eligibleSurvey(survey([24, 21, 19, 17, 11, 8]), 'Competitive'),
+      isTrue,
+    );
+    for (final m in [
+      survey([31, 23, 17, 13, 8, 8]),
+      survey([31, 23, 17, 14, 9, 5]),
+      survey()..['verified'] = false,
+      survey()..['onePerPerson'] = false,
+      survey()..['sampleSize'] = 99,
+      survey()..['rows'] = null,
+      survey()..['date'] = '2025-02-31',
+      survey()..['evidence'] = '',
+    ]) {
+      expect(eligibleSurvey(m, 'Standard'), isFalse);
+    }
+  });
+  testWidgets(
+    'Word Rush rotates four duels, ignores extra taps and times out',
+    (t) async {
+      final raw = jsonDecode(File('content/el/rush.json').readAsStringSync());
+      final s = Fixture(
+        'Word Rush',
+        List<Map<String, dynamic>>.from(raw['cards']),
+      );
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: WordsGame(session: s)),
+        ),
+      );
+      expect(s.exposed, isEmpty);
+      for (int duel = 0; duel < 4; duel++) {
+        await tap(t, 'Έναρξη');
+        await t.pump(const Duration(seconds: 3));
+        expect(find.text(s.cards[duel]['prompt']), findsOneWidget);
+        expect(find.text('Τουλάχιστον 5 γράμματα'), findsOneWidget);
+        await t.tap(find.text('Σωστό'));
+        await t.tap(find.text('Σωστό'));
+        await t.pump();
+        await t.pump(const Duration(seconds: 5));
+        for (int k = 0; k < 8; k++) {
+          await tap(t, 'Πάσο');
+        }
+        await tap(t, 'Κλείδωμα σκορ');
+      }
+      expect(s.exposed.length, 4);
+      expect(s.result, [2, 2]);
+    },
+  );
+  testWidgets(
+    'Popular Answer hides solutions, handles aliases, repeats and one steal',
+    (t) async {
+      final s = Fixture(
+        'Popular Answer',
+        List.generate(4, (i) => survey()..['id'] = 'test-$i'),
+      );
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: WordsGame(session: s)),
+        ),
+      );
+      Future<void> answer(String value) async {
+        await tap(t, 'Δόθηκε απάντηση');
+        await t.enterText(find.byType(TextField), value);
+        await tap(t, 'Έλεγχος');
+      }
+
+      for (int i = 0; i < 4; i++) {
+        await tap(t, 'Έναρξη');
+        await t.pump(const Duration(seconds: 3));
+        expect(find.textContaining('Λέξη 0'), findsNothing);
+        await answer(' ΟΡΟΣ  0 ');
+        expect(find.textContaining('Λέξη 0'), findsOneWidget);
+        expect(find.textContaining('Λέξη 1'), findsNothing);
+        await answer('λέξη 0');
+        await tap(t, 'Κλέψιμο');
+        await answer('Λέξη 1');
+        await tap(t, 'Κλείδωμα σκορ');
+      }
+      expect(s.result, [18, 18]);
+    },
+  );
+}

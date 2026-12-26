@@ -1,0 +1,321 @@
+import 'package:material_ui/material_ui.dart';
+import 'session.dart';
+
+class ActionGame extends StatefulWidget {
+  const ActionGame({super.key, required this.session});
+  final Session session;
+  @override
+  State<ActionGame> createState() => _Actions();
+}
+
+enum _Stage { handoff, ready, countdown, reading, live, rebound, review, done }
+
+class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
+  Session get s => widget.session;
+  bool get head => s.game == 'Head Guess';
+  bool get ten => s.game == 'Ten Seconds';
+  int get rounds => head
+      ? 4
+      : ten
+      ? 8
+      : 6;
+  int turn = 0, draw = 0;
+  // Charades alternates the opening team per variant. Ten Seconds
+  // mirrors the first four attempts for its second block (ABBA BAAB).
+  int get owner => (s.first + turn + turn ~/ 2 + (ten ? turn ~/ 4 : 0)) % 2;
+  bool rebound = false;
+  int get team => rebound ? 1 - owner : owner;
+  String get player => s.players[team][(turn ~/ 2) % s.players[team].length];
+  final scores = [0, 0];
+  final log = <({String term, String call})>[];
+  final changes = <int>{}, approved = <int>{};
+  int get value => head || rebound ? 1 : 2;
+  bool success(int i) => (log[i].call == 'Σωστό') != changes.contains(i);
+  int get points =>
+      List.generate(log.length, success).where((ok) => ok).length * value;
+  String get variant => switch (s.profile) {
+    'Casual' => ['Classic', 'Classic', 'Modifier'],
+    'Competitive' => ['Modifier', 'Plot Twist', 'Plot Twist'],
+    _ => ['Classic', 'Plot Twist', 'Modifier'],
+  }[turn ~/ 2];
+  final used = <String>{};
+  _Stage phase = _Stage.handoff;
+  late RowData card;
+  bool get twist => card['variant'] == 'Plot Twist';
+  bool creditAllowed = true;
+
+  void reveal() {
+    if (head || ten) {
+      card = s.cards[draw++ % s.cards.length];
+    } else {
+      card = s.cards.firstWhere(
+        (c) => c['variant'] == variant && !used.contains(c['id']),
+      );
+      used.add(card['id'] as String);
+    }
+    s.seen(card);
+  }
+
+  void begin() {
+    phase = _Stage.countdown;
+    startClock(3, () {
+      reveal();
+      if (ten) {
+        setState(() => phase = _Stage.reading);
+      } else {
+        play(45);
+      }
+    });
+  }
+
+  void play(int duration) {
+    phase = _Stage.live;
+    startClock(duration, () => mark('Λήξη'));
+  }
+
+  void mark(String call) {
+    if (phase != _Stage.live) return;
+    final term =
+        (head
+                ? card['target']
+                : ten
+                ? card['prompt']
+                : card['action'])
+            as String;
+    log.add((term: term, call: call));
+    if (head && call != 'Λήξη') {
+      setState(reveal);
+      return;
+    }
+    creditAllowed = !twist || seconds <= 30;
+    stopClock();
+    setState(() => phase = _Stage.review);
+  }
+
+  void lock() {
+    final earned = points;
+    final offer =
+        ten && !rebound && earned == 0 && scores[1 - owner] < scores[owner];
+    scores[team] += earned;
+    log.clear();
+    changes.clear();
+    approved.clear();
+    rebound = offer;
+    if (offer) {
+      setState(() => phase = _Stage.rebound);
+      return;
+    }
+    if (++turn == rounds) {
+      phase = _Stage.done;
+      s.finish(List.of(scores));
+      return;
+    }
+    setState(() => phase = _Stage.handoff);
+  }
+
+  Widget button(String text, VoidCallback? perform, {bool secondary = false}) {
+    final expected = phase;
+    final version = draw;
+    final index = turn;
+    void run() {
+      if (phase == expected && version == draw && index == turn)
+        perform?.call();
+    }
+
+    final fn = perform == null ? null : run;
+    return secondary
+        ? OutlinedButton(
+            onPressed: fn,
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52)),
+            child: Text(text),
+          )
+        : FilledButton(onPressed: fn, child: Text(text));
+  }
+
+  Widget title(String text) => Text(
+    text,
+    textAlign: TextAlign.center,
+    style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 26),
+  );
+  Widget note(String text) => Text(
+    text,
+    textAlign: TextAlign.center,
+    style: const TextStyle(fontSize: 16, height: 1.35),
+  );
+  Widget panel(List<Widget> children) => Container(
+    padding: const EdgeInsets.all(18),
+    decoration: BoxDecoration(
+      color: Color(
+        head
+            ? 0xff71d6fa
+            : ten
+            ? 0xffff9277
+            : 0xffff9bcd,
+      ),
+      borderRadius: BorderRadius.circular(22),
+    ),
+    child: DefaultTextStyle(
+      style: const TextStyle(color: Color(0xff171328), fontSize: 16),
+      child: Column(mainAxisSize: MainAxisSize.min, children: children),
+    ),
+  );
+  Widget get timer => title('$seconds″');
+
+  List<Widget> live() {
+    final showTwist = twist && seconds <= 30;
+    if (head)
+      return [
+        timer,
+        panel([
+          Text(
+            card['target'],
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 35, fontWeight: FontWeight.w900),
+          ),
+        ]),
+        button('Σωστό', () => mark('Σωστό')),
+        button('Πάσο', () => mark('Πάσο'), secondary: true),
+        button('Παράβαση', () => mark('Παράβαση'), secondary: true),
+      ];
+    if (ten)
+      return [
+        timer,
+        panel([title(card['prompt'])]),
+        note(
+          rebound
+              ? 'Μία νέα απάντηση που δεν ακούστηκε.'
+              : 'Τρεις διαφορετικές απαντήσεις. Διορθώσεις μέχρι τη λήξη.',
+        ),
+        button(rebound ? 'Σωστό' : 'Τρεις σωστές', () => mark('Σωστό')),
+        button('Πάσο', () => mark('Πάσο'), secondary: true),
+      ];
+    return [
+      timer,
+      panel([
+        note(variant),
+        title(card['action']),
+        if (card['modifier'] != null) note(card['modifier']),
+        if (twist && !showTwist) note('Ανατροπή σε ${seconds - 30}″'),
+        if (showTwist) title(card['twist']),
+        if (!twist || showTwist) note('Καθιστά • ${card['seatedAction']}'),
+      ]),
+      button('Σωστό', twist && !showTwist ? null : () => mark('Σωστό')),
+      button('Εγκατάλειψη', () => mark('Εγκατάλειψη'), secondary: true),
+      button('Παράβαση', () => mark('Παράβαση'), secondary: true),
+    ];
+  }
+
+  List<Widget> review() => [
+    title('Ανασκόπηση'),
+    note('${s.teams[team]}  ·  +$points'),
+    if (ten) note(card['validityRule']),
+    if (ten && (rebound || scores[1 - owner] >= scores[owner]))
+      note("Ενδεικτικά • ${(card['examples'] as List).join(', ')}"),
+    if (!ten && !head) note((card['accepted'] as List).join(' • ')),
+    if (twist && creditAllowed)
+      note((card['twistAccepted'] as List).join(' • ')),
+    note(
+      'Ο κριτής ελέγχει τις αποφάσεις. Επιλέξτε όσα ήταν σωστά πριν λήξει ο χρόνος.',
+    ),
+    for (int i = 0; i < log.length; i++)
+      CheckboxListTile(
+        value: success(i),
+        title: Text(log[i].term),
+        subtitle: Text(log[i].call),
+        onChanged: !creditAllowed
+            ? null
+            : (_) => setState(() {
+                if (!changes.remove(i)) changes.add(i);
+                approved.clear();
+              }),
+      ),
+    if (changes.isNotEmpty) ...[
+      note('Συμφωνούν και οι δύο αρχηγοί;'),
+      for (int i = 0; i < 2; i++)
+        CheckboxListTile(
+          value: approved.contains(i),
+          title: Text(s.teams[i]),
+          onChanged: (v) => setState(() {
+            if (v == true) {
+              approved.add(i);
+            } else {
+              approved.remove(i);
+            }
+          }),
+        ),
+    ],
+    button(
+      'Κλείδωμα σκορ',
+      changes.isEmpty || approved.length == 2 ? lock : null,
+    ),
+  ];
+  List<Widget> content() => switch (phase) {
+    _Stage.handoff => [
+      note('${s.teams[0]}  ${scores[0]}   •   ${scores[1]}  ${s.teams[1]}'),
+      note('Προσπάθεια ${turn + 1} / $rounds  •  ${s.teams[team]}'),
+      title(player),
+      note(
+        head
+            ? 'Κράτησε το κινητό στο μέτωπό σου με την οθόνη προς την ομάδα. Ο συμπαίκτης χειρίζεται τα πλήκτρα.'
+            : ten
+            ? 'Δώσε το κινητό στον αντίπαλο κριτή. Διάβασε την πρόκληση πριν ξεκινήσεις το χρονόμετρο.'
+            : 'Μόνο ο ηθοποιός και ο κριτής κοιτάζουν. Χωρίς ομιλία, ήχους, γράμματα, αντικείμενα ή δείξιμο.',
+      ),
+      button('Έτοιμος', () => setState(() => phase = _Stage.ready)),
+    ],
+    _Stage.ready => [
+      title(
+        head
+            ? '45″ για μαντεψιές'
+            : ten
+            ? 'Τρεις σε 10″'
+            : variant,
+      ),
+      note(
+        head
+            ? 'Περιγράψτε χωρίς τη λέξη, παράγωγα, ορθογραφία ή μετάφραση. +1 ανά επιτυχία. Απενεργοποιήστε την εκφώνηση της κάρτας.'
+            : ten
+            ? 'Χρειάζονται τρεις έγκυρες απαντήσεις για +2. Συνώνυμα και κλιτοί τύποι μετρούν μία φορά.'
+            : '45″ για +2 πόντους. ${switch (variant) {
+                'Classic' => 'Βρείτε την πράξη.',
+                'Modifier' => 'Ακολούθησε τον τρόπο εκτέλεσης. Η ομάδα μαντεύει μόνο την πράξη.',
+                _ => 'Στα 15″ θα δεις την ανατροπή. Χρειάζονται και τα δύο μέρη.',
+              }}',
+      ),
+      button('Έναρξη', begin),
+    ],
+    _Stage.countdown => [title('$seconds')],
+    _Stage.reading => [
+      panel([title(card['prompt'])]),
+      note('Διάβασε δυνατά και ξεκίνα τον χρόνο.'),
+      button('Έναρξη 10″', () => play(10)),
+    ],
+    _Stage.rebound => [
+      title('Comeback Rebound'),
+      note(s.teams[team]),
+      panel([title(card['prompt'])]),
+      note('Μία νέα έγκυρη απάντηση σε 5″ για +1.'),
+      button('Έναρξη 5″', () => play(5)),
+    ],
+    _Stage.live => live(),
+    _Stage.review => review(),
+    _Stage.done => [],
+  };
+  @override
+  Widget build(BuildContext context) => Center(
+    child: SingleChildScrollView(
+      key: ValueKey(phase),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final child in content())
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: child,
+            ),
+        ],
+      ),
+    ),
+  );
+}

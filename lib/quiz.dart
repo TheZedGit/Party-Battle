@@ -1,0 +1,349 @@
+import 'package:material_ui/material_ui.dart';
+import 'session.dart';
+
+enum _Step {
+  handoff,
+  ready,
+  countdown,
+  read,
+  buzz,
+  answer,
+  judge,
+  review,
+  done,
+}
+
+class QuizGame extends StatefulWidget {
+  const QuizGame({super.key, required this.session});
+  final Session session;
+  @override
+  State<QuizGame> createState() => _QuizGameState();
+}
+
+class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
+  Session get s => widget.session;
+  late final pool = List<RowData>.of(s.cards);
+  final scores = [0, 0];
+  int index = 0, streak = 0;
+  int? fastest;
+  late RowData card;
+  List<RowData> order = [], solution = [];
+  bool success = false, expired = false;
+  bool? initialDecision;
+  final approvals = <int>{};
+  bool get changed => initialDecision != null && initialDecision != success;
+  bool get canLock => !changed || approvals.length == s.teams.length;
+  _Step phase = _Step.handoff;
+  bool get rank => s.game == 'Rank It';
+  bool get buzzer => !rank && index >= 12;
+  int get turn => rank ? index : index ~/ 3;
+  int get team => (s.first + const [0, 1, 1, 0, 1, 0, 0, 1][turn]) % 2;
+  String get player => s.players[team][(turn ~/ 2) % s.players[team].length];
+  int get points => rank
+      ? turn ~/ 2 + 1
+      : buzzer
+      ? 2
+      : streak + 1;
+  String get level => const ['Easy', 'Medium', 'Hard', 'Expert'][points - 1];
+  String get title => rank
+      ? 'Rank It  •  ${index + 1}/8'
+      : buzzer
+      ? 'Fastest Finger  •  ${index - 11}/3'
+      : 'Rapid Fire  •  ${turn + 1}/4  •  ${index % 3 + 1}/3';
+  bool get solved => List.generate(
+    order.length,
+    (i) => order[i] == solution[i],
+  ).every((ok) => ok);
+
+  void begin() {
+    if (phase != _Step.ready) return;
+    phase = _Step.countdown;
+    startClock(3, reveal);
+  }
+
+  void reveal() {
+    card = pool.removeAt(pool.indexWhere((e) => e['level'] == level));
+    s.seen(card);
+    if (rank) {
+      solution = List<RowData>.from(card['items'] as List)
+        ..sort((a, b) => (a['value'] as num).compareTo(b['value'] as num));
+      if (card['direction'] == 'descending')
+        solution = solution.reversed.toList();
+      order = List.of(solution)..shuffle();
+      if (solved) order.add(order.removeAt(0));
+      phase = _Step.answer;
+      startClock(30, () => submit(timeout: true));
+    } else if (buzzer) {
+      phase = _Step.buzz;
+      startClock(10, () => submit(timeout: true));
+    } else {
+      setState(() => phase = _Step.read);
+    }
+  }
+
+  void answer([int? who]) {
+    if (phase != _Step.buzz && phase != _Step.read) return;
+    fastest = who;
+    phase = _Step.answer;
+    startClock(buzzer ? 5 : 10, () => submit(timeout: true));
+  }
+
+  void submit({bool timeout = false}) {
+    if (phase != _Step.answer && phase != _Step.buzz) return;
+    stopClock();
+    setState(() {
+      expired = timeout;
+      success = rank && solved;
+      phase = rank || timeout ? _Step.review : _Step.judge;
+    });
+  }
+
+  void judge(bool correct) {
+    if (phase != _Step.judge) return;
+    setState(() {
+      initialDecision ??= correct;
+      approvals.clear();
+      success = correct;
+      phase = _Step.review;
+    });
+  }
+
+  void lock() {
+    if (phase != _Step.review || !canLock) return;
+    if (success) scores[fastest ?? team] += points;
+    if (!rank && !buzzer) {
+      streak = (index % 3 == 2 || !success) ? 0 : streak + 1;
+    }
+    index++;
+    if (index == (rank ? 8 : 15)) {
+      phase = _Step.done;
+      s.finish(List.of(scores));
+      return;
+    }
+    setState(() {
+      fastest = null;
+      initialDecision = null;
+      approvals.clear();
+      success = false;
+      expired = false;
+      phase = _Step.handoff;
+    });
+  }
+
+  void move(int i, int to) {
+    if (phase != _Step.answer) return;
+    setState(() => order.insert(to, order.removeAt(i)));
+  }
+
+  Widget heading(String message) => Text(
+    message,
+    textAlign: TextAlign.center,
+    style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w800),
+  );
+  Widget hint(String message) => Text(
+    message,
+    textAlign: TextAlign.center,
+    style: const TextStyle(fontSize: 16, height: 1.35),
+  );
+  Widget button(String text, VoidCallback? onPressed) =>
+      FilledButton(onPressed: onPressed, child: Text(text));
+  Widget get time => Text(
+    '$seconds″',
+    textAlign: TextAlign.center,
+    style: TextStyle(
+      fontSize: 34,
+      fontWeight: FontWeight.w900,
+      color: seconds <= 3 ? Colors.deepOrange : null,
+    ),
+  );
+  Widget ranking() => Column(
+    children: [
+      for (int i = 0; i < order.length; i++)
+        Card(
+          key: Key('position-$i'),
+          child: Row(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Text('${i + 1}'),
+              ),
+              Expanded(
+                child: Text(
+                  order[i]['label'],
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Πάνω • ${order[i]['label']}',
+                onPressed: i == 0 ? null : () => move(i, i - 1),
+                icon: const Icon(Icons.arrow_upward),
+              ),
+              IconButton(
+                tooltip: 'Κάτω • ${order[i]['label']}',
+                onPressed: i == order.length - 1 ? null : () => move(i, i + 1),
+                icon: const Icon(Icons.arrow_downward),
+              ),
+            ],
+          ),
+        ),
+    ],
+  );
+  Widget zone(int i) => Expanded(
+    child: RotatedBox(
+      quarterTurns: i == 0 ? 2 : 0,
+      child: FilledButton(
+        style: FilledButton.styleFrom(
+          backgroundColor: i == 0
+              ? const Color(0xff6331c6)
+              : const Color(0xff006857),
+          minimumSize: const Size(0, 94),
+        ),
+        onPressed: () => answer(i),
+        child: Text(s.teams[i], maxLines: 2, overflow: TextOverflow.ellipsis),
+      ),
+    ),
+  );
+  @override
+  Widget build(BuildContext context) {
+    if (phase == _Step.countdown)
+      return Center(
+        child: Text(
+          '$seconds',
+          style: const TextStyle(fontSize: 104, fontWeight: FontWeight.w900),
+        ),
+      );
+    if (phase == _Step.done) return const SizedBox.shrink();
+    final content = <Widget>[
+      if (phase != _Step.buzz)
+        hint('${s.teams[0]}  ${scores[0]}   •   ${scores[1]}  ${s.teams[1]}'),
+      hint(title),
+      if (phase == _Step.handoff || phase == _Step.ready) ...[
+        Icon(
+          rank
+              ? Icons.swap_vert_rounded
+              : buzzer
+              ? Icons.touch_app_rounded
+              : Icons.bolt_rounded,
+          size: 64,
+          color: rank ? const Color(0xff4bbf9d) : const Color(0xffffb320),
+        ),
+        heading(buzzer ? 'Και οι δύο ομάδες' : '${s.teams[team]} • $player'),
+        hint('$level  ·  +$points'),
+        hint(
+          rank
+              ? 'Δώστε το κινητό στον παίκτη. Βάλτε τα στοιχεία στη σωστή σειρά με τα βέλη. Στα 30″ κλειδώνει αυτόματα.'
+              : buzzer
+              ? 'Βάλτε το κινητό ανάμεσα στις ομάδες. Πατήστε πρώτοι το όνομά σας μέσα σε 10″ και απαντήστε σε 5″.'
+              : 'Δώστε το κινητό στον κριτή της ομάδας ${s.teams[1 - team]}. Διαβάστε την ερώτηση δυνατά και μετά ξεκινήστε το 10″.',
+        ),
+        if (phase == _Step.handoff)
+          button('Έτοιμοι', () => setState(() => phase = _Step.ready))
+        else
+          button('Έναρξη', begin),
+      ],
+      if (phase == _Step.buzz) ...[
+        time,
+        heading(card['prompt']),
+        Row(children: [zone(0), const SizedBox(width: 8), zone(1)]),
+      ],
+      if (phase == _Step.read) ...[
+        heading(card['prompt']),
+        button('Χρόνος 10″', () => answer()),
+      ],
+      if (phase == _Step.answer) ...[
+        if (buzzer) heading(s.teams[fastest!]),
+        if (rank) ...[
+          hint(card['criterion']),
+          ranking(),
+        ] else
+          heading(card['prompt']),
+      ],
+      if (phase == _Step.judge || phase == _Step.review) ...[
+        if (expired) hint('Έληξε ο χρόνος'),
+        if (rank) ...[
+          hint(card['criterion']),
+          heading('Σωστή σειρά'),
+          for (final e in solution)
+            hint("${e['label']}  →  ${e['value']} ${card['unit']}"),
+        ] else ...[
+          hint(card['prompt']),
+          heading('Απάντηση • ${card['answer']}'),
+          if (fastest != null) hint(s.teams[fastest!]),
+        ],
+        if (phase == _Step.judge) ...[
+          button('Σωστό', () => judge(true)),
+          OutlinedButton(
+            onPressed: () => judge(false),
+            child: const Text('Λάθος'),
+          ),
+        ] else ...[
+          heading(success ? 'Σωστά!  +$points' : 'Χωρίς πόντο'),
+          if (!rank && !expired)
+            TextButton(
+              onPressed: () => setState(() => phase = _Step.judge),
+              child: const Text('Αλλαγή απόφασης'),
+            ),
+          if (changed) ...[
+            hint(
+              'Για την αλλαγή χρειάζεται έγκριση και από τους δύο αρχηγούς.',
+            ),
+            for (int i = 0; i < s.teams.length; i++)
+              CheckboxListTile(
+                title: Text('Έγκριση • ${s.teams[i]}'),
+                value: approvals.contains(i),
+                onChanged: (value) => setState(() {
+                  if (value == true) {
+                    approvals.add(i);
+                  } else {
+                    approvals.remove(i);
+                  }
+                }),
+              ),
+          ],
+          button('Κλείδωμα', canLock ? lock : null),
+        ],
+      ],
+    ];
+    return Column(
+      children: [
+        if (phase == _Step.answer) time,
+        Expanded(
+          child: Center(
+            child: SingleChildScrollView(
+              key: ValueKey(phase),
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final item in content)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: item,
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (phase == _Step.answer)
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                button(rank ? 'Υποβολή' : 'Απάντησαν', () => submit()),
+                if (!rank)
+                  TextButton(
+                    onPressed: () {
+                      submit();
+                      judge(false);
+                    },
+                    child: const Text('Πάσο'),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}

@@ -1,7 +1,7 @@
 name: party_battle
 description: Ελληνικό παιχνίδι παρέας για μία συσκευή.
 publish_to: none
-version: 0.1.0+1
+version: 0.2.0+2
 environment:
   sdk: ">=3.8.0 <4.0.0"
 dependencies:
@@ -18,3 +18,8 @@ flutter:
   uses-material-design: true
   assets:
     - content/el/wordplay.json
+    - content/el/quiz.json
+    - content/el/actions.json
+    - content/el/head.json
+    - content/el/rank.json
+    - content/el/rush.json

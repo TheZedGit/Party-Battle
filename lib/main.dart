@@ -1,4 +1,8 @@
 import 'dart:async';
+import 'dart:math';
+import 'catalog.dart';
+import 'hub.dart';
+import 'session.dart';
 import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -11,18 +15,59 @@ Future<void> main() async {
   final deck = Deck.fromJson(
     await rootBundle.loadString('content/el/wordplay.json'),
   );
-  runApp(PartyBattle(deck: deck));
+  runApp(PartyBattle(deck: deck, catalog: await Catalog.load()));
 }
 
 class PartyBattle extends StatefulWidget {
-  const PartyBattle({super.key, required this.deck});
+  const PartyBattle({super.key, required this.deck, required this.catalog});
+  final Catalog catalog;
   final Deck deck;
   @override
   State<PartyBattle> createState() => _PartyBattleState();
 }
 
 class _PartyBattleState extends State<PartyBattle> {
-  Widget? match;
+  void select(BuildContext context, GameInfo info) {
+    final nav = Navigator.of(context);
+    final bank = widget.catalog;
+    final wordplay = info.title == 'Wordplay';
+    nav.push(
+      MaterialPageRoute<void>(
+        builder: (_) => Lobby(
+          deck: widget.deck,
+          catalog: wordplay ? null : bank,
+          info: wordplay ? null : info,
+          onStart: (categories, profile, teams, players) {
+            final table = wordplay
+                ? TableGame(
+                    game: MatchGame(widget.deck, categories, profile),
+                    teams: teams,
+                    players: players,
+                    onExit: () => nav.pop(),
+                  )
+                : SessionTable(
+                    session: Session(
+                      game: info.title,
+                      profile: profile,
+                      teams: teams,
+                      players: players,
+                      first: Random().nextInt(2),
+                      cards: bank.draw(
+                        info.title,
+                        profile,
+                        categories: categories,
+                      ),
+                      seen: bank.mark,
+                      finish: (_) {},
+                    ),
+                  );
+            nav.pushReplacement(MaterialPageRoute<void>(builder: (_) => table));
+          },
+        ),
+      ),
+    );
+  }
+
   ThemeData theme(Brightness b) {
     final dark = b == Brightness.dark;
     return ThemeData(
@@ -52,21 +97,12 @@ class _PartyBattleState extends State<PartyBattle> {
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     theme: theme(Brightness.light),
     darkTheme: theme(Brightness.dark),
-    home:
-        match ??
-        Lobby(
-          deck: widget.deck,
-          onStart: (categories, profile, teams, players) {
-            setState(
-              () => match = TableGame(
-                game: MatchGame(widget.deck, categories, profile),
-                teams: teams,
-                players: players,
-                onExit: () => setState(() => match = null),
-              ),
-            );
-          },
-        ),
+    home: GameGallery(
+      available: (game) =>
+          game == 'Wordplay' ||
+          catalogProfiles.any((p) => widget.catalog.ready(game, p)),
+      select: select,
+    ),
   );
 }
 
