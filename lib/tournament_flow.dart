@@ -1,0 +1,698 @@
+import 'dart:math';
+
+import 'package:material_ui/material_ui.dart';
+
+import 'catalog.dart';
+import 'game.dart';
+import 'hub.dart';
+import 'lobby.dart' show categoryLabels;
+import 'main.dart' show TableGame;
+import 'session.dart';
+import 'tournament.dart';
+
+enum _Page { games, content, roster, briefing, table, recap, finalScore }
+
+typedef _Coverage = ({int total, int fresh, bool ready, bool repeats});
+typedef _Result = ({String game, List<int> scores, List<int> points});
+
+class TournamentFlow extends StatefulWidget {
+  const TournamentFlow({super.key, required this.deck, required this.catalog});
+
+  final Deck deck;
+  final Catalog catalog;
+
+  @override
+  State<TournamentFlow> createState() => _TournamentFlowState();
+}
+
+class _TournamentFlowState extends State<TournamentFlow> {
+  static const _accents = [Color(0xffbd9bff), Color(0xff66e5c2)];
+  static const _teamLetters = ['Α', 'Β'];
+  static const _defaultTeams = ['Αστέρια', 'Κεραυνοί'];
+
+  _Page page = _Page.games;
+  String profile = 'Standard';
+  final selection = <String>[];
+  final teams = [..._defaultTeams];
+  final players = List.generate(
+    2,
+    (team) => [
+      for (var player = 1; player <= 2; player++)
+        'Παίκτης ${_teamLetters[team]}$player',
+    ],
+  );
+  final optIns = [false, false];
+  final results = <_Result>[];
+  Tournament? tournament;
+  Widget? table;
+  bool confirmingExit = false;
+
+  _Coverage coverage(String game) {
+    final catalog = widget.catalog;
+    if (game == 'Wordplay') {
+      final total = widget.deck.available(catalogCategories);
+      final fresh = widget.deck.fresh(catalogCategories);
+      return (
+        total: total,
+        fresh: fresh,
+        ready: total >= 36,
+        repeats: fresh < 36,
+      );
+    }
+    return (
+      total: catalog.count(game, profile),
+      fresh: catalog.fresh(game, profile),
+      ready: catalog.ready(game, profile),
+      repeats: !catalog.ready(game, profile, freshOnly: true),
+    );
+  }
+
+  bool namesValid(List<String> labels) {
+    final names = labels.map((label) => label.trim().toLowerCase()).toSet();
+    return !names.contains('') && names.length == labels.length;
+  }
+
+  void go(_Page target) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => page = target);
+  }
+
+  void previous() {
+    switch (page) {
+      case _Page.content:
+        go(_Page.games);
+      case _Page.roster:
+        go(_Page.content);
+      case _Page.games:
+      case _Page.finalScore:
+        Navigator.pop(context);
+      default:
+        exitTournament();
+    }
+  }
+
+  Future<void> exitTournament() async {
+    if (confirmingExit) return;
+    confirmingExit = true;
+    final leave = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Έξοδος από το τουρνουά;'),
+        content: const Text('Η πρόοδος και η βαθμολογία θα χαθούν.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Συνέχεια τουρνουά'),
+          ),
+          TextButton(
+            key: const Key('tournament-confirm-exit'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Έξοδος'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    confirmingExit = false;
+    if (leave == true) Navigator.pop(context);
+  }
+
+  Future<void> reviewContent(Map<String, _Coverage> totals) async {
+    final repeats = totals.entries
+        .where((entry) => entry.value.repeats)
+        .map((entry) => entry.key);
+    if (repeats.isNotEmpty) {
+      final accepted = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Πιθανές επαναλήψεις'),
+          content: Text(
+            'Μπορεί να εμφανιστούν ξανά κάρτες στα εξής παιχνίδια: '
+            '${repeats.join(', ')}.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Πίσω'),
+            ),
+            FilledButton(
+              key: const Key('tournament-accept-repeats'),
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Αποδοχή'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || accepted != true) return;
+    }
+    go(_Page.roster);
+  }
+
+  void createTournament() {
+    tournament = Tournament(
+      games: List.of(selection),
+      profile: profile,
+      teams: teams.map((label) => label.trim()).toList(),
+      players: [
+        for (final roster in players)
+          roster.map((label) => label.trim()).toList(),
+      ],
+      first: Random().nextInt(2),
+    );
+    go(_Page.briefing);
+  }
+
+  void beginGame() {
+    final current = tournament!;
+    current.begin(List.of(optIns));
+    final key = ValueKey(current.index);
+    final roster = current.rotatedPlayers;
+    table = TournamentScope(
+      tournament: current,
+      child: current.game == 'Wordplay'
+          ? PopScope(
+              canPop: false,
+              onPopInvokedWithResult: (popped, _) {
+                if (!popped) exitTournament();
+              },
+              child: TableGame(
+                key: key,
+                game: MatchGame(
+                  widget.deck,
+                  catalogCategories,
+                  current.profile,
+                  first: current.first,
+                ),
+                teams: current.teams,
+                players: roster,
+                onExit: () => Navigator.pop(context),
+                onFinish: completeGame,
+              ),
+            )
+          : SessionTable(
+              key: key,
+              session: Session(
+                game: current.game,
+                profile: current.profile,
+                teams: current.teams,
+                players: roster,
+                first: current.first,
+                cards: widget.catalog.draw(current.game, current.profile),
+                seen: widget.catalog.mark,
+                finish: completeGame,
+              ),
+            ),
+    );
+    go(_Page.table);
+  }
+
+  void completeGame(List<int> localScores) {
+    if (!mounted || page != _Page.table) return;
+    final current = tournament!;
+    final prior = List<int>.of(current.standings);
+    current.complete(localScores);
+    results.add((
+      game: current.game,
+      scores: List.of(localScores),
+      points: [for (var i = 0; i < 2; i++) current.standings[i] - prior[i]],
+    ));
+    table = null;
+    go(_Page.recap);
+  }
+
+  void nextGame() {
+    final current = tournament!;
+    if (current.last) {
+      go(_Page.finalScore);
+      return;
+    }
+    current.advance();
+    optIns.fillRange(0, 2, false);
+    go(_Page.briefing);
+  }
+
+  void restart() {
+    selection.clear();
+    results.clear();
+    profile = 'Standard';
+    tournament = null;
+    optIns.fillRange(0, 2, false);
+    teams.setAll(0, _defaultTeams);
+    for (var team = 0; team < 2; team++) {
+      players[team]
+        ..clear()
+        ..addAll([
+          for (var player = 1; player <= 2; player++)
+            'Παίκτης ${_teamLetters[team]}$player',
+        ]);
+    }
+    go(_Page.games);
+  }
+
+  Widget hero(String title, String subtitle, IconData icon) => Container(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(26),
+      gradient: const LinearGradient(
+        colors: [Color(0xff6331c6), Color(0xff45168e)],
+      ),
+    ),
+    padding: const EdgeInsets.all(20),
+    child: Row(
+      children: [
+        Icon(icon, size: 32, color: const Color(0xffffca58)),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 28,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(subtitle, style: const TextStyle(color: Colors.white)),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget heading(String text) => Padding(
+    padding: const EdgeInsets.only(top: 16, bottom: 8),
+    child: Text(
+      text,
+      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+    ),
+  );
+
+  Widget gameTile(GameInfo game) {
+    final order = selection.indexOf(game.title);
+    final compatibleProfiles = [
+      for (final option in catalogProfiles)
+        if (game.title == 'Wordplay'
+            ? widget.deck.available(catalogCategories) >= 36
+            : widget.catalog.ready(game.title, option))
+          option,
+    ];
+    final available = compatibleProfiles.isNotEmpty;
+    final canSelect = order >= 0 || (available && selection.length < 5);
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        key: Key('tournament-select-${game.title}'),
+        enabled: canSelect,
+        selected: order >= 0,
+        leading: CircleAvatar(
+          backgroundColor: game.color,
+          foregroundColor: const Color(0xff241e36),
+          child: Icon(game.icon, size: 21),
+        ),
+        title: Text(
+          game.title,
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
+        subtitle: Text(
+          compatibleProfiles.contains(profile)
+              ? game.subtitle
+              : available
+              ? 'Διαθέσιμο με ${compatibleProfiles.join(' ή ')}.'
+              : game.title == 'Popular Answer'
+              ? game.subtitle
+              : 'Ανεπαρκές υλικό για τις κοινές κατηγορίες.',
+        ),
+        trailing: order >= 0
+            ? CircleAvatar(
+                radius: 14,
+                backgroundColor: game.color,
+                foregroundColor: const Color(0xff241e36),
+                child: Text('${order + 1}'),
+              )
+            : Icon(available ? Icons.add : Icons.lock_outline),
+        onTap: canSelect
+            ? () => setState(() {
+                if (order < 0) {
+                  selection.add(game.title);
+                } else {
+                  selection.removeAt(order);
+                }
+              })
+            : null,
+      ),
+    );
+  }
+
+  List<Widget> gameSelection() => [
+    hero(
+      'Διάλεξε παιχνίδια',
+      '3–5 διαφορετικά παιχνίδια στη σειρά επιλογής.',
+      Icons.emoji_events_outlined,
+    ),
+    heading('${selection.length} / 5 επιλεγμένα'),
+    for (final game in games) gameTile(game),
+  ];
+
+  List<Widget> contentSetup(Map<String, _Coverage> totals) => [
+    hero(
+      'Κοινό προφίλ',
+      'Ένα προφίλ για όλα τα παιχνίδια.',
+      Icons.tune_rounded,
+    ),
+    const SizedBox(height: 12),
+    Wrap(
+      spacing: 8,
+      children: [
+        for (final option in catalogProfiles)
+          ChoiceChip(
+            label: Text(option),
+            selected: profile == option,
+            onSelected: (_) => setState(() => profile = option),
+          ),
+      ],
+    ),
+    heading('Κοινές κατηγορίες'),
+    Text(
+      catalogCategories.map((name) => categoryLabels[name] ?? name).join(' · '),
+    ),
+    const Text('Διαχρονικές · Universal'),
+    heading('Επάρκεια καρτών'),
+    for (final (index, name) in selection.indexed)
+      Card(
+        child: ListTile(
+          leading: Text('${index + 1}'),
+          title: Text(name),
+          subtitle: Text(
+            '${totals[name]!.total} κάρτες · ${totals[name]!.fresh} νέες'
+            '${totals[name]!.ready ? '' : '\nΑνεπαρκές υλικό για το $profile.'}',
+          ),
+          trailing: Icon(
+            !totals[name]!.ready
+                ? Icons.block_outlined
+                : totals[name]!.repeats
+                ? Icons.history
+                : Icons.check_circle_outline,
+          ),
+        ),
+      ),
+  ];
+
+  Widget nameField({
+    required String id,
+    required String label,
+    required String value,
+    required ValueChanged<String> onChanged,
+  }) => TextFormField(
+    key: Key(id),
+    initialValue: value,
+    maxLength: 22,
+    decoration: InputDecoration(labelText: label, counterText: ''),
+    onChanged: (text) => setState(() => onChanged(text)),
+  );
+
+  Widget rosterCard(int team) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          nameField(
+            id: 'tournament-team-$team',
+            label: 'Ομάδα ${_teamLetters[team]}',
+            value: teams[team],
+            onChanged: (text) => teams[team] = text,
+          ),
+          for (final (index, name) in players[team].indexed)
+            nameField(
+              id: 'tournament-player-$team-$index',
+              label: 'Παίκτης ${index + 1}',
+              value: name,
+              onChanged: (text) => players[team][index] = text,
+            ),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            children: [
+              TextButton.icon(
+                key: Key('tournament-add-$team'),
+                icon: const Icon(Icons.person_add_alt_1),
+                label: const Text('Προσθήκη παίκτη'),
+                onPressed: players[team].length == 6
+                    ? null
+                    : () => setState(() {
+                        players[team].add(
+                          'Παίκτης ${_teamLetters[team]}${players[team].length + 1}',
+                        );
+                      }),
+              ),
+              IconButton(
+                tooltip: 'Αφαίρεση τελευταίου παίκτη',
+                onPressed: players[team].length == 2
+                    ? null
+                    : () => setState(() => players[team].removeLast()),
+                icon: const Icon(Icons.person_remove_outlined),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+
+  List<Widget> rosterSetup(bool valid) => [
+    hero(
+      'Οι ομάδες σας',
+      '2–6 παίκτες ανά ομάδα, με τη σειρά που θα παίξουν.',
+      Icons.groups_outlined,
+    ),
+    const SizedBox(height: 12),
+    for (var team = 0; team < 2; team++) rosterCard(team),
+    if (!valid)
+      const Text(
+        'Συμπλήρωσε διαφορετικά ονόματα ομάδων και μοναδικά ονόματα μέσα σε κάθε ομάδα.',
+      ),
+  ];
+
+  Widget scoreCard(int team, String subtitle, int score) {
+    final current = tournament!;
+    return Card(
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: _accents[team],
+          foregroundColor: const Color(0xff241e36),
+          child: Text(_teamLetters[team]),
+        ),
+        title: Text(current.teams[team]),
+        subtitle: Text(subtitle),
+        trailing: Text(
+          '$score',
+          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> standings() => [
+    heading('Βαθμολογία τουρνουά'),
+    for (var team = 0; team < 2; team++)
+      scoreCard(team, 'Βαθμοί τουρνουά', tournament!.standings[team]),
+  ];
+
+  List<Widget> briefing() {
+    final current = tournament!;
+    return [
+      hero(
+        current.game,
+        'Παιχνίδι ${current.index + 1} / ${current.games.length}'
+        '\nΞεκινά η ομάδα ${current.teams[current.first]}',
+        games.firstWhere((game) => game.title == current.game).icon,
+      ),
+      ...standings(),
+      const Text('Νίκη +3 · Ισοπαλία +1 · Ήττα 0'),
+      if (current.cards.any((card) => card)) ...[
+        heading('Power Cards'),
+        for (var team = 0; team < 2; team++)
+          if (current.cards[team])
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.bolt_rounded),
+                title: Text(current.teams[team]),
+                subtitle: const Text(
+                  'Έξτρα πόντος αν σκοράρεις στην προσπάθεια που θα τη χρησιμοποιήσεις.',
+                ),
+              ),
+            ),
+      ],
+      if (!current.last) ...[
+        heading('Προαιρετικό Contract'),
+        const Text(
+          'Σκόραρε σε δύο διαφορετικές προσπάθειες για να κερδίσεις μία Power Card στο επόμενο παιχνίδι.',
+        ),
+        for (var team = 0; team < 2; team++)
+          SwitchListTile(
+            key: Key('tournament-contract-$team'),
+            title: Text(current.teams[team]),
+            subtitle: const Text('Ανάληψη Contract'),
+            value: optIns[team],
+            onChanged: (value) => setState(() => optIns[team] = value),
+          ),
+      ],
+    ];
+  }
+
+  String winner(List<int> scores) => scores[0] == scores[1]
+      ? 'Ισοπαλία'
+      : 'Νίκη • ${tournament!.teams[scores[0] > scores[1] ? 0 : 1]}';
+
+  List<Widget> recap() {
+    final current = tournament!;
+    final result = results.last;
+    return [
+      hero(winner(result.scores), result.game, Icons.flag_outlined),
+      heading('Τοπικό σκορ'),
+      for (var team = 0; team < 2; team++)
+        scoreCard(
+          team,
+          '+${result.points[team]} βαθμοί τουρνουά',
+          result.scores[team],
+        ),
+      if (optIns.any((accepted) => accepted)) ...[
+        heading('Αποτελέσματα Contract'),
+        for (var team = 0; team < 2; team++)
+          if (optIns[team])
+            ListTile(
+              leading: Icon(
+                current.cards[team] ? Icons.bolt_rounded : Icons.flag_outlined,
+              ),
+              title: Text(current.teams[team]),
+              subtitle: Text(
+                current.cards[team]
+                    ? 'Κέρδισε Power Card για το επόμενο παιχνίδι.'
+                    : 'Το Contract δεν ολοκληρώθηκε. '
+                          '${current.progress[team]} / 2 προσπάθειες με σκορ.',
+              ),
+            ),
+      ],
+      ...standings(),
+    ];
+  }
+
+  List<Widget> finalScore() {
+    final current = tournament!;
+    final tied = current.standings[0] == current.standings[1];
+    return [
+      hero(
+        tied ? 'Κοινή νίκη!' : winner(current.standings),
+        'Τελικό αποτέλεσμα · ${current.games.length} παιχνίδια',
+        Icons.emoji_events_rounded,
+      ),
+      ...standings(),
+      heading('Αποτελέσματα παιχνιδιών'),
+      for (final result in results)
+        Card(
+          child: ListTile(
+            title: Text(result.game),
+            subtitle: Text(winner(result.scores)),
+            trailing: Text(result.scores.join(' – ')),
+          ),
+        ),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (page == _Page.table) return table!;
+    final totals = {
+      if (page == _Page.content)
+        for (final name in selection) name: coverage(name),
+    };
+    final validNames = namesValid(teams) && players.every(namesValid);
+    final (
+      String label,
+      VoidCallback? action,
+      List<Widget> content,
+    ) = switch (page) {
+      _Page.games => (
+        'Συνέχεια',
+        selection.length < 3 ? null : () => go(_Page.content),
+        gameSelection(),
+      ),
+      _Page.content => (
+        'Συνέχεια',
+        totals.values.every((data) => data.ready)
+            ? () => reviewContent(totals)
+            : null,
+        contentSetup(totals),
+      ),
+      _Page.roster => (
+        'Έναρξη τουρνουά',
+        validNames ? createTournament : null,
+        rosterSetup(validNames),
+      ),
+      _Page.briefing => ('Έναρξη παιχνιδιού', beginGame, briefing()),
+      _Page.recap => (
+        tournament!.last ? 'Τελικά αποτελέσματα' : 'Επόμενο παιχνίδι',
+        nextGame,
+        recap(),
+      ),
+      _Page.finalScore => ('Νέο τουρνουά', restart, finalScore()),
+      _Page.table => throw StateError('The game table is already active.'),
+    };
+    final canPop = page == _Page.games || page == _Page.finalScore;
+    final active = page == _Page.briefing || page == _Page.recap;
+    return PopScope(
+      canPop: canPop,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped && !canPop) previous();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Τουρνουά'),
+          leading: IconButton(
+            key: const Key('tournament-exit'),
+            tooltip: active ? 'Έξοδος' : 'Πίσω',
+            icon: Icon(active ? Icons.close_rounded : Icons.arrow_back),
+            onPressed: previous,
+          ),
+        ),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        key: ValueKey(page),
+                        padding: const EdgeInsets.only(top: 4, bottom: 12),
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: content,
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6, bottom: 12),
+                      child: FilledButton(
+                        key: const Key('tournament-next'),
+                        onPressed: action,
+                        child: Text(label, textAlign: TextAlign.center),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

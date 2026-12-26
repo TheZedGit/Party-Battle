@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'session.dart';
+import 'tournament.dart';
 
 class ActionGame extends StatefulWidget {
   const ActionGame({super.key, required this.session});
@@ -57,6 +58,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
   }
 
   void begin() {
+    if (phase != _Stage.ready) return;
     phase = _Stage.countdown;
     startClock(3, () {
       reveal();
@@ -93,10 +95,16 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
   }
 
   void lock() {
+    if (phase != _Stage.review || (changes.isNotEmpty && approved.length < 2)) {
+      return;
+    }
     final earned = points;
     final offer =
         ten && !rebound && earned == 0 && scores[1 - owner] < scores[owner];
-    scores[team] += earned;
+    final bonus = rebound
+        ? 0
+        : TournamentScope.maybeOf(context)?.settle(turn, team, earned) ?? 0;
+    scores[team] += earned + bonus;
     log.clear();
     changes.clear();
     approved.clear();
@@ -282,7 +290,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
                 _ => 'Στα 15″ θα δεις την ανατροπή. Χρειάζονται και τα δύο μέρη.',
               }}',
       ),
-      button('Έναρξη', begin),
+      PowerStart(attempt: turn, teams: [team], onStart: begin),
     ],
     _Stage.countdown => [title('$seconds')],
     _Stage.reading => [

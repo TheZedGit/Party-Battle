@@ -9,6 +9,8 @@ import 'package:flutter/services.dart';
 
 import 'game.dart';
 import 'lobby.dart';
+import 'tournament.dart';
+import 'tournament_flow.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -102,6 +104,12 @@ class _PartyBattleState extends State<PartyBattle> {
           game == 'Wordplay' ||
           catalogProfiles.any((p) => widget.catalog.ready(game, p)),
       select: select,
+      tournament: (context) => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              TournamentFlow(deck: widget.deck, catalog: widget.catalog),
+        ),
+      ),
     ),
   );
 }
@@ -122,11 +130,13 @@ class TableGame extends StatefulWidget {
     required this.teams,
     required this.players,
     required this.onExit,
+    this.onFinish,
   });
   final MatchGame game;
   final List<String> teams;
   final List<List<String>> players;
   final VoidCallback onExit;
+  final void Function(List<int>)? onFinish;
   @override
   State<TableGame> createState() => _TableGameState();
 }
@@ -207,16 +217,23 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
   }
 
   void confirm() {
+    if (phase != _Stage.review ||
+        (changes.isNotEmpty && approvals.length < 2)) {
+      return;
+    }
     for (final e in changes.entries) {
       g.correct(e.key, e.value);
     }
     changes.clear();
     approvals.clear();
-    g.confirm();
+    final bonus =
+        TournamentScope.maybeOf(context)?.settle(g.turn, g.team, g.points) ?? 0;
+    g.confirm(bonus: bonus);
     setState(() {
       phase = g.finished ? _Stage.result : _Stage.handoff;
       level = 2;
     });
+    if (g.finished) widget.onFinish?.call(g.scores);
   }
 
   Widget title(String text) => Text(
@@ -332,7 +349,7 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
           note(
             '60″  •  Από το τρίτο πάσο −3″ κάθε φορά.\nΜόνο εσύ και ο κριτής βλέπετε την κάρτα. Με εκφώνηση οθόνης, βάλε ακουστικά.',
           ),
-          action('Έναρξη', begin),
+          PowerStart(attempt: g.turn, teams: [g.team], onStart: begin),
         ]);
       case _Stage.countdown:
         return Center(
@@ -412,11 +429,16 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
   }
 
   Future<void> exit() async {
+    final inTournament = TournamentScope.maybeOf(context) != null;
     final leave = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Τέλος παρτίδας;'),
-        content: const Text('Το σκορ θα χαθεί.'),
+        title: Text(inTournament ? 'Τέλος τουρνουά;' : 'Τέλος παρτίδας;'),
+        content: Text(
+          inTournament
+              ? 'Η έξοδος τερματίζει ολόκληρο το τουρνουά και χάνεται η πρόοδός του.'
+              : 'Το σκορ θα χαθεί.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),

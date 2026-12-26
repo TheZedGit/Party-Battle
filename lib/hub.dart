@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'actions.dart';
 import 'quiz.dart';
 import 'session.dart';
+import 'tournament.dart';
 import 'words.dart';
 
 class GameInfo {
@@ -75,10 +76,16 @@ const games = [
 ];
 
 class GameGallery extends StatelessWidget {
-  const GameGallery({super.key, required this.available, required this.select});
+  const GameGallery({
+    super.key,
+    required this.available,
+    required this.select,
+    required this.tournament,
+  });
 
   final bool Function(String) available;
   final void Function(BuildContext, GameInfo) select;
+  final void Function(BuildContext) tournament;
 
   @override
   Widget build(BuildContext context) {
@@ -119,6 +126,17 @@ class GameGallery extends StatelessWidget {
                         ),
                       ],
                     ),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    key: const Key('tournament'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xff6331c6),
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: () => tournament(context),
+                    icon: const Icon(Icons.emoji_events_outlined),
+                    label: const Text('Tournament'),
                   ),
                   const SizedBox(height: 12),
                   for (final game in games)
@@ -224,7 +242,13 @@ class _SessionTableState extends State<SessionTable>
     cards: setup.cards,
     first: setup.first,
     seen: setup.seen,
-    finish: (points) => setState(() => scores = List.of(points)),
+    finish: (points) {
+      if (TournamentScope.maybeOf(context) != null) {
+        setup.finish(points);
+      } else {
+        setState(() => scores = List.of(points));
+      }
+    },
   );
 
   late final Widget table = switch (session.game) {
@@ -260,11 +284,16 @@ class _SessionTableState extends State<SessionTable>
       return;
     }
     setState(() => confirming = true);
+    final inTournament = TournamentScope.maybeOf(context) != null;
     final leave = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Τέλος παρτίδας;'),
-        content: const Text('Το σκορ θα χαθεί.'),
+        title: Text(inTournament ? 'Τέλος τουρνουά;' : 'Τέλος παρτίδας;'),
+        content: Text(
+          inTournament
+              ? 'Η έξοδος τερματίζει ολόκληρο το τουρνουά και χάνεται η πρόοδός του.'
+              : 'Το σκορ θα χαθεί.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),

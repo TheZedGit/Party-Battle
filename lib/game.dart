@@ -123,9 +123,9 @@ class MatchGame {
   final _scores = [0, 0];
   final _entries = <Entry>[];
 
-  MatchGame(this._deck, Set<String> categories, this.profile)
+  MatchGame(this._deck, Set<String> categories, this.profile, {int? first})
     : _selected = Set.unmodifiable(categories),
-      _first = _deck._random.nextInt(2) {
+      _first = first ?? _deck._random.nextInt(2) {
     if (!_profiles.contains(profile)) throw ArgumentError.value(profile);
     if (_selected.length < 3 ||
         _selected.length > 5 ||
@@ -194,9 +194,9 @@ class MatchGame {
     _entries[index] = Entry(_entries[index].card, outcome);
   }
 
-  void confirm() {
+  void confirm({int bonus = 0}) {
     if (_phase != _Phase.review) return;
-    _scores[team] += points;
+    _scores[team] += points + bonus;
     if (_turn == 3) {
       _phase = _Phase.finished;
       return;

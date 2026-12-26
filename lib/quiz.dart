@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'session.dart';
+import 'tournament.dart';
 
 enum _Step {
   handoff,
@@ -25,6 +26,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
   late final pool = List<RowData>.of(s.cards);
   final scores = [0, 0];
   int index = 0, streak = 0;
+  int rapidPoints = 0;
   int? fastest;
   late RowData card;
   List<RowData> order = [], solution = [];
@@ -37,6 +39,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
   bool get rank => s.game == 'Rank It';
   bool get buzzer => !rank && index >= 12;
   int get turn => rank ? index : index ~/ 3;
+  int get attempt => buzzer ? index - 8 : turn;
   int get team => (s.first + const [0, 1, 1, 0, 1, 0, 0, 1][turn]) % 2;
   String get player => s.players[team][(turn ~/ 2) % s.players[team].length];
   int get points => rank
@@ -110,8 +113,22 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
 
   void lock() {
     if (phase != _Step.review || !canLock) return;
-    if (success) scores[fastest ?? team] += points;
-    if (!rank && !buzzer) {
+    final tournament = TournamentScope.maybeOf(context);
+    final earned = success ? points : 0;
+    scores[fastest ?? team] += earned;
+    if (buzzer) {
+      for (int i = 0; i < scores.length; i++) {
+        scores[i] +=
+            tournament?.settle(attempt, i, i == fastest ? earned : 0) ?? 0;
+      }
+    } else if (rank) {
+      scores[team] += tournament?.settle(attempt, team, earned) ?? 0;
+    } else {
+      rapidPoints += earned;
+      if (index % 3 == 2) {
+        scores[team] += tournament?.settle(attempt, team, rapidPoints) ?? 0;
+        rapidPoints = 0;
+      }
       streak = (index % 3 == 2 || !success) ? 0 : streak + 1;
     }
     index++;
@@ -238,6 +255,12 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
         ),
         if (phase == _Step.handoff)
           button('Έτοιμοι', () => setState(() => phase = _Step.ready))
+        else if (rank || buzzer || index % 3 == 0)
+          PowerStart(
+            attempt: attempt,
+            teams: buzzer ? const [0, 1] : [team],
+            onStart: begin,
+          )
         else
           button('Έναρξη', begin),
       ],

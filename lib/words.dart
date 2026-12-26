@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'session.dart';
+import 'tournament.dart';
 
 String _key(String s) {
   const accented = 'άέήίϊΐόύϋΰώς';
@@ -189,8 +190,13 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
 
   void lock() {
     if (phase != _Phase.review || (edited && approvals.length < 2)) return;
+    final tournament = TournamentScope.maybeOf(context);
     for (int i = 0; i < 2; i++) {
-      scores[i] += points(i);
+      final earned = points(i);
+      final bonus = rush || i == lead
+          ? tournament?.settle(round, i, earned) ?? 0
+          : 0;
+      scores[i] += earned + bonus;
     }
     if (round == 3) {
       setState(() => phase = _Phase.done);
@@ -346,7 +352,11 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
               'Ο κριτής σταματά το 10″ μόλις ακούσει την απάντηση και μετά την καταχωρίζει. Στο πρώτο λάθος, η άλλη ομάδα έχει μία ευκαιρία.',
             ),
           ],
-          primary('Έναρξη', start),
+          PowerStart(
+            attempt: round,
+            teams: rush ? const [0, 1] : [lead],
+            onStart: start,
+          ),
         ];
       case _Phase.countdown:
         return [heading('$seconds')];
