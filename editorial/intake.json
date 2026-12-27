@@ -42,12 +42,12 @@
   "editorial/actions.json": {
     "source": "PB-original-02",
     "origin": "project-original",
-    "sha256": "74777cfdfae0eac014b295d62388c27bfebd3ef55142c6d671be5196ff011b34"
+    "sha256": "0782ae5064a2fad7073a6f65fa398e729fa9cbbc0ac77e1ae73ac389f9e6fc87"
   },
   "editorial/rush.json": {
     "source": "PB-original-02",
     "origin": "project-original",
-    "sha256": "8998fd056a8977345b8b8cbca7ae21ab361d1d876c1b570ce7af74971e5fd781"
+    "sha256": "eec2b31d5e235bc07e71fc4edbd6e98774061ae079855ca8471da1036173428e"
   },
   "tool/numeric.mjs": {
     "source": "PB-original-02",
@@ -57,6 +57,6 @@
   "editorial/knowledge.txt": {
     "source": "PB-original-02",
     "origin": "project-original",
-    "sha256": "fd04f37792b6f821d776d8f030d1bb3f78eb6457180bdf462312e5c0ca8a85ec"
+    "sha256": "0cbdedd9ff2b631c357e7797b1d98f94b2463ba5020b112d4a634d39e638a28c"
   }
 }

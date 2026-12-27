@@ -133,12 +133,12 @@ void main() {
       final bank = await Catalog.load();
       for (final p in ['Casual', 'Standard', 'Competitive']) {
         for (final entry in {
-          'Rapid Quiz': 188,
+          'Rapid Quiz': 215,
           'Rank It': 56,
           'Head Guess': 72,
-          'Ten Seconds': 20,
-          'Charades': 31,
-          'Word Rush': 10,
+          'Ten Seconds': 38,
+          'Charades': 52,
+          'Word Rush': 16,
           'Popular Answer': 0,
         }.entries) {
           final cards = bank.draw(entry.key, p);

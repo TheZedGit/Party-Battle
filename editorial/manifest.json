@@ -11,10 +11,10 @@
     "editorial/base/rank.json": "600f922944062e1c17068975a215680f846f6af137096836f0c3b00f56d7a7bb",
     "editorial/head.txt": "b3a5fa76a4fe973fea83be4e239433f2894955f69e49652a163463ce178bff38",
     "editorial/wordplay.txt": "90ef6918d0c8b82a0f74aee23eb3315367b48246e6c06625323233ceb93f0be7",
-    "editorial/actions.json": "74777cfdfae0eac014b295d62388c27bfebd3ef55142c6d671be5196ff011b34",
-    "editorial/rush.json": "8998fd056a8977345b8b8cbca7ae21ab361d1d876c1b570ce7af74971e5fd781",
+    "editorial/actions.json": "0782ae5064a2fad7073a6f65fa398e729fa9cbbc0ac77e1ae73ac389f9e6fc87",
+    "editorial/rush.json": "eec2b31d5e235bc07e71fc4edbd6e98774061ae079855ca8471da1036173428e",
     "tool/numeric.mjs": "43891a25491c2a0876cf590dd68cdf8f4fd6e4b0279659d231796fa26ad4218e",
-    "editorial/knowledge.txt": "fd04f37792b6f821d776d8f030d1bb3f78eb6457180bdf462312e5c0ca8a85ec"
+    "editorial/knowledge.txt": "0cbdedd9ff2b631c357e7797b1d98f94b2463ba5020b112d4a634d39e638a28c"
   },
   "categoryTriplesByProfile": 168,
   "files": {
@@ -29,19 +29,19 @@
       "sha256": "0a5e8544db3f14823631b0485656f679812169e1ec655aa46fb0ec64da890dfb"
     },
     "content/el/actions.json": {
-      "rows": 122,
-      "keys": 122,
-      "sha256": "3b3e90318e07dfd3ac2ae36765fd6afa6c5751a9f9a0cfa4674265c40a49676c"
+      "rows": 226,
+      "keys": 226,
+      "sha256": "29100265b55091d212138f453ab4a912b864d64a71ca58f345255871a050b697"
     },
     "content/el/rush.json": {
-      "rows": 20,
-      "keys": 20,
-      "sha256": "39742f929140637e09efbbedb77fdb4c495ead6a257c2df7725b49efceba80dd"
+      "rows": 36,
+      "keys": 36,
+      "sha256": "0777cba9214925dfdd297a4437893fd690a21402dab5adc16f44c670f4fe88f6"
     },
     "content/el/quiz.json": {
-      "rows": 1389,
-      "keys": 463,
-      "sha256": "ce3ba009a6cf4322c42603c966f77860db31a525dc4c44cb482438f917cfbef7"
+      "rows": 1605,
+      "keys": 535,
+      "sha256": "30f28c5dacb881a1cf333ca6b86db214bbbe0ac69f37e51fd59f6ddcb52e1e04"
     },
     "content/el/rank.json": {
       "rows": 408,
