@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:async';
+import 'package:party_battle/save_store.dart';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,9 +10,47 @@ import 'package:party_battle/main.dart';
 import 'package:party_battle/recovery.dart';
 import 'package:party_battle/tournament.dart';
 
+class _PausedStore implements SaveStore {
+  final writeGate = Completer<void>();
+  final clearGate = Completer<void>();
+  @override
+  Future<void> write(Map<String, dynamic> data) => writeGate.future;
+  @override
+  Future<void> clear() => clearGate.future;
+  @override
+  Future<void> close() async {}
+  @override
+  Future<Map<String, dynamic>?> read() async => null;
+}
+
 void main() {
   final raw = File('content/el/wordplay.json').readAsStringSync();
   const teams = ['A', 'B'];
+  testWidgets('save acknowledgement waits for SQLite, including final delete', (
+    t,
+  ) async {
+    final catalog = (await t.runAsync(Catalog.load))!;
+    final deck = Deck.fromJson(raw);
+    final store = _PausedStore();
+    final journal = Recovery(store, deck, catalog);
+    await t.pumpWidget(
+      PartyBattle(deck: deck, catalog: catalog, recovery: journal),
+    );
+    journal.save({
+      'mode': 'single',
+      'attempt': {'turn': 1},
+    });
+    await t.pump();
+    expect(find.byKey(const Key('saving-match')), findsOneWidget);
+    journal.clear();
+    store.writeGate.complete();
+    await t.pump();
+    expect(journal.saving.value, isTrue);
+    store.clearGate.complete();
+    await t.pumpAndSettle();
+    expect(journal.saving.value, isFalse);
+    expect(find.byKey(const Key('saving-match')), findsNothing);
+  });
   const players = [
     ['a', 'b'],
     ['c', 'd'],

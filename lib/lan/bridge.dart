@@ -129,6 +129,13 @@ class LanController extends ChangeNotifier {
   Object? _owner;
   LanFrame? _frame;
   bool _locked = false;
+  bool _saving = false;
+  void holdForSave(bool value) {
+    if (_saving == value) return;
+    _saving = value;
+    if (!value) _send();
+  }
+
   bool _suspended = false, _pausePending = false;
 
   bool get unevenLatency {
@@ -466,7 +473,7 @@ class LanController extends ChangeNotifier {
       }
       return;
     }
-    if (p.team == null) return;
+    if (p.team == null || _saving) return;
     final current = msg['session'] == _session && msg['epoch'] == _epoch;
     if (msg['type'] == 'ready' && !p.ready && (!p.heartbeat || current)) {
       if (p.heartbeat && p.latencyMs == null) {
@@ -512,7 +519,7 @@ class LanController extends ChangeNotifier {
   bool get _masked => _suspended || _pausePending || (_frame?.paused ?? false);
 
   void _send() {
-    if (!hosting) return;
+    if (!hosting || (_saving && !_masked)) return;
     final f = _frame;
     final public = <String, dynamic>{
       'game': f?.game ?? 'Party Battle',

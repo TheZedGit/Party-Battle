@@ -31,6 +31,8 @@ class Recovery {
   final Deck deck;
   final Catalog catalog;
   final failed = ValueNotifier(false);
+  final saving = ValueNotifier(false);
+  int _locks = 0;
   bool incompatible = false;
   RowData? pending;
   String get pack => 'el:1:${deck.fingerprint}:${catalog.fingerprint}';
@@ -140,7 +142,7 @@ class Recovery {
       'Head Guess' => ('turn', 4),
       'Ten Seconds' => ('turn', 8),
       'Charades' => ('turn', 6),
-      'Word Rush' => ('round', 4),
+      'Word Rush' || 'Popular Answer' => ('round', 4),
       _ => throw const FormatException('Unknown game'),
     };
     final position = attempt[field] as int;
@@ -160,13 +162,34 @@ class Recovery {
     }
   }
 
-  void _track(Future<void>? operation) {
+  void _track(Future<void>? operation, {required bool lock}) {
     if (operation == null) return;
+    if (lock && ++_locks == 1) saving.value = true;
     unawaited(
-      operation.catchError((Object error) {
-        failed.value = true;
-      }),
+      operation
+          .catchError((Object error) {
+            failed.value = true;
+          })
+          .whenComplete(() {
+            if (lock && --_locks == 0) saving.value = false;
+          }),
     );
+  }
+
+  // A new handoff, locked score, recap or completion must not be announced
+  // while its transaction is still queued. Draft actions still journal in FIFO.
+  String _boundary(RowData? data) {
+    final a = data?['attempt'];
+    return jsonEncode([
+      data?['mode'],
+      data?['page'],
+      data?['tournament']?['index'],
+      a?['turn'],
+      a?['round'],
+      a?['index'],
+      a?['scores'],
+      a?['reboundCardId'],
+    ]);
   }
 
   void save(RowData state) {
@@ -182,12 +205,13 @@ class Recovery {
               }),
             )
             as RowData;
+    final lock = _boundary(pending) != _boundary(data);
     pending = data;
-    _track(store?.write(data));
+    _track(store?.write(data), lock: lock);
   }
 
   void clear() {
     pending = null;
-    _track(store?.clear());
+    _track(store?.clear(), lock: true);
   }
 }

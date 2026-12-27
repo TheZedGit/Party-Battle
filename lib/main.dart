@@ -49,6 +49,20 @@ class _PartyBattleState extends State<PartyBattle> {
   late bool offer = widget.recovery?.pending != null;
   bool invalid = false;
   Recovery? get journal => widget.recovery;
+  void _hold() => lan.holdForSave(journal!.saving.value);
+
+  @override
+  void initState() {
+    super.initState();
+    journal?.saving.addListener(_hold);
+  }
+
+  @override
+  void dispose() {
+    journal?.saving.removeListener(_hold);
+    lan.holdForSave(false);
+    super.dispose();
+  }
 
   Widget single(NavigatorState nav, RowData data) {
     final title = data['game'] as String;
@@ -258,26 +272,40 @@ class _PartyBattleState extends State<PartyBattle> {
     darkTheme: theme(Brightness.dark),
     builder: (context, child) => journal == null
         ? child!
-        : ValueListenableBuilder<bool>(
-            valueListenable: journal!.failed,
-            builder: (context, failed, _) => !failed && !journal!.incompatible
-                ? child!
-                : Column(
-                    children: [
-                      Material(
-                        color: Theme.of(context).colorScheme.errorContainer,
-                        child: SafeArea(
-                          bottom: false,
-                          child: Text(
-                            failed
-                                ? 'Αποθήκευση μη διαθέσιμη. Η πρόοδος μπορεί να χαθεί.'
-                                : 'Η παλιά παρτίδα δεν ταιριάζει στην έκδοση των καρτών.',
-                          ),
-                        ),
+        : ListenableBuilder(
+            listenable: Listenable.merge([journal!.failed, journal!.saving]),
+            builder: (context, _) => Column(
+              children: [
+                if (journal!.failed.value || journal!.incompatible)
+                  Material(
+                    color: Theme.of(context).colorScheme.errorContainer,
+                    child: SafeArea(
+                      bottom: false,
+                      child: Text(
+                        journal!.failed.value
+                            ? 'Αποθήκευση μη διαθέσιμη. Η πρόοδος μπορεί να χαθεί.'
+                            : 'Η παλιά παρτίδα δεν ταιριάζει στην έκδοση των καρτών.',
                       ),
-                      Expanded(child: child!),
+                    ),
+                  ),
+                Expanded(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ExcludeSemantics(
+                        excluding: journal!.saving.value,
+                        child: child!,
+                      ),
+                      if (journal!.saving.value)
+                        const Material(
+                          key: Key('saving-match'),
+                          child: Center(child: Text('Αποθήκευση…')),
+                        ),
                     ],
                   ),
+                ),
+              ],
+            ),
           ),
     home: offer
         ? Builder(builder: recoveryPage)
