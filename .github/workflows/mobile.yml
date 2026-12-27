@@ -40,3 +40,15 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: flutter pub get --enforce-lockfile
       - run: flutter build ios --release --no-codesign --no-pub
+      - name: Verify native SQLite recovery on an iPhone simulator
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          device=$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for runtime, items in devices.items()
+                     if ".iOS-" in runtime for d in items if d["name"].startswith("iPhone")))
+          ')
+          xcrun simctl bootstatus "$device" -b
+          flutter test --no-pub -d "$device" integration_test/mobile_recovery_test.dart

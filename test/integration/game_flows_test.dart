@@ -1,0 +1,123 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:party_battle/catalog.dart';
+import 'package:party_battle/game.dart';
+import 'package:party_battle/main.dart';
+import 'package:party_battle/recovery.dart';
+
+void main() {
+  for (final entry in const {
+    'Wordplay': 4,
+    'Rapid Quiz': 15,
+    'Rank It': 8,
+    'Head Guess': 4,
+    'Charades': 6,
+    'Ten Seconds': 8,
+    'Word Rush': 4,
+  }.entries) {
+    final game = entry.key;
+    testWidgets('$game • gallery → lobby → all rounds → result → gallery', (
+      t,
+    ) async {
+      final deck = Deck.fromJson(
+        (await t.runAsync(
+          () => rootBundle.loadString('content/el/wordplay.json'),
+        ))!,
+      );
+      final bank = (await t.runAsync(Catalog.load))!;
+      final recovery = Recovery(null, deck, bank);
+      await t.pumpWidget(
+        PartyBattle(deck: deck, catalog: bank, recovery: recovery),
+      );
+      Future<void> tap(Finder f, {bool settle = false}) async {
+        expect(f, findsOneWidget);
+        await t.ensureVisible(f);
+        await t.pump();
+        await t.tap(f);
+        if (settle) {
+          await t.pumpAndSettle();
+        } else {
+          await t.pump();
+        }
+      }
+
+      Future<void> key(String name) => tap(find.byKey(Key(name)), settle: true);
+      Future<void> press(String label) => tap(find.text(label));
+      Future<void> wait(int seconds) => t.pump(Duration(seconds: seconds));
+      await key(game);
+      if (game == 'Wordplay') await key('new-game');
+      await key('continue');
+      await key('play');
+      expect(recovery.pending!['game'], game);
+      final quiz = game == 'Rapid Quiz' || game == 'Rank It';
+      for (var i = 0; i < entry.value; i++) {
+        if (game != 'Word Rush') await press(quiz ? 'Έτοιμοι' : 'Έτοιμος');
+        await press('Έναρξη');
+        await wait(3);
+        switch (game) {
+          case 'Wordplay':
+            await press('Σωστό');
+            await press('Πάσο');
+            await wait(60);
+          case 'Head Guess':
+            await press('Σωστό');
+            await press('Παράβαση');
+            await wait(45);
+          case 'Charades':
+            await wait(15);
+            await press('Σωστό');
+          case 'Ten Seconds':
+            await press('Έναρξη 10″');
+            await press('Τρεις σωστές');
+          case 'Word Rush':
+            for (var k = 0; k < 10; k++) {
+              await press(k < 2 ? 'Σωστό' : 'Πάσο');
+            }
+          case 'Rapid Quiz':
+            if (i < 12) {
+              await press('Χρόνος 10″');
+              await press('Απάντησαν');
+              await press('Σωστό');
+            } else {
+              await wait(10);
+            }
+          case 'Rank It':
+            if (i.isEven) {
+              await press('Υποβολή');
+            } else {
+              await wait(30);
+            }
+        }
+        await press(quiz ? 'Κλείδωμα' : 'Κλείδωμα σκορ');
+        if (i + 1 < entry.value) {
+          final checkpoint = recovery.pending!['attempt'];
+          expect(
+            checkpoint[quiz
+                ? 'index'
+                : game == 'Word Rush'
+                ? 'round'
+                : 'turn'],
+            i + 1,
+          );
+          expect(checkpoint['scores'], hasLength(2));
+        }
+      }
+      expect(recovery.pending, isNull);
+      expect(find.text('Ισοπαλία!'), findsOneWidget);
+      final score = const {
+        'Wordplay': 4,
+        'Rapid Quiz': 12,
+        'Rank It': 0,
+        'Head Guess': 2,
+        'Charades': 6,
+        'Ten Seconds': 8,
+        'Word Rush': 4,
+      }[game]!;
+      expect(find.text('$score'), findsNWidgets(2));
+      await press(game == 'Wordplay' ? 'Νέα παρτίδα' : 'Επιλογή παιχνιδιού');
+      await t.pumpAndSettle();
+      expect(find.byKey(Key(game)), findsOneWidget);
+    });
+  }
+}
