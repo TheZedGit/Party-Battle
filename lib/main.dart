@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:math';
 import 'catalog.dart';
+import 'lan/screens.dart';
 import 'hub.dart';
+import 'lan/bridge.dart';
 import 'session.dart';
 import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
@@ -148,6 +150,8 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
   final watch = clock.stopwatch();
   Timer? timer;
   bool hidden = false;
+  bool confirming = false;
+  final powerStart = GlobalKey<PowerStartState>();
   final changes = <int, Outcome>{};
   final approvals = <int>{};
   @override
@@ -166,12 +170,13 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed &&
-        !hidden &&
-        phase != _Stage.result) {
-      watch.stop();
-      setState(() => hidden = true);
-    }
+    if (state != AppLifecycleState.resumed) pause();
+  }
+
+  void pause() {
+    if (hidden || phase == _Stage.result) return;
+    watch.stop();
+    setState(() => hidden = true);
   }
 
   void begin() {
@@ -217,7 +222,8 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
   }
 
   void confirm() {
-    if (phase != _Stage.review ||
+    if (hidden ||
+        phase != _Stage.review ||
         (changes.isNotEmpty && approvals.length < 2)) {
       return;
     }
@@ -262,7 +268,7 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children
+        children: [const HostButton(), ...children]
             .map(
               (w) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
@@ -349,7 +355,12 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
           note(
             '60″  •  Από το τρίτο πάσο −3″ κάθε φορά.\nΜόνο εσύ και ο κριτής βλέπετε την κάρτα. Με εκφώνηση οθόνης, βάλε ακουστικά.',
           ),
-          PowerStart(attempt: g.turn, teams: [g.team], onStart: begin),
+          PowerStart(
+            key: powerStart,
+            attempt: g.turn,
+            teams: [g.team],
+            onStart: begin,
+          ),
         ]);
       case _Stage.countdown:
         return Center(
@@ -429,6 +440,10 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
   }
 
   Future<void> exit() async {
+    if (confirming) return;
+    final wasHidden = hidden;
+    pause();
+    setState(() => confirming = true);
     final inTournament = TournamentScope.maybeOf(context) != null;
     final leave = await showDialog<bool>(
       context: context,
@@ -451,7 +466,18 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
         ],
       ),
     );
-    if (leave == true && mounted) widget.onExit();
+    if (!mounted) return;
+    if (leave == true) {
+      widget.onExit();
+    } else {
+      setState(() {
+        confirming = false;
+        hidden = wasHidden;
+      });
+      if (!hidden && (phase == _Stage.playing || phase == _Stage.countdown)) {
+        watch.start();
+      }
+    }
   }
 
   Widget playing() {
@@ -585,14 +611,64 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 580),
-          child: board(),
+  Widget build(BuildContext context) {
+    final card = !hidden && phase == _Stage.playing ? g.current : null;
+    final secret = card == null
+        ? null
+        : [
+            card.target,
+            if (card.sense != null) card.sense!,
+            'Μην πεις • ${card.forbidden.join(' • ')}',
+          ].join('\n');
+    return LanFrame(
+      game: 'Wordplay',
+      phase: phase.name,
+      revision: (g.turn, g.entries.length, level),
+      teams: widget.teams,
+      scores: g.scores,
+      active: phase == _Stage.result ? null : g.team,
+      player: phase == _Stage.result
+          ? null
+          : widget.players[g.team][g.turn ~/ 2],
+      seconds: switch (phase) {
+        _Stage.countdown => count,
+        _Stage.playing => g.remaining,
+        _ => null,
+      },
+      secret: secret,
+      judgeSecret: secret,
+      paused: hidden,
+      onDisconnect: pause,
+      actions: {
+        if (!hidden && phase == _Stage.handoff)
+          'Έτοιμος': () => setState(() => phase = _Stage.ready),
+        if (!hidden && phase == _Stage.ready) ...{
+          for (int i = 1; i <= 3; i++)
+            ['Easy', 'Medium', 'Hard'][i - 1]: () => setState(() => level = i),
+          'Έναρξη': () => powerStart.currentState?.start(),
+        },
+        if (card != null) ...{
+          'Σωστό': () => syncTime(Outcome.correct, card),
+          'Πάσο': () => syncTime(Outcome.pass, card),
+        },
+      },
+      judgeActions: {
+        if (card != null) 'Παράβαση': () => syncTime(Outcome.violation, card),
+        if (!hidden &&
+            phase == _Stage.review &&
+            (changes.isEmpty || approvals.length == 2))
+          'Κλείδωμα σκορ': confirm,
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 580),
+              child: board(),
+            ),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

@@ -1,6 +1,8 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'lan/bridge.dart';
+import 'lan/screens.dart';
 
 import 'catalog.dart';
 import 'game.dart';
@@ -642,51 +644,62 @@ class _TournamentFlowState extends State<TournamentFlow> {
     };
     final canPop = page == _Page.games || page == _Page.finalScore;
     final active = page == _Page.briefing || page == _Page.recap;
-    return PopScope(
-      canPop: canPop,
-      onPopInvokedWithResult: (popped, _) {
-        if (!popped && !canPop) previous();
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Τουρνουά'),
-          leading: IconButton(
-            key: const Key('tournament-exit'),
-            tooltip: active ? 'Έξοδος' : 'Πίσω',
-            icon: Icon(active ? Icons.close_rounded : Icons.arrow_back),
-            onPressed: previous,
+    return LanFrame(
+      game: 'Τουρνουά',
+      phase: page.name,
+      revision: tournament?.index,
+      teams: tournament?.teams ?? const [],
+      scores: tournament?.standings ?? const [],
+      prompt: page == _Page.briefing || page == _Page.recap
+          ? tournament?.game
+          : null,
+      child: PopScope(
+        canPop: canPop,
+        onPopInvokedWithResult: (popped, _) {
+          if (!popped && !canPop) previous();
+        },
+        child: Scaffold(
+          appBar: AppBar(
+            title: const Text('Τουρνουά'),
+            actions: const [HostButton()],
+            leading: IconButton(
+              key: const Key('tournament-exit'),
+              tooltip: active ? 'Έξοδος' : 'Πίσω',
+              icon: Icon(active ? Icons.close_rounded : Icons.arrow_back),
+              onPressed: previous,
+            ),
           ),
-        ),
-        body: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: SingleChildScrollView(
-                        key: ValueKey(page),
-                        padding: const EdgeInsets.only(top: 4, bottom: 12),
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: content,
+          body: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: SingleChildScrollView(
+                          key: ValueKey(page),
+                          padding: const EdgeInsets.only(top: 4, bottom: 12),
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: content,
+                          ),
                         ),
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6, bottom: 12),
-                      child: FilledButton(
-                        key: const Key('tournament-next'),
-                        onPressed: action,
-                        child: Text(label, textAlign: TextAlign.center),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6, bottom: 12),
+                        child: FilledButton(
+                          key: const Key('tournament-next'),
+                          onPressed: action,
+                          child: Text(label, textAlign: TextAlign.center),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

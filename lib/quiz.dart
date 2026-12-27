@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'hub.dart' show SessionTable;
+import 'lan/bridge.dart';
 import 'session.dart';
 import 'tournament.dart';
 
@@ -26,6 +28,8 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
   late final pool = List<RowData>.of(s.cards);
   final scores = [0, 0];
   int index = 0, streak = 0;
+  int orderVersion = 0;
+  final powerStart = GlobalKey<PowerStartState>();
   int rapidPoints = 0;
   int? fastest;
   late RowData card;
@@ -149,7 +153,10 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
 
   void move(int i, int to) {
     if (phase != _Step.answer) return;
-    setState(() => order.insert(to, order.removeAt(i)));
+    setState(() {
+      order.insert(to, order.removeAt(i));
+      orderVersion++;
+    });
   }
 
   Widget heading(String message) => Text(
@@ -222,6 +229,100 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
   );
   @override
   Widget build(BuildContext context) {
+    final paused = !TickerMode.valuesOf(context).enabled;
+    final answering = !paused && phase == _Step.answer;
+    final reading = !paused && phase == _Step.read;
+    final buzzing = !paused && phase == _Step.buzz;
+    final judging = !paused && phase == _Step.judge;
+    final reviewing = !paused && phase == _Step.review;
+    final hasPowerStart = rank || buzzer || index % 3 == 0;
+    final active = phase == _Step.done || phase == _Step.buzz
+        ? null
+        : fastest ?? team;
+    final version = orderVersion;
+    void reorder(int from, int to) {
+      if (version == orderVersion) move(from, to);
+    }
+
+    return LanFrame(
+      game: s.game,
+      phase: phase.name,
+      revision: (index, orderVersion, success, approvals.length),
+      teams: s.teams,
+      scores: scores,
+      active: active,
+      judge: 1 - (fastest ?? team),
+      player: active != null && !buzzer ? player : null,
+      seconds: switch (phase) {
+        _Step.countdown || _Step.buzz || _Step.answer => seconds,
+        _ => null,
+      },
+      prompt: buzzer && (buzzing || answering || judging || reviewing)
+          ? card['prompt'] as String
+          : null,
+      secret: answering
+          ? rank
+                ? [
+                    card['criterion'],
+                    for (int i = 0; i < order.length; i++)
+                      '${i + 1}. ${order[i]['label']}',
+                  ].join('\n')
+                : buzzer
+                ? null
+                : card['prompt'] as String
+          : null,
+      judgeSecret: switch (true) {
+        _ when rank && reviewing => [
+          card['criterion'],
+          for (final item in solution)
+            "${item['label']} → ${item['value']} ${card['unit']}",
+        ].join('\n'),
+        _
+            when !rank &&
+                (reading || (!buzzer && answering) || judging || reviewing) =>
+          "${card['prompt']}\nΑπάντηση • ${card['answer']}",
+        _ => null,
+      },
+      paused: paused,
+      onDisconnect: () => SessionTable.pauseOf(context),
+      buzz: buzzing ? answer : null,
+      actions: {
+        if (!paused && phase == _Step.handoff)
+          'Έτοιμοι': () => setState(() => phase = _Step.ready),
+        if (!paused && phase == _Step.ready)
+          'Έναρξη': hasPowerStart
+              ? () => powerStart.currentState?.start()
+              : begin,
+        if (answering && rank) ...{
+          for (int i = 0; i < order.length; i++) ...{
+            if (i > 0) 'Πάνω • ${i + 1}': () => reorder(i, i - 1),
+            if (i < order.length - 1)
+              'Κάτω • ${i + 1}': () => reorder(i, i + 1),
+          },
+          'Υποβολή': submit,
+        },
+        if (answering && !rank) 'Απάντηση': submit,
+      },
+      judgeActions: {
+        if (reading) 'Χρόνος 10″': answer,
+        if (answering && !rank)
+          'Πάσο': () {
+            submit();
+            judge(false);
+          },
+        if (judging) ...{
+          'Σωστό': () => judge(true),
+          'Λάθος': () => judge(false),
+        },
+        if (reviewing && !rank && !expired)
+          'Αλλαγή απόφασης': () => setState(() => phase = _Step.judge),
+        if (reviewing && canLock) 'Κλείδωμα': lock,
+      },
+      child: buildBoard(),
+    );
+  }
+
+  Widget buildBoard() {
     if (phase == _Step.countdown)
       return Center(
         child: Text(
@@ -257,6 +358,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
           button('Έτοιμοι', () => setState(() => phase = _Step.ready))
         else if (rank || buzzer || index % 3 == 0)
           PowerStart(
+            key: powerStart,
             attempt: attempt,
             teams: buzzer ? const [0, 1] : [team],
             onStart: begin,

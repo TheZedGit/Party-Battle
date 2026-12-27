@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'hub.dart' show SessionTable;
+import 'lan/bridge.dart';
 import 'session.dart';
 import 'tournament.dart';
 
@@ -95,6 +97,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
   final approvals = <int>{};
   final revealed = <int, int>{};
   final input = TextEditingController();
+  final powerStart = GlobalKey<PowerStartState>();
   bool stealing = false;
   String feedback = '';
   bool get edited =>
@@ -145,6 +148,19 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
   void miss(String reason) {
     feedback = reason;
     setState(() => phase = stealing ? _Phase.review : _Phase.steal);
+  }
+
+  void openInput() {
+    if (phase != _Phase.live) return;
+    stopClock();
+    setState(() => phase = _Phase.type);
+  }
+
+  void startSteal() {
+    if (phase != _Phase.steal) return;
+    stealing = true;
+    feedback = '';
+    nextAnswer();
   }
 
   void checkAnswer() {
@@ -353,6 +369,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
             ),
           ],
           PowerStart(
+            key: powerStart,
             attempt: round,
             teams: rush ? const [0, 1] : [lead],
             onStart: start,
@@ -370,11 +387,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
             ...rushButtons(),
           ] else ...[
             note('${s.teams[active]}  ·  ${player(active)}'),
-            primary('Δόθηκε απάντηση', () {
-              if (phase != _Phase.live) return;
-              stopClock();
-              setState(() => phase = _Phase.type);
-            }),
+            primary('Δόθηκε απάντηση', openInput),
             ...surveyBoard(),
           ],
         ];
@@ -396,12 +409,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
           note(feedback),
           heading(s.teams[1 - lead]),
           note('Μία ευκαιρία σε 10″'),
-          primary('Κλέψιμο', () {
-            if (phase != _Phase.steal) return;
-            stealing = true;
-            feedback = '';
-            nextAnswer();
-          }),
+          primary('Κλέψιμο', startSteal),
         ];
       case _Phase.review:
         return review();
@@ -417,22 +425,80 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
             !s.cards.take(4).every((c) => eligibleSurvey(c, s.profile)))) {
       return Center(child: note('Δεν υπάρχουν τέσσερις κατάλληλες κάρτες.'));
     }
-    return Center(
-      child: SingleChildScrollView(
-        key: ValueKey((round, phase)),
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            note("${rush ? 'Μονομαχία' : 'Πίνακας'} ${round + 1} / 4"),
-            for (final child in body())
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: child,
-              ),
-          ],
-        ),
-      ),
+    final paused = !TickerMode.valuesOf(context).enabled;
+    final live = !paused && phase == _Phase.live;
+    final steal = !paused && phase == _Phase.steal;
+    final reviewing = !paused && phase == _Phase.review;
+    final exposed =
+        live || steal || reviewing || (!paused && phase == _Phase.type);
+    final actor = switch (phase) {
+      _Phase.done => null,
+      _Phase.steal => 1 - lead,
+      _ => active,
+    };
+    final word = marks.length;
+    return LanFrame(
+      game: s.game,
+      phase: phase.name,
+      revision: (round, word, revealed.length, stealing, approvals.length),
+      teams: s.teams,
+      scores: scores,
+      active: actor,
+      player: actor == null ? null : player(actor),
+      seconds: switch (phase) {
+        _Phase.live || _Phase.countdown => seconds,
+        _ => null,
+      },
+      prompt: exposed ? card[rush ? 'prompt' : 'question'] as String : null,
+      secret: rush && live
+          ? limit
+          : !rush && exposed && revealed.isNotEmpty
+          ? [
+              for (int i = 0; i < rows.length; i++)
+                if (revealed.containsKey(i)) "${i + 1}. ${rows[i]['label']}",
+            ].join('\n')
+          : null,
+      judgeSecret: rush && live
+          ? '$limit\n${card['validityRule']}'
+          : !rush && exposed && feedback.isNotEmpty
+          ? feedback
+          : null,
+      paused: paused,
+      onDisconnect: () => SessionTable.pauseOf(context),
+      actions: {
+        if (!paused && phase == _Phase.ready)
+          'Έναρξη': () => powerStart.currentState?.start(),
+        if (steal) 'Κλέψιμο': startSteal,
+      },
+      judgeActions: {
+        if (rush && live)
+          for (final label in ['Σωστό', 'Λάθος', 'Πάσο', 'Αμφισβήτηση'])
+            label: () {
+              if (phase == _Phase.live && marks.length == word) mark(label);
+            },
+        if (!rush && live) 'Δόθηκε απάντηση': openInput,
+        if (reviewing && (!edited || approvals.length == 2))
+          'Κλείδωμα σκορ': lock,
+      },
+      child: buildBoard(),
     );
   }
+
+  Widget buildBoard() => Center(
+    child: SingleChildScrollView(
+      key: ValueKey((round, phase)),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          note("${rush ? 'Μονομαχία' : 'Πίνακας'} ${round + 1} / 4"),
+          for (final child in body())
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: child,
+            ),
+        ],
+      ),
+    ),
+  );
 }

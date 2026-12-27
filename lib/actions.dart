@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'hub.dart' show SessionTable;
+import 'lan/bridge.dart';
 import 'session.dart';
 import 'tournament.dart';
 
@@ -44,6 +46,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
   late RowData card;
   bool get twist => card['variant'] == 'Plot Twist';
   bool creditAllowed = true;
+  final powerStart = GlobalKey<PowerStartState>();
 
   void reveal() {
     if (head || ten) {
@@ -290,7 +293,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
                 _ => 'Στα 15″ θα δεις την ανατροπή. Χρειάζονται και τα δύο μέρη.',
               }}',
       ),
-      PowerStart(attempt: turn, teams: [team], onStart: begin),
+      PowerStart(key: powerStart, attempt: turn, teams: [team], onStart: begin),
     ],
     _Stage.countdown => [title('$seconds')],
     _Stage.reading => [
@@ -309,8 +312,87 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
     _Stage.review => review(),
     _Stage.done => [],
   };
+
   @override
-  Widget build(BuildContext context) => Center(
+  Widget build(BuildContext context) {
+    final paused = !TickerMode.valuesOf(context).enabled;
+    final live = !paused && phase == _Stage.live;
+    final reading = !paused && phase == _Stage.reading;
+    final offer = !paused && phase == _Stage.rebound;
+    final review = !paused && phase == _Stage.review;
+    final twistReady = live && twist && seconds <= 30;
+    final action = live && !head && !ten
+        ? [
+            card['action'],
+            if (card['modifier'] != null) card['modifier'],
+            if (twistReady) card['twist'],
+            if (!twist || twistReady) 'Καθιστά • ${card['seatedAction']}',
+          ].join('\n')
+        : null;
+    final publicPrompt = ten && (live || offer)
+        ? card['prompt'] as String
+        : null;
+    final drawVersion = draw;
+    void choose(String result) {
+      if (draw == drawVersion) mark(result);
+    }
+
+    return LanFrame(
+      game: s.game,
+      phase: phase.name,
+      revision: (
+        turn,
+        draw,
+        rebound,
+        twistReady,
+        changes.length,
+        approved.length,
+      ),
+      teams: s.teams,
+      scores: scores,
+      active: phase == _Stage.done ? null : team,
+      player: phase == _Stage.done ? null : player,
+      seconds: switch (phase) {
+        _Stage.countdown || _Stage.live => seconds,
+        _ => null,
+      },
+      prompt: publicPrompt,
+      secret: action,
+      judgeSecret: switch (true) {
+        _ when ten && reading => card['prompt'] as String,
+        _ when ten && (live || offer) => card['validityRule'] as String?,
+        _ when head && live => card['target'] as String,
+        _ => action,
+      },
+      paused: paused,
+      onDisconnect: () => SessionTable.pauseOf(context),
+      actions: {
+        if (!paused && phase == _Stage.handoff)
+          'Έτοιμος': () => setState(() => phase = _Stage.ready),
+        if (!paused && phase == _Stage.ready)
+          'Έναρξη': () => powerStart.currentState?.start(),
+        if (live && !head && !ten) ...{
+          if (!twist || twistReady) 'Σωστό': () => choose('Σωστό'),
+          'Εγκατάλειψη': () => choose('Εγκατάλειψη'),
+        },
+      },
+      judgeActions: {
+        if (reading) 'Έναρξη 10″': () => play(10),
+        if (offer) 'Έναρξη 5″': () => play(5),
+        if (live) ...{
+          if (head) 'Σωστό': () => choose('Σωστό'),
+          if (ten) (rebound ? 'Σωστό' : 'Τρεις σωστές'): () => choose('Σωστό'),
+          if (head || ten) 'Πάσο': () => choose('Πάσο'),
+          if (!ten) 'Παράβαση': () => choose('Παράβαση'),
+        },
+        if (review && (changes.isEmpty || approved.length == 2))
+          'Κλείδωμα σκορ': lock,
+      },
+      child: buildBoard(),
+    );
+  }
+
+  Widget buildBoard() => Center(
     child: SingleChildScrollView(
       key: ValueKey(phase),
       padding: const EdgeInsets.all(16),

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'actions.dart';
+import 'lan/bridge.dart';
+import 'lan/screens.dart';
 import 'quiz.dart';
 import 'session.dart';
 import 'tournament.dart';
@@ -128,6 +130,7 @@ class GameGallery extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
+                  const LanMenu(),
                   FilledButton.icon(
                     key: const Key('tournament'),
                     style: FilledButton.styleFrom(
@@ -223,6 +226,11 @@ class SessionTable extends StatefulWidget {
 
   final Session session;
 
+  static void pauseOf(BuildContext context) {
+    final state = context.findAncestorStateOfType<_SessionTableState>();
+    state?.pause();
+  }
+
   @override
   State<SessionTable> createState() => _SessionTableState();
 }
@@ -272,9 +280,11 @@ class _SessionTableState extends State<SessionTable>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed && scores == null) {
-      setState(() => hidden = true);
-    }
+    if (state != AppLifecycleState.resumed) pause();
+  }
+
+  void pause() {
+    if (scores == null && !hidden) setState(() => hidden = true);
   }
 
   Future<void> exit() async {
@@ -404,6 +414,7 @@ class _SessionTableState extends State<SessionTable>
                 children: [
                   ListTile(
                     dense: true,
+                    leading: const HostButton(),
                     title: Text(
                       session.game,
                       style: const TextStyle(fontWeight: FontWeight.w900),
@@ -417,7 +428,13 @@ class _SessionTableState extends State<SessionTable>
                   ),
                   Expanded(
                     child: scores != null
-                        ? result(scores!)
+                        ? LanFrame(
+                            game: session.game,
+                            phase: 'result',
+                            teams: session.teams,
+                            scores: scores!,
+                            child: result(scores!),
+                          )
                         : Stack(
                             fit: StackFit.expand,
                             children: [

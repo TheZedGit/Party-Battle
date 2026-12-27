@@ -172,14 +172,14 @@ class PowerStart extends StatefulWidget {
   static const revealConfirmKey = Key('power-reveal-confirm');
 
   @override
-  State<PowerStart> createState() => _PowerStartState();
+  PowerStartState createState() => PowerStartState();
 }
 
-class _PowerStartState extends State<PowerStart> {
+class PowerStartState extends State<PowerStart> {
   bool _busy = false;
   int? _startedAttempt;
 
-  Future<void> _start() async {
+  Future<void> start() async {
     if (_busy || _startedAttempt == widget.attempt) return;
     final match = TournamentScope.maybeOf(context);
     final attempt = widget.attempt;
@@ -286,7 +286,7 @@ class _PowerStartState extends State<PowerStart> {
   @override
   Widget build(BuildContext context) => FilledButton(
     key: PowerStart.startKey,
-    onPressed: _busy || _startedAttempt == widget.attempt ? null : _start,
+    onPressed: _busy || _startedAttempt == widget.attempt ? null : start,
     child: const Text('Έναρξη'),
   );
 }
