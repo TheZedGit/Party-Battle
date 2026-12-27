@@ -181,6 +181,9 @@ void main() {
       for (int i = 0; i < 4; i++) {
         await tap(t, 'Έναρξη');
         await t.pump(const Duration(seconds: 3));
+        expect(find.textContaining('Τεχνητό δείγμα'), findsOneWidget);
+        expect(find.textContaining('100'), findsOneWidget);
+        expect(find.textContaining('fixture'), findsNothing);
         expect(find.textContaining('Λέξη 0'), findsNothing);
         await answer(' ΟΡΟΣ  0 ');
         expect(find.textContaining('Λέξη 0'), findsOneWidget);
@@ -188,6 +191,8 @@ void main() {
         await answer('λέξη 0');
         await tap(t, 'Κλέψιμο');
         await answer('Λέξη 1');
+        expect(find.textContaining('fixture'), findsOneWidget);
+        expect(find.textContaining('Λέξη 4'), findsOneWidget);
         await tap(t, 'Κλείδωμα σκορ');
       }
       expect(s.result, [18, 18]);

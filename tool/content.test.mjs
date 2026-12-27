@@ -1,7 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { build, validate, coverage, verifyIntake } from './content.mjs'
+import { createHash } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+import {
+  build, validate, coverage, verifyIntake, verifySurveyIntake, validateSurvey,
+} from './content.mjs'
 test('only registered, unchanged project sources may enter a build', () => {
   const registry = JSON.parse(
     readFileSync(new URL('../editorial/intake.json', import.meta.url)),
@@ -54,5 +59,95 @@ test('reject unknown sources, drafts labelled released, bad identities and incom
     const copy = structuredClone(packs)
     mutate(copy)
     assert.throws(() => validate(copy))
+  }
+})
+
+function surveyFixture() {
+  const game = 'Popular Answer'
+  const source = {
+    title: 'FiveThirtyEight fixture',
+    url: 'https://github.com/fivethirtyeight/data/tree/' + 'a'.repeat(40) + '/fixture',
+    author: 'FiveThirtyEight',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    changes: 'Aggregated and translated',
+  }
+  const profiles = [
+    ['Casual', [40, 22, 16, 13, 9]],
+    ['Standard', [25, 23, 21, 17, 14]],
+    ['Competitive', [24, 23, 21, 17, 15]],
+  ]
+  return {
+    version: 2, locale: 'el', game, status: 'draft', sources: [source],
+    cards: profiles.flatMap(([profile, counts], i) =>
+      Array.from({ length: 4 }, (_, j) => {
+        const id = 'survey-' + i + '-' + j
+        return {
+          id, game, category: 'Everyday Life', origin: 'International',
+          period: '2010s', profile, question: 'Ποια επιλογή ' + i + j + ';',
+          population: 'Ερωτηθέντες του δείγματος',
+          date: '2017-01-30', sampleSize: 100, onePerPerson: true, verified: true,
+          evidence: 'Αθροιστικά αποτελέσματα μίας απάντησης ανά άτομο',
+          source: source.title, repeatKey: id, status: 'draft', version: 2,
+          rows: counts.map((count, k) => ({
+            label: ['Άλφα', 'Βήτα', 'Γάμμα', 'Δέλτα', 'Έψιλον'][k],
+            aliases: [], count,
+          })),
+        }
+      }),
+    ),
+  }
+}
+
+test('survey intake verifies exact normalized text and validates the verified pack', () => {
+  const body = JSON.stringify(surveyFixture()) + '\n'
+  const registry = { sha256: createHash('sha256').update(body).digest('hex') }
+  assert.deepEqual(verifySurveyIntake(registry, body), surveyFixture())
+  assert.throws(() => verifySurveyIntake(registry, body.trimEnd()), /Review changed input/)
+  assert.throws(() => verifySurveyIntake(registry, body.replace('Άλφα', 'Άλλο')), /Review changed input/)
+  assert.throws(() => verifySurveyIntake({ ...registry, extra: true }, body))
+})
+
+test('checked-in survey is included in the real asset and manifest check', () => {
+  const tool = fileURLToPath(new URL('./content.mjs', import.meta.url))
+  execFileSync(process.execPath, [tool, '--check'])
+  const editorial = readFileSync(new URL('../editorial/survey.json', import.meta.url))
+  const asset = readFileSync(new URL('../content/el/survey.json', import.meta.url))
+  assert.deepEqual(asset, editorial)
+})
+
+test('survey validation enforces provenance, aggregate-only schema and runtime eligibility', () => {
+  validateSurvey(surveyFixture())
+  for (const [description, mutate] of [
+    ['missing credit', (p) => delete p.sources[0].changes],
+    ['invalid author', (p) => (p.sources[0].author = 'Other')],
+    ['unpinned source', (p) => (p.sources[0].url = p.sources[0].url.replace(/a{40}/, 'main'))],
+    ['unmatched credit', (p) => (p.cards[0].source = 'Unknown')],
+    ['respondent object', (p) => (p.respondents = [])],
+    ['respondent ID', (p) => (p.cards[0].rows[0].respondentId = '123')],
+    ['email', (p) => (p.cards[0].rows[0].label = 'someone@example.org')],
+    ['duplicate normalized answer', (p) => p.cards[0].rows[0].aliases.push('ΒΗΤΑ')],
+    ['impossible date', (p) => (p.cards[0].date = '2017-02-29')],
+    ['under 100', (p) => (p.cards[0].sampleSize = 99)],
+    ['mismatched total', (p) => p.cards[0].rows[0].count++],
+    ['not verified', (p) => (p.cards[0].verified = false)],
+    ['multiple responses allowed', (p) => (p.cards[0].onePerPerson = false)],
+    ['wrong profile', (p) => (p.cards[0].profile = 'Standard')],
+    ['fewer than four cards', (p) => p.cards.shift()],
+    ['top-five tie', (p) => {
+      p.cards[0].rows[1].count = 19
+      p.cards[0].rows[2].count = 19
+    }],
+    ['cutoff tie', (p) => {
+      p.cards[0].rows[1].count = 20
+      p.cards[0].rows[2].count = 14
+      p.cards[0].rows[3].count = 10
+      p.cards[0].rows[4].count = 8
+      p.cards[0].rows.push({ label: 'Ζήτα', aliases: [], count: 8 })
+    }],
+  ]) {
+    const pack = surveyFixture()
+    mutate(pack)
+    assert.throws(() => validateSurvey(pack), description)
   }
 })

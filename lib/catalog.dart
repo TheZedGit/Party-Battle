@@ -55,6 +55,11 @@ class ContentFilters {
 
 const catalogProfiles = ['Casual', 'Standard', 'Competitive'];
 
+const popularAnswerFilterHint =
+    'Χρειάζονται τέσσερις πίνακες. Για αρκετές κάρτες, συμπερίλαβε '
+    'Καθημερινότητα και Φαγητό και ποτό, με προέλευση Διεθνές ή Και τα δύο '
+    'και περίοδο 2010s ή Mixed.';
+
 const _accentedRushLetters = 'άέήίϊΐόύϋΰώς';
 const _plainRushLetters = 'αεηιιιουυυωσ';
 final _rushLetterVariants = RegExp('[$_accentedRushLetters]');

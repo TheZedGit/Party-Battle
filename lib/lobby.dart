@@ -86,8 +86,8 @@ class ContentFilterControls extends StatelessWidget {
       ),
       const SizedBox(height: 8),
       Text(
-        'Οι δεκαετίες αφορούν υποθετικά σενάρια Rapid Quiz και Rank It. '
-        'Για όλα τα παιχνίδια επίλεξε Mixed ή Timeless.',
+        'Οι δεκαετίες φιλτράρουν τα σενάρια Rapid Quiz και Rank It '
+        'και τις έρευνες του Popular Answer. Επίλεξε Mixed για όλες τις περιόδους.',
         style: Theme.of(context).textTheme.bodySmall,
       ),
     ],
@@ -503,7 +503,11 @@ class _LobbyState extends State<Lobby> {
       ),
       if (widget.info != null) ...[
         if (!enough)
-          const Text('Δεν υπάρχουν αρκετές κάρτες με αυτές τις επιλογές.')
+          Text(
+            widget.info!.title == 'Popular Answer' && selected.length >= 3
+                ? popularAnswerFilterHint
+                : 'Δεν υπάρχουν αρκετές κάρτες με αυτές τις επιλογές.',
+          )
         else if (needsRepeats)
           const Text('Ενδέχεται να επαναληφθούν κάρτες.'),
       ] else ...[

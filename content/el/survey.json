@@ -1,0 +1,1428 @@
+{
+  "version": 2,
+  "locale": "el",
+  "game": "Popular Answer",
+  "status": "draft",
+  "sources": [
+    {
+      "title": "Thanksgiving 2015",
+      "url": "https://github.com/fivethirtyeight/data/tree/4c1ff5e3aef1816ae04af63218015066e186c147/thanksgiving-2015",
+      "author": "FiveThirtyEight",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Ελληνική διατύπωση, μετάφραση επιλογών, συνώνυμα και καταμέτρηση ανά απάντηση. Εξαιρέθηκαν οι κενές απαντήσεις. Ημερομηνία έρευνας 2015-11-17."
+    },
+    {
+      "title": "Flying Etiquette Survey",
+      "url": "https://github.com/fivethirtyeight/data/tree/4c1ff5e3aef1816ae04af63218015066e186c147/flying-etiquette-survey",
+      "author": "FiveThirtyEight",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Ελληνική διατύπωση, μετάφραση επιλογών, συνώνυμα και καταμέτρηση ανά απάντηση. Εξαιρέθηκαν οι κενές απαντήσεις. Στο ύψος επιλέχθηκαν γονείς ανηλίκων και έγινε μετατροπή σε εκατοστά. Πρώτη δημοσίευση στο αποθετήριο 2014-09-05."
+    },
+    {
+      "title": "Food World Cup",
+      "url": "https://github.com/fivethirtyeight/data/tree/4c1ff5e3aef1816ae04af63218015066e186c147/food-world-cup",
+      "author": "FiveThirtyEight",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Ελληνική διατύπωση, μετάφραση επιλογών, συνώνυμα και καταμέτρηση ανά απάντηση. Εξαιρέθηκαν οι κενές απαντήσεις. Πρώτη δημοσίευση στο αποθετήριο 2014-06-25."
+    },
+    {
+      "title": "Steak Survey",
+      "url": "https://github.com/fivethirtyeight/data/tree/4c1ff5e3aef1816ae04af63218015066e186c147/steak-survey",
+      "author": "FiveThirtyEight",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Ελληνική διατύπωση, μετάφραση επιλογών, συνώνυμα και καταμέτρηση ανά απάντηση. Εξαιρέθηκαν οι κενές απαντήσεις. Πρώτη δημοσίευση στο αποθετήριο 2014-05-14."
+    },
+    {
+      "title": "Weather Check",
+      "url": "https://github.com/fivethirtyeight/data/tree/4c1ff5e3aef1816ae04af63218015066e186c147/weather-check",
+      "author": "FiveThirtyEight",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "Ελληνική διατύπωση, μετάφραση επιλογών, συνώνυμα και καταμέτρηση ανά απάντηση. Εξαιρέθηκαν οι κενές απαντήσεις. Λήξη έρευνας 2015-04-10."
+    }
+  ],
+  "cards": [
+    {
+      "id": "pb-survey-dish",
+      "game": "Popular Answer",
+      "category": "Food & Drinks",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Casual",
+      "question": "Τι δήλωσαν ως κύριο πιάτο για την Ημέρα των Ευχαριστιών;",
+      "population": "Όσοι απάντησαν στην αντίστοιχη ερώτηση για την Ημέρα των Ευχαριστιών",
+      "date": "2015-11-17",
+      "sampleSize": 974,
+      "onePerPerson": true,
+      "verified": true,
+      "evidence": "thanksgiving-2015-poll-data.csv · 3 · Ημερομηνία έρευνας 2015-11-17",
+      "source": "Thanksgiving 2015",
+      "repeatKey": "pb-survey-dish",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Γαλοπούλα",
+          "aliases": [],
+          "count": 859
+        },
+        {
+          "label": "Άλλο",
+          "aliases": [
+            "άλλο πιάτο",
+            "κάτι άλλο"
+          ],
+          "count": 35
+        },
+        {
+          "label": "Χοιρινό ή ζαμπόν",
+          "aliases": [
+            "χοιρινό",
+            "ζαμπόν",
+            "χοιρομέρι"
+          ],
+          "count": 29
+        },
+        {
+          "label": "Φυτική γαλοπούλα από τόφου",
+          "aliases": [
+            "τόφου",
+            "γαλοπούλα από τόφου",
+            "φυτική γαλοπούλα",
+            "tofurkey",
+            "τοφούρκι"
+          ],
+          "count": 20
+        },
+        {
+          "label": "Κοτόπουλο",
+          "aliases": [],
+          "count": 12
+        },
+        {
+          "label": "Ψητό μοσχάρι",
+          "aliases": [],
+          "count": 11
+        },
+        {
+          "label": "Δεν ξέρω",
+          "aliases": [],
+          "count": 5
+        },
+        {
+          "label": "Γαλοπούλα γεμιστή με πάπια και κοτόπουλο",
+          "aliases": [],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "pb-survey-age",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Casual",
+      "question": "Ποιο όριο ηλικίας δήλωσαν για το παιδικό τραπέζι των Ευχαριστιών; Δώσε την ηλικία σε χρόνια.",
+      "population": "Όσοι απάντησαν στην αντίστοιχη ερώτηση για την Ημέρα των Ευχαριστιών",
+      "date": "2015-11-17",
+      "sampleSize": 951,
+      "onePerPerson": true,
+      "verified": true,
+      "evidence": "thanksgiving-2015-poll-data.csv · 55 · Ημερομηνία έρευνας 2015-11-17",
+      "source": "Thanksgiving 2015",
+      "repeatKey": "pb-survey-age",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "10 ή μικρότερη",
+          "aliases": [
+            "10",
+            "δέκα",
+            "έως 10",
+            "μέχρι 10",
+            "κάτω από 11"
+          ],
+          "count": 518
+        },
+        {
+          "label": "21 ή μεγαλύτερη",
+          "aliases": [
+            "21",
+            "είκοσι ένα",
+            "από 21",
+            "21+",
+            "πάνω από 20"
+          ],
+          "count": 165
+        },
+        {
+          "label": "12",
+          "aliases": [
+            "12 ετών",
+            "δώδεκα"
+          ],
+          "count": 82
+        },
+        {
+          "label": "13",
+          "aliases": [
+            "13 ετών",
+            "δεκατρία"
+          ],
+          "count": 41
+        },
+        {
+          "label": "14",
+          "aliases": [
+            "14 ετών",
+            "δεκατέσσερα"
+          ],
+          "count": 33
+        },
+        {
+          "label": "16",
+          "aliases": [
+            "16 ετών",
+            "δεκαέξι"
+          ],
+          "count": 31
+        },
+        {
+          "label": "15",
+          "aliases": [
+            "15 ετών",
+            "δεκαπέντε"
+          ],
+          "count": 24
+        },
+        {
+          "label": "11",
+          "aliases": [
+            "11 ετών",
+            "έντεκα"
+          ],
+          "count": 18
+        },
+        {
+          "label": "18",
+          "aliases": [
+            "18 ετών",
+            "δεκαοκτώ"
+          ],
+          "count": 18
+        },
+        {
+          "label": "17",
+          "aliases": [
+            "17 ετών",
+            "δεκαεπτά"
+          ],
+          "count": 10
+        },
+        {
+          "label": "20",
+          "aliases": [
+            "20 ετών",
+            "είκοσι"
+          ],
+          "count": 7
+        },
+        {
+          "label": "19",
+          "aliases": [
+            "19 ετών",
+            "δεκαεννέα"
+          ],
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "pb-survey-region",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Competitive",
+      "question": "Σε ποια απογραφική περιφέρεια των ΗΠΑ κατοικούσαν οι συμμετέχοντες της έρευνας των Ευχαριστιών; Δεκτά και τα αγγλικά ονόματα.",
+      "population": "Συμμετέχοντες που δήλωσαν περιφέρεια κατοικίας",
+      "date": "2015-11-17",
+      "sampleSize": 999,
+      "onePerPerson": true,
+      "verified": true,
+      "evidence": "thanksgiving-2015-poll-data.csv · 65 · Ημερομηνία έρευνας 2015-11-17",
+      "source": "Thanksgiving 2015",
+      "repeatKey": "pb-survey-region",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Νότιος Ατλαντικός",
+          "aliases": [
+            "south atlantic",
+            "νότιου ατλαντικού"
+          ],
+          "count": 214
+        },
+        {
+          "label": "Μέσος Ατλαντικός",
+          "aliases": [
+            "middle atlantic",
+            "mid atlantic",
+            "κεντρικός ατλαντικός"
+          ],
+          "count": 159
+        },
+        {
+          "label": "Ανατολικές Βορειοκεντρικές Πολιτείες",
+          "aliases": [
+            "east north central",
+            "ανατολικές βορειοκεντρικές",
+            "βορειοκεντρικά ανατολικά"
+          ],
+          "count": 150
+        },
+        {
+          "label": "Ειρηνικός",
+          "aliases": [
+            "pacific",
+            "ειρηνικός ωκεανός",
+            "ακτή ειρηνικού"
+          ],
+          "count": 146
+        },
+        {
+          "label": "Δυτικές Νοτιοκεντρικές Πολιτείες",
+          "aliases": [
+            "west south central",
+            "δυτικές νοτιοκεντρικές",
+            "νοτιοκεντρικά δυτικά"
+          ],
+          "count": 91
+        },
+        {
+          "label": "Δυτικές Βορειοκεντρικές Πολιτείες",
+          "aliases": [],
+          "count": 74
+        },
+        {
+          "label": "Ανατολικές Νοτιοκεντρικές Πολιτείες",
+          "aliases": [],
+          "count": 60
+        },
+        {
+          "label": "Νέα Αγγλία",
+          "aliases": [],
+          "count": 58
+        },
+        {
+          "label": "Ορεινές Πολιτείες",
+          "aliases": [],
+          "count": 47
+        }
+      ]
+    },
+    {
+      "id": "pb-survey-travel",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Casual",
+      "question": "Πόσο συχνά δήλωσαν ότι ταξιδεύουν αεροπορικώς; Πες μια συχνότητα.",
+      "population": "Όσοι απάντησαν στο συγκεκριμένο ερώτημα της έρευνας για τις πτήσεις",
+      "date": "2014-09-05",
+      "sampleSize": 1040,
+      "onePerPerson": true,
+      "verified": true,
+      "evidence": "flying-etiquette.csv · 2 · Πρώτη δημοσίευση στο αποθετήριο 2014-09-05",
+      "source": "Flying Etiquette Survey",
+      "repeatKey": "pb-survey-travel",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Μία φορά τον χρόνο ή λιγότερο",
+          "aliases": [
+            "κάθε χρόνο",
+            "μια φορά τον χρόνο",
+            "μια φορά το χρόνο",
+            "σπάνια",
+            "ετησίως",
+            "μια φορά τον χρόνο ή λιγότερο συχνά",
+            "μια φορά το έτος"
+          ],
+          "count": 633
+        },
+        {
+          "label": "Μία φορά τον μήνα ή λιγότερο",
+          "aliases": [
+            "κάθε μήνα",
+            "μία φορά τον μήνα",
+            "μια φορά το μήνα",
+            "μηνιαία"
+          ],
+          "count": 205
+        },
+        {
+          "label": "Ποτέ",
+          "aliases": [],
+          "count": 166
+        },
+        {
+          "label": "Μερικές φορές τον μήνα",
+          "aliases": [
+            "λίγες φορές τον μήνα",
+            "αρκετές φορές τον μήνα",
+            "μερικές φορές το μήνα"
+          ],
+          "count": 29
+        },
+        {
+          "label": "Μερικές φορές την εβδομάδα",
+          "aliases": [
+            "λίγες φορές την εβδομάδα",
+            "αρκετές φορές την εβδομάδα",
+            "μερικές φορές τη βδομάδα"
+          ],
+          "count": 4
+        },
+        {
+          "label": "Κάθε μέρα",
+          "aliases": [],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "pb-survey-arm",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Casual",
+      "question": "Σε δύο διπλανά καθίσματα αεροπλάνου, ποιος δικαιούται το μεσαίο μπράτσο; Πες μία επιλογή της έρευνας.",
+      "population": "Όσοι απάντησαν στο συγκεκριμένο ερώτημα της έρευνας για τις πτήσεις",
+      "date": "2014-09-05",
+      "sampleSize": 856,
+      "onePerPerson": true,
+      "verified": true,
+      "evidence": "flying-etiquette.csv · 7 · Πρώτη δημοσίευση στο αποθετήριο 2014-09-05",
+      "source": "Flying Etiquette Survey",
+      "repeatKey": "pb-survey-arm",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Και οι δύο",
+          "aliases": [
+            "μοιρασμένο",
+            "να το μοιράζονται",
+            "και οι δυο μαζί",
+            "και οι δύο επιβάτες",
+            "μοιρασιά"
+          ],
+          "count": 583
+        },
+        {
+          "label": "Όποιος προλάβει πρώτος",
+          "aliases": [
+            "όποιος προλάβει",
+            "ο πρώτος",
+            "όποιος το πιάσει πρώτος",
+            "όποιος βάλει πρώτος το χέρι"
+          ],
+          "count": 132
+        },
+        {
+          "label": "Ο επιβάτης στον διάδρομο",
+          "aliases": [
+            "διάδρομος",
+            "ο διάδρομος",
+            "αυτός στον διάδρομο",
+            "επιβάτης στον διάδρομο"
+          ],
+          "count": 63
+        },
+        {
+          "label": "Ο επιβάτης στο παράθυρο",
+          "aliases": [
+            "παράθυρο",
+            "το παράθυρο",
+            "αυτός στο παράθυρο"
+          ],
+          "count": 41
+        },
+        {
+          "label": "Άλλο",
+          "aliases": [
+            "άλλη απάντηση",
+            "κάτι άλλο"
+          ],
+          "count": 37
+        }
+      ]
+    },
+    {
+      "id": "pb-survey-recline",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Standard",
+      "question": "Πόσο συχνά είπαν ότι γέρνουν το κάθισμα προς τα πίσω στην πτήση;",
+      "population": "Όσοι απάντησαν στο συγκεκριμένο ερώτημα της έρευνας για τις πτήσεις",
+      "date": "2014-09-05",
+      "sampleSize": 858,
+      "onePerPerson": true,
+      "verified": true,
+      "evidence": "flying-etiquette.csv · 3 · Πρώτη δημοσίευση στο αποθετήριο 2014-09-05",
+      "source": "Flying Etiquette Survey",
+      "repeatKey": "pb-survey-recline",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Πού και πού",
+          "aliases": [
+            "σπάνια",
+            "μερικές φορές",
+            "καμιά φορά",
+            "περιστασιακά",
+            "κάπου κάπου"
+          ],
+          "count": 257
+        },
+        {
+          "label": "Συνήθως",
+          "aliases": [
+            "τις περισσότερες φορές",
+            "συχνά"
+          ],
+          "count": 175
+        },
+        {
+          "label": "Ποτέ",
+          "aliases": [],
+          "count": 171
+        },
+        {
+          "label": "Πάντα",
+          "aliases": [
+            "κάθε φορά"
+          ],
+          "count": 137
+        },
+        {
+          "label": "Περίπου τις μισές φορές",
+          "aliases": [
+            "τις μισές φορές",
+            "μισές φορές",
+            "μία στις δύο",
+            "50%"
+          ],
+          "count": 118
+        }
+      ]
+    },
+    {
+      "id": "pb-survey-walk",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Standard",
+      "question": "Πόσες φορές θεωρούν αποδεκτό να σηκωθείς σε εξάωρη πτήση Νέα Υόρκη–Λος Άντζελες αν δεν κάθεσαι στον διάδρομο;",
+      "population": "Όσοι απάντησαν στο συγκεκριμένο ερώτημα της έρευνας για τις πτήσεις",
+      "date": "2014-09-05",
+      "sampleSize": 855,
+      "onePerPerson": true,
+      "verified": true,
+      "evidence": "flying-etiquette.csv · 11 · Πρώτη δημοσίευση στο αποθετήριο 2014-09-05",
+      "source": "Flying Etiquette Survey",
+      "repeatKey": "pb-survey-walk",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Τρεις φορές",
+          "aliases": [
+            "3",
+            "τρεις",
+            "τρία",
+            "3 φορές"
+          ],
+          "count": 296
+        },
+        {
+          "label": "Δύο φορές",
+          "aliases": [
+            "2",
+            "δύο",
+            "2 φορές"
+          ],
+          "count": 277
+        },
+        {
+          "label": "Τέσσερις φορές",
+          "aliases": [
+            "4",
+            "τέσσερις",
+            "τέσσερα",
+            "4 φορές"
+          ],
+          "count": 111
+        },
+        {
+          "label": "Πάνω από πέντε φορές",
+          "aliases": [
+            "πάνω από 5",
+            "πάνω από πέντε",
+            "6+",
+            "6 φορές και πάνω",
+            "περισσότερες από πέντε φορές"
+          ],
+          "count": 91
+        },
+        {
+          "label": "Μία φορά",
+          "aliases": [
+            "1",
+            "μία",
+            "ένα",
+            "1 φορά"
+          ],
+          "count": 67
+        },
+        {
+          "label": "Καμία φορά",
+          "aliases": [],
+          "count": 13
+        }
+      ]
+    },
+    {
+      "id": "pb-survey-height",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Competitive",
+      "question": "Τι ύψος δήλωσαν οι γονείς ανηλίκων στην έρευνα για τις πτήσεις; Πες εκατοστά, στρογγυλοποιημένα από ίντσες.",
+      "population": "Όσοι δήλωσαν παιδί κάτω των 18 ετών και έδωσαν ύψος",
+      "date": "2014-09-05",
+      "sampleSize": 189,
+      "onePerPerson": true,
+      "verified": true,
+      "evidence": "flying-etiquette.csv · 4 · Πρώτη δημοσίευση στο αποθετήριο 2014-09-05",
+      "source": "Flying Etiquette Survey",
+      "repeatKey": "pb-survey-height",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "170 εκ.",
+          "aliases": [
+            "170",
+            "170 εκατοστά",
+            "1,70",
+            "1.70"
+          ],
+          "count": 23
+        },
+        {
+          "label": "163 εκ.",
+          "aliases": [
+            "163",
+            "163 εκατοστά",
+            "1,63",
+            "1.63"
+          ],
+          "count": 22
+        },
+        {
+          "label": "173 εκ.",
+          "aliases": [
+            "173",
+            "173 εκατοστά",
+            "1,73",
+            "1.73"
+          ],
+          "count": 19
+        },
+        {
+          "label": "168 εκ.",
+          "aliases": [
+            "168",
+            "168 εκατοστά",
+            "1,68",
+            "1.68"
+          ],
+          "count": 17
+        },
+        {
+          "label": "165 εκ.",
+          "aliases": [
+            "165",
+            "165 εκατοστά",
+            "1,65",
+            "1.65"
+          ],
+          "count": 16
+        },
+        {
+          "label": "178 εκ.",
+          "aliases": [
+            "178",
+            "178 εκατοστά",
+            "1,78",
+            "1.78"
+          ],
+          "count": 15
+        },
+        {
+          "label": "175 εκ.",
+          "aliases": [
+            "175",
+            "175 εκατοστά",
+            "1,75",
+            "1.75"
+          ],
+          "count": 14
+        },
+        {
+          "label": "183 εκ.",
+          "aliases": [
+            "183",
+            "183 εκατοστά",
+            "1,83",
+            "1.83"
+          ],
+          "count": 12
+        },
+        {
+          "label": "180 εκ.",
+          "aliases": [
+            "180",
+            "180 εκατοστά",
+            "1,80",
+            "1.80"
+          ],
+          "count": 12
+        },
+        {
+          "label": "188 εκ.",
+          "aliases": [
+            "188",
+            "188 εκατοστά",
+            "1,88",
+            "1.88"
+          ],
+          "count": 6
+        },
+        {
+          "label": "160 εκ.",
+          "aliases": [
+            "160",
+            "160 εκατοστά",
+            "1,60",
+            "1.60"
+          ],
+          "count": 6
+        },
+        {
+          "label": "191 εκ.",
+          "aliases": [
+            "191",
+            "191 εκατοστά",
+            "1,91",
+            "1.91"
+          ],
+          "count": 5
+        },
+        {
+          "label": "157 εκ.",
+          "aliases": [
+            "157",
+            "157 εκατοστά",
+            "1,57",
+            "1.57"
+          ],
+          "count": 5
+        },
+        {
+          "label": "185 εκ.",
+          "aliases": [
+            "185",
+            "185 εκατοστά",
+            "1,85",
+            "1.85"
+          ],
+          "count": 4
+        },
+        {
+          "label": "Κάτω από 152,4 εκ.",
+          "aliases": [],
+          "count": 3
+        },
+        {
+          "label": "155 εκ.",
+          "aliases": [
+            "155",
+            "155 εκατοστά",
+            "1,55",
+            "1.55"
+          ],
+          "count": 3
+        },
+        {
+          "label": "196 εκ.",
+          "aliases": [
+            "196",
+            "196 εκατοστά",
+            "1,96",
+            "1.96"
+          ],
+          "count": 2
+        },
+        {
+          "label": "193 εκ.",
+          "aliases": [
+            "193",
+            "193 εκατοστά",
+            "1,93",
+            "1.93"
+          ],
+          "count": 2
+        },
+        {
+          "label": "152 εκ.",
+          "aliases": [
+            "152",
+            "152 εκατοστά",
+            "1,52",
+            "1.52"
+          ],
+          "count": 2
+        },
+        {
+          "label": "Από 198,12 εκ.",
+          "aliases": [],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "pb-survey-greece",
+      "game": "Popular Answer",
+      "category": "Food & Drinks",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Standard",
+      "question": "Πώς αξιολόγησαν την ελληνική κουζίνα; Πες βαθμό από το 1 έως το 5 ή την επιπλέον επιλογή χωρίς βαθμό.",
+      "population": "Όσοι έδωσαν βαθμό ή δήλωσαν άγνοια για τη συγκεκριμένη κουζίνα",
+      "date": "2014-06-25",
+      "sampleSize": 1264,
+      "onePerPerson": true,
+      "verified": true,
+      "evidence": "food-world-cup-data.csv · 20 · Πρώτη δημοσίευση στο αποθετήριο 2014-06-25",
+      "source": "Food World Cup",
+      "repeatKey": "pb-survey-greece",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "4",
+          "aliases": [
+            "τέσσερα",
+            "πολύ"
+          ],
+          "count": 435
+        },
+        {
+          "label": "3",
+          "aliases": [
+            "τρία",
+            "μέτρια"
+          ],
+          "count": 300
+        },
+        {
+          "label": "Δεν τη γνωρίζω",
+          "aliases": [
+            "δεν την ξέρω",
+            "δεν ξέρω",
+            "δεν γνωρίζω",
+            "δεν τη ξέρω",
+            "δεν την γνωρίζω",
+            "δεν την έχω δοκιμάσει",
+            "άγνωστη",
+            "δεν τη γνωρίζουν",
+            "n/a"
+          ],
+          "count": 247
+        },
+        {
+          "label": "5",
+          "aliases": [
+            "πέντε",
+            "πάρα πολύ"
+          ],
+          "count": 223
+        },
+        {
+          "label": "2",
+          "aliases": [
+            "δύο",
+            "λίγο"
+          ],
+          "count": 52
+        },
+        {
+          "label": "1",
+          "aliases": [
+            "ένα",
+            "καθόλου"
+          ],
+          "count": 7
+        }
+      ]
+    },
+    {
+      "id": "pb-survey-japan",
+      "game": "Popular Answer",
+      "category": "Food & Drinks",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Standard",
+      "question": "Πώς αξιολόγησαν την ιαπωνική κουζίνα; Πες βαθμό από το 1 έως το 5 ή την επιπλέον επιλογή χωρίς βαθμό.",
+      "population": "Όσοι έδωσαν βαθμό ή δήλωσαν άγνοια για τη συγκεκριμένη κουζίνα",
+      "date": "2014-06-25",
+      "sampleSize": 1280,
+      "onePerPerson": true,
+      "verified": true,
+      "evidence": "food-world-cup-data.csv · 25 · Πρώτη δημοσίευση στο αποθετήριο 2014-06-25",
+      "source": "Food World Cup",
+      "repeatKey": "pb-survey-japan",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "4",
+          "aliases": [
+            "τέσσερα",
+            "πολύ"
+          ],
+          "count": 400
+        },
+        {
+          "label": "3",
+          "aliases": [
+            "τρία",
+            "μέτρια"
+          ],
+          "count": 321
+        },
+        {
+          "label": "5",
+          "aliases": [
+            "πέντε",
+            "πάρα πολύ"
+          ],
+          "count": 236
+        },
+        {
+          "label": "Δεν τη γνωρίζω",
+          "aliases": [
+            "δεν την ξέρω",
+            "δεν ξέρω",
+            "δεν γνωρίζω",
+            "δεν τη ξέρω",
+            "δεν την γνωρίζω",
+            "δεν την έχω δοκιμάσει",
+            "άγνωστη",
+            "δεν τη γνωρίζουν",
+            "n/a"
+          ],
+          "count": 214
+        },
+        {
+          "label": "2",
+          "aliases": [
+            "δύο",
+            "λίγο"
+          ],
+          "count": 87
+        },
+        {
+          "label": "1",
+          "aliases": [
+            "ένα",
+            "καθόλου"
+          ],
+          "count": 22
+        }
+      ]
+    },
+    {
+      "id": "pb-survey-india",
+      "game": "Popular Answer",
+      "category": "Food & Drinks",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Competitive",
+      "question": "Πώς αξιολόγησαν την ινδική κουζίνα; Πες βαθμό από το 1 έως το 5 ή την επιπλέον επιλογή χωρίς βαθμό.",
+      "population": "Όσοι έδωσαν βαθμό ή δήλωσαν άγνοια για τη συγκεκριμένη κουζίνα",
+      "date": "2014-06-25",
+      "sampleSize": 1280,
+      "onePerPerson": true,
+      "verified": true,
+      "evidence": "food-world-cup-data.csv · 37 · Πρώτη δημοσίευση στο αποθετήριο 2014-06-25",
+      "source": "Food World Cup",
+      "repeatKey": "pb-survey-india",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "3",
+          "aliases": [
+            "τρία",
+            "μέτρια"
+          ],
+          "count": 298
+        },
+        {
+          "label": "4",
+          "aliases": [
+            "τέσσερα",
+            "πολύ"
+          ],
+          "count": 290
+        },
+        {
+          "label": "Δεν τη γνωρίζω",
+          "aliases": [
+            "δεν την ξέρω",
+            "δεν ξέρω",
+            "δεν γνωρίζω",
+            "δεν τη ξέρω",
+            "δεν την γνωρίζω",
+            "δεν την έχω δοκιμάσει",
+            "άγνωστη",
+            "δεν τη γνωρίζουν",
+            "n/a"
+          ],
+          "count": 252
+        },
+        {
+          "label": "5",
+          "aliases": [
+            "πέντε",
+            "πάρα πολύ"
+          ],
+          "count": 216
+        },
+        {
+          "label": "2",
+          "aliases": [
+            "δύο",
+            "λίγο"
+          ],
+          "count": 154
+        },
+        {
+          "label": "1",
+          "aliases": [
+            "ένα",
+            "καθόλου"
+          ],
+          "count": 70
+        }
+      ]
+    },
+    {
+      "id": "pb-survey-steak",
+      "game": "Popular Answer",
+      "category": "Food & Drinks",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Standard",
+      "question": "Ποιον βαθμό ψησίματος προτιμούν στη μοσχαρίσια μπριζόλα; Δεκτοί και οι αγγλικοί όροι.",
+      "population": "Όσοι δήλωσαν προτίμηση ψησίματος",
+      "date": "2014-05-14",
+      "sampleSize": 432,
+      "onePerPerson": true,
+      "verified": true,
+      "evidence": "steak-risk-survey.csv · 10 · Πρώτη δημοσίευση στο αποθετήριο 2014-05-14",
+      "source": "Steak Survey",
+      "repeatKey": "pb-survey-steak",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Μέτρια προς λίγο ψημένη",
+          "aliases": [
+            "medium rare",
+            "medium-rare",
+            "μέτρια προς ωμή",
+            "μίντιουμ ρέαρ",
+            "μεσαία προς λίγο"
+          ],
+          "count": 166
+        },
+        {
+          "label": "Μέτρια ψημένη",
+          "aliases": [
+            "medium",
+            "μέτρια",
+            "μέτριο",
+            "μίντιουμ"
+          ],
+          "count": 132
+        },
+        {
+          "label": "Μέτρια προς καλοψημένη",
+          "aliases": [
+            "medium well",
+            "medium-well",
+            "μέτρια προς καλά",
+            "μίντιουμ γουέλ"
+          ],
+          "count": 75
+        },
+        {
+          "label": "Καλοψημένη",
+          "aliases": [
+            "well done",
+            "well",
+            "well-done",
+            "καλά ψημένη",
+            "καλά",
+            "γουέλ νταν"
+          ],
+          "count": 36
+        },
+        {
+          "label": "Λίγο ψημένη",
+          "aliases": [
+            "rare",
+            "ρέαρ",
+            "με αίμα",
+            "ελαφρώς ψημένη",
+            "σενιάν"
+          ],
+          "count": 23
+        }
+      ]
+    },
+    {
+      "id": "pb-survey-weather",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Competitive",
+      "question": "Από πού μάθαιναν συνήθως τον καιρό οι συμμετέχοντες; Πες ένα συγκεκριμένο μέσο.",
+      "population": "Όσοι δήλωσαν τρόπο ενημέρωσης για τον καιρό τον Απρίλιο του 2015",
+      "date": "2015-04-10",
+      "sampleSize": 917,
+      "onePerPerson": true,
+      "verified": true,
+      "evidence": "weather-check.csv · 3 · Λήξη έρευνας 2015-04-10",
+      "source": "Weather Check",
+      "repeatKey": "pb-survey-weather",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Προεγκατεστημένη εφαρμογή καιρού",
+          "aliases": [
+            "προεγκατεστημένη εφαρμογή",
+            "προεγκατεστημένη εφαρμογή κινητού",
+            "προεπιλεγμένη εφαρμογή",
+            "προεπιλεγμένη εφαρμογή καιρού"
+          ],
+          "count": 213
+        },
+        {
+          "label": "Τοπικές τηλεοπτικές ειδήσεις",
+          "aliases": [
+            "τοπικό δελτίο ειδήσεων",
+            "τοπικές ειδήσεις",
+            "δελτίο ειδήσεων",
+            "τηλεοπτικές ειδήσεις",
+            "τοπική τηλεόραση"
+          ],
+          "count": 189
+        },
+        {
+          "label": "Συγκεκριμένη ιστοσελίδα ή εφαρμογή",
+          "aliases": [
+            "ιστοσελίδα",
+            "ιστοσελίδα καιρού",
+            "σάιτ",
+            "site",
+            "συγκεκριμένη εφαρμογή",
+            "συγκεκριμένη ιστοσελίδα"
+          ],
+          "count": 175
+        },
+        {
+          "label": "The Weather Channel",
+          "aliases": [
+            "weather channel",
+            "κανάλι καιρού",
+            "κανάλι του καιρού"
+          ],
+          "count": 139
+        },
+        {
+          "label": "Αναζήτηση στο διαδίκτυο",
+          "aliases": [
+            "αναζήτηση",
+            "μηχανή αναζήτησης",
+            "αναζήτηση στο ίντερνετ",
+            "διαδικτυακή αναζήτηση"
+          ],
+          "count": 130
+        },
+        {
+          "label": "Εφημερίδα",
+          "aliases": [],
+          "count": 32
+        },
+        {
+          "label": "Ραδιόφωνο",
+          "aliases": [],
+          "count": 31
+        },
+        {
+          "label": "Ενημερωτικό δελτίο",
+          "aliases": [],
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "pb-survey-three",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Casual",
+      "question": "Σε σειρά τριών καθισμάτων αεροπλάνου ποιος πρέπει να χρησιμοποιεί τα δύο εσωτερικά μπράτσα; Δεκτή και εναλλακτική πρόταση ως κατηγορία.",
+      "population": "Όσοι απάντησαν στο συγκεκριμένο ερώτημα της έρευνας για τις πτήσεις",
+      "date": "2014-09-05",
+      "sampleSize": 856,
+      "onePerPerson": true,
+      "verified": true,
+      "evidence": "flying-etiquette.csv · 6 · Πρώτη δημοσίευση στο αποθετήριο 2014-09-05",
+      "source": "Flying Etiquette Survey",
+      "repeatKey": "pb-survey-three",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Να τα μοιράζονται",
+          "aliases": [
+            "όλοι",
+            "μοιρασιά",
+            "κοινή χρήση",
+            "και οι τρεις",
+            "να μοιράζονται"
+          ],
+          "count": 587
+        },
+        {
+          "label": "Ο μεσαίος",
+          "aliases": [
+            "μεσαίος",
+            "ο μεσαίος επιβάτης",
+            "αυτός στη μέση",
+            "ο επιβάτης στη μέση"
+          ],
+          "count": 119
+        },
+        {
+          "label": "Όποιος προλάβει πρώτος",
+          "aliases": [
+            "όποιος προλάβει",
+            "ο πρώτος",
+            "όποιος το πιάσει πρώτος"
+          ],
+          "count": 87
+        },
+        {
+          "label": "Άλλο",
+          "aliases": [
+            "κάτι άλλο",
+            "άλλη απάντηση",
+            "εναλλακτική πρόταση"
+          ],
+          "count": 45
+        },
+        {
+          "label": "Οι δύο ακριανοί",
+          "aliases": [
+            "οι ακριανοί",
+            "οι δυο άκρες",
+            "διάδρομος και παράθυρο",
+            "παράθυρο και διάδρομος"
+          ],
+          "count": 18
+        }
+      ]
+    },
+    {
+      "id": "pb-survey-bands",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Competitive",
+      "question": "Ποια κλίμακα ετήσιου οικογενειακού εισοδήματος δήλωσαν για την προηγούμενη χρονιά; Πες το κάτω όριο σε χιλιάδες δολάρια ή τη μη αριθμητική επιλογή.",
+      "population": "Όσοι επέλεξαν απάντηση στην ερώτηση εισοδήματος της έρευνας των Ευχαριστιών",
+      "date": "2015-11-17",
+      "sampleSize": 1025,
+      "onePerPerson": true,
+      "verified": true,
+      "evidence": "thanksgiving-2015-poll-data.csv · 64 · Ημερομηνία έρευνας 2015-11-17",
+      "source": "Thanksgiving 2015",
+      "repeatKey": "pb-survey-bands",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "25 έως κάτω από 50 χιλ. δολάρια",
+          "aliases": [
+            "25",
+            "25000",
+            "25.000",
+            "25 χιλιάδες",
+            "25-50",
+            "25 με 50"
+          ],
+          "count": 180
+        },
+        {
+          "label": "Δεν απαντώ",
+          "aliases": [
+            "δεν απαντάω",
+            "δεν απάντησαν",
+            "δεν θέλω να απαντήσω",
+            "άρνηση απάντησης",
+            "προτιμώ να μην απαντήσω"
+          ],
+          "count": 136
+        },
+        {
+          "label": "50 έως κάτω από 75 χιλ. δολάρια",
+          "aliases": [
+            "50",
+            "50000",
+            "50.000",
+            "50 χιλιάδες",
+            "50-75",
+            "50 με 75"
+          ],
+          "count": 135
+        },
+        {
+          "label": "75 έως κάτω από 100 χιλ. δολάρια",
+          "aliases": [
+            "75",
+            "75000",
+            "75.000",
+            "75 χιλιάδες",
+            "75-100",
+            "75 με 100"
+          ],
+          "count": 133
+        },
+        {
+          "label": "100 έως κάτω από 125 χιλ. δολάρια",
+          "aliases": [
+            "100",
+            "100000",
+            "100.000",
+            "100 χιλιάδες",
+            "100-125",
+            "100 με 125"
+          ],
+          "count": 111
+        },
+        {
+          "label": "200 χιλιάδες και άνω",
+          "aliases": [],
+          "count": 80
+        },
+        {
+          "label": "10 έως κάτω από 25 χιλ. δολάρια",
+          "aliases": [
+            "10",
+            "10000",
+            "10.000",
+            "10 χιλιάδες",
+            "10-25",
+            "10 με 25"
+          ],
+          "count": 68
+        },
+        {
+          "label": "0 έως κάτω από 10 χιλ. δολάρια",
+          "aliases": [
+            "0",
+            "0000",
+            "0.000",
+            "0 χιλιάδες",
+            "0-10",
+            "0 με 10"
+          ],
+          "count": 66
+        },
+        {
+          "label": "125 έως κάτω από 150 χιλ. δολάρια",
+          "aliases": [
+            "125",
+            "125000",
+            "125.000",
+            "125 χιλιάδες",
+            "125-150",
+            "125 με 150"
+          ],
+          "count": 49
+        },
+        {
+          "label": "150 έως κάτω από 175 χιλ. δολάρια",
+          "aliases": [
+            "150",
+            "150000",
+            "150.000",
+            "150 χιλιάδες",
+            "150-175",
+            "150 με 175"
+          ],
+          "count": 40
+        },
+        {
+          "label": "175 έως κάτω από 200 χιλ. δολάρια",
+          "aliases": [
+            "175",
+            "175000",
+            "175.000",
+            "175 χιλιάδες",
+            "175-200",
+            "175 με 200"
+          ],
+          "count": 27
+        }
+      ]
+    }
+  ]
+}

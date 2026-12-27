@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'actions.dart';
+import 'credits.dart';
 import 'lan/bridge.dart';
 import 'lan/screens.dart';
 import 'quiz.dart';
@@ -63,7 +64,7 @@ const games = [
   ),
   GameInfo(
     'Popular Answer',
-    'Απαιτούνται επαληθευμένες δημοσκοπήσεις.',
+    'Βρες τις δημοφιλέστερες απαντήσεις.',
     'Βρείτε τις πέντε πιο δημοφιλείς απαντήσεις μέσα σε 10″ ανά υποβολή. Στο πρώτο λάθος, επανάληψη ή λήξη, η άλλη ομάδα έχει μία ευκαιρία να ανοίξει κρυφή θέση.',
     Icons.bar_chart_rounded,
     Color(0xffa6db76),
@@ -189,10 +190,7 @@ class GameGallery extends StatelessWidget {
                                         ),
                                       ),
                                       Text(
-                                        available(game.title) &&
-                                                game.title == 'Popular Answer'
-                                            ? 'Βρες τις δημοφιλέστερες απαντήσεις.'
-                                            : game.subtitle,
+                                        game.subtitle,
                                         style: const TextStyle(fontSize: 13),
                                       ),
                                     ],
@@ -211,6 +209,15 @@ class GameGallery extends StatelessWidget {
                         ),
                       ),
                     ),
+                  TextButton(
+                    key: const Key('credits'),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const CreditsPage(),
+                      ),
+                    ),
+                    child: const Text('Πηγές και Άδειες'),
+                  ),
                 ],
               ),
             ),

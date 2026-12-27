@@ -161,6 +161,19 @@ class Recovery {
     };
     final position = attempt[field] as int;
     require(position >= 0 && position < limit);
+    if (game == 'Popular Answer') {
+      final ids = attempt['lockedSurveyIds'];
+      final eligibleIds = catalog
+          .draw(game, profile, categories: categories, filters: filters)
+          .map((card) => card['id'])
+          .toSet();
+      require(
+        ids is List &&
+            ids.length == position &&
+            ids.toSet().length == position &&
+            ids.every((id) => id is String && eligibleIds.contains(id)),
+      );
+    }
     if (field == 'index') {
       require(
         [0, 1, 2].contains(attempt['streak']) && attempt['rapidPoints'] is int,

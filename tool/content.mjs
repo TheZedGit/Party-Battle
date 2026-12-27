@@ -6,10 +6,11 @@ import { numeric, validateNumeric } from './numeric.mjs'
 
 const root = new URL('../', import.meta.url)
 const file = (name) => fileURLToPath(new URL(name, root))
-const read = (name) =>
-  readFileSync(file(name), 'utf8')
+const normalizedText = (body) =>
+  body
     .replace(/\r\n/g, '\n')
     .replace(/^\uFEFF/, '')
+const read = (name) => normalizedText(readFileSync(file(name), 'utf8'))
 const hash = (text) => createHash('sha256').update(text).digest('hex')
 const categories = [
   'Everyday Life',
@@ -32,6 +33,8 @@ const games = {
   rank: 'Rank It',
 }
 const files = Object.keys(games)
+const surveyInput = 'editorial/survey.json'
+const surveyRegistry = 'editorial/survey-intake.json'
 const inputs = [
   ...files.map((f) => 'editorial/base/' + f + '.json'),
   'editorial/head.txt',
@@ -82,6 +85,114 @@ function unique(list, min = 1) {
     list.length,
     'Repeated term: ' + list.join(', '),
   )
+}
+function exactFields(value, fields) {
+  assert(value && typeof value === 'object' && !Array.isArray(value))
+  assert.deepEqual(Object.keys(value).sort(), fields.split(' ').sort())
+}
+
+function surveyText(value) {
+  text(value)
+  assert(!/[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.[\p{L}]{2,}/u.test(value))
+  assert(!/\b\d{3}[- .]\d{3}[- .]\d{4}\b|\b\d{10,}\b/.test(value))
+}
+
+export function verifySurveyIntake(registry, body) {
+  exactFields(registry, 'sha256')
+  assert.equal(registry.sha256, hash(body), 'Review changed input: ' + surveyInput)
+  assert(body.endsWith('\n'), 'Survey input must end with a newline')
+  const pack = JSON.parse(body)
+  validateSurvey(pack)
+  return pack
+}
+
+export function validateSurvey(pack) {
+  const game = 'Popular Answer'
+  exactFields(pack, 'version locale game status sources cards')
+  assert.equal(pack.version, 2)
+  assert.equal(pack.locale, 'el')
+  assert.equal(pack.game, game)
+  assert.equal(pack.status, 'draft')
+  assert(Array.isArray(pack.sources) && pack.sources.length)
+  assert(Array.isArray(pack.cards))
+  const sources = new Set()
+  for (const source of pack.sources) {
+    exactFields(source, 'title url author license licenseUrl changes')
+    surveyText(source.title)
+    surveyText(source.changes)
+    assert(!sources.has(source.title), source.title)
+    assert.equal(source.author, 'FiveThirtyEight')
+    assert.equal(source.license, 'CC BY 4.0')
+    assert.equal(source.licenseUrl, 'https://creativecommons.org/licenses/by/4.0/')
+    assert.match(
+      source.url,
+      /^https:\/\/github\.com\/fivethirtyeight\/data\/tree\/[a-f0-9]{40}\/[a-zA-Z0-9_-]+$/,
+    )
+    sources.add(source.title)
+  }
+  const ids = new Set()
+  const questions = new Set()
+  const profileCounts = new Map(profiles.map((profile) => [profile, 0]))
+  const usedSources = new Set()
+  for (const card of pack.cards) {
+    exactFields(
+      card,
+      'id game category origin period profile question population date sampleSize onePerPerson verified evidence source repeatKey status version rows',
+    )
+    assert.match(card.id, /^[a-z0-9-]+$/)
+    assert(!ids.has(card.id), card.id)
+    ids.add(card.id)
+    assert.equal(card.repeatKey, card.id)
+    assert.equal(card.game, game)
+    assert(categories.slice(0, 2).includes(card.category), card.id)
+    assert.equal(card.origin, 'International', card.id)
+    assert.equal(card.period, '2010s', card.id)
+    assert.equal(card.status, 'draft', card.id)
+    assert.equal(card.version, 2, card.id)
+    assert(sources.has(card.source), card.id)
+    usedSources.add(card.source)
+    for (const field of ['question', 'population', 'evidence']) surveyText(card[field])
+    const question = norm(card.question)
+    assert(!questions.has(question), card.id)
+    questions.add(question)
+    assert.match(card.date, /^201\d-\d{2}-\d{2}$/)
+    const date = new Date(card.date)
+    assert(!Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === card.date, card.id)
+    assert.equal(card.onePerPerson, true, card.id)
+    assert.equal(card.verified, true, card.id)
+    const n = card.sampleSize
+    assert(Number.isSafeInteger(n) && n >= 100, card.id)
+    assert(Array.isArray(card.rows) && card.rows.length >= 5, card.id)
+    const names = new Set()
+    let remaining = n
+    let previous = n
+    for (const [index, row] of card.rows.entries()) {
+      exactFields(row, 'label aliases count')
+      assert(Array.isArray(row.aliases), card.id)
+      const variants = new Set()
+      for (const label of [row.label, ...row.aliases]) {
+        surveyText(label)
+        const key = norm(label)
+        assert(key && !names.has(key), card.id + ' ' + label)
+        variants.add(key)
+      }
+      for (const name of variants) names.add(name)
+      assert(Number.isSafeInteger(row.count) && row.count > 0, card.id)
+      assert(row.count <= previous && (index === 0 || index > 5 || row.count < previous), card.id)
+      remaining -= row.count
+      assert(remaining >= 0, card.id)
+      previous = row.count
+    }
+    assert.equal(remaining, 0, card.id)
+    const top = BigInt(card.rows[0].count) * 100n
+    const sample = BigInt(n)
+    const profile = top >= 40n * sample ? 'Casual' : top >= 25n * sample ? 'Standard' : 'Competitive'
+    assert.equal(card.profile, profile, card.id)
+    profileCounts.set(profile, profileCounts.get(profile) + 1)
+  }
+  assert.deepEqual(usedSources, sources)
+  for (const [profile, count] of profileCounts)
+    assert(count >= 4, 'Survey needs at least four ' + profile + ' cards')
 }
 function lines(name) {
   return read('editorial/' + name + '.txt')
@@ -479,7 +590,10 @@ function run() {
   assert(['--write', '--check'].includes(mode), 'Choose --check or --write')
   const packs = build()
   const summary = coverage(packs)
-  const assets = files.map((f) => f + '.json').sort()
+  const surveyOriginal = readFileSync(file(surveyInput))
+  const surveyBody = normalizedText(surveyOriginal.toString('utf8'))
+  const survey = verifySurveyIntake(JSON.parse(read(surveyRegistry)), surveyBody)
+  const assets = [...files, 'survey'].map((f) => f + '.json').sort()
   if (mode === '--write') mkdirSync(file('content/el'), { recursive: true })
   const actual = readdirSync(file('content/el')).sort()
   assert(
@@ -495,7 +609,7 @@ function run() {
     .sort()
   assert.deepEqual(listed, assets, 'Unexpected Flutter asset')
   const sources = Object.fromEntries(
-    inputs.map((path) => [path, hash(read(path))]),
+    [...inputs, surveyInput, surveyRegistry].map((path) => [path, hash(read(path))]),
   )
   const report = {
     version: 2,
@@ -510,8 +624,8 @@ function run() {
     else assert(read(path) === body, 'Out of date or altered: ' + path)
   }
   let total = 0
-  for (const [key, pack] of Object.entries(packs)) {
-    const content =
+  for (const [key, pack] of Object.entries({ ...packs, survey })) {
+    const content = key === 'survey' ? surveyBody :
       JSON.stringify({ ...pack, cards: undefined }).slice(0, -1) +
       ',"cards":[\n' +
       pack.cards.map((row) => JSON.stringify(row)).join(',\n') +
@@ -523,7 +637,12 @@ function run() {
       sha256: hash(content),
     }
     total += pack.cards.length
-    emit(path, content)
+    if (key === 'survey') {
+      if (mode === '--write') writeFileSync(file(path), surveyOriginal)
+      else assert(readFileSync(file(path)).equals(surveyOriginal), 'Out of date or altered: ' + path)
+    } else {
+      emit(path, content)
+    }
   }
   emit('editorial/manifest.json', JSON.stringify(report, null, 2) + '\n')
   emit(

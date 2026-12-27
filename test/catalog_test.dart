@@ -2,7 +2,10 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:party_battle/catalog.dart';
+import 'package:party_battle/credits.dart';
 import 'package:party_battle/game.dart';
+import 'package:party_battle/hub.dart';
+import 'package:party_battle/lan/bridge.dart';
 import 'package:party_battle/main.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -127,34 +130,51 @@ void main() {
       ]);
     },
   );
-  test(
-    'real bundles cover all profiles, no unsourced surveys, fresh before repeats',
-    () async {
-      final bank = await Catalog.load();
-      for (final p in ['Casual', 'Standard', 'Competitive']) {
-        for (final entry in {
-          'Rapid Quiz': 215,
-          'Rank It': 56,
-          'Head Guess': 72,
-          'Ten Seconds': 38,
-          'Charades': 52,
-          'Word Rush': 16,
-          'Popular Answer': 0,
-        }.entries) {
-          final cards = bank.draw(entry.key, p);
-          expect(cards.length, entry.value, reason: '${entry.key} $p');
-          expect(bank.ready(entry.key, p), entry.value > 0);
-          if (cards.isNotEmpty) {
-            bank.mark(cards.first);
-            expect(bank.draw(entry.key, p).last['id'], cards.first['id']);
-          }
+  test('real bundles cover all profiles, fresh before repeats', () async {
+    final bank = await Catalog.load();
+    for (final p in ['Casual', 'Standard', 'Competitive']) {
+      for (final entry in {
+        'Rapid Quiz': 215,
+        'Rank It': 56,
+        'Head Guess': 72,
+        'Ten Seconds': 38,
+        'Charades': 52,
+        'Word Rush': 16,
+        'Popular Answer': 5,
+      }.entries) {
+        final cards = bank.draw(entry.key, p);
+        expect(cards.length, entry.value, reason: '${entry.key} $p');
+        expect(bank.ready(entry.key, p), entry.value > 0);
+        if (cards.isNotEmpty) {
+          bank.mark(cards.first);
+          expect(bank.draw(entry.key, p).last['id'], cards.first['id']);
         }
       }
-    },
-  );
-  testWidgets('all playable games reach a table and can exit; survey locked', (
-    t,
-  ) async {
+    }
+  });
+  test('bundled surveys support their period, origin and categories', () async {
+    final catalog = await Catalog.load();
+    const game = 'Popular Answer';
+    const published = ContentFilters(
+      origin: ContentOrigin.international,
+      period: ContentPeriod.years2010,
+    );
+    for (final profile in catalogProfiles) {
+      final cards = catalog.draw(game, profile, filters: published);
+      expect(cards, hasLength(5));
+      expect(
+        cards.map((card) => card['category']),
+        everyElement(isIn(['Everyday Life', 'Food & Drinks'])),
+      );
+      for (final filters in [
+        const ContentFilters(origin: ContentOrigin.greek),
+        const ContentFilters(period: ContentPeriod.timeless),
+      ]) {
+        expect(catalog.ready(game, profile, filters: filters), isFalse);
+      }
+    }
+  });
+  testWidgets('all playable games reach a table and can exit', (t) async {
     t.view.physicalSize = const Size(375, 667);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -173,8 +193,16 @@ void main() {
       await t.pumpAndSettle();
     }
 
-    await tap('Popular Answer');
-    expect(find.byKey(const Key('continue')), findsNothing);
+    final credits = find.byKey(const Key('credits'));
+    await t.ensureVisible(credits);
+    await t.pumpAndSettle();
+    await t.tap(credits);
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(find.byType(CreditsPage), findsOneWidget);
+    await t.tap(find.byKey(const Key('credits-back')));
+    await t.pumpAndSettle();
+    expect(find.byType(CreditsPage), findsNothing);
     for (final game in [
       'Head Guess',
       'Rapid Quiz',
@@ -182,11 +210,90 @@ void main() {
       'Charades',
       'Word Rush',
       'Ten Seconds',
+      'Popular Answer',
     ]) {
       await tap(game);
+      if (game == 'Popular Answer') {
+        await tap('content-origin');
+        await t.tap(find.text('Ελληνικό').last);
+        await t.pumpAndSettle();
+        expect(find.text(popularAnswerFilterHint), findsOneWidget);
+        expect(
+          t.widget<FilledButton>(find.byKey(const Key('continue'))).onPressed,
+          isNull,
+        );
+        await tap('content-origin');
+        await t.tap(find.text('Και τα δύο').last);
+        await t.pumpAndSettle();
+      }
       await tap('continue');
       await tap('play');
       expect(find.byKey(const Key('leave')), findsOneWidget);
+      if (game == 'Popular Answer') {
+        final session = t
+            .widget<SessionTable>(find.byType(SessionTable))
+            .session;
+        LanFrame projection() => t.widget<LanFrame>(find.byType(LanFrame));
+        Future<void> tapLabel(String label) async {
+          final button = find.text(label);
+          await t.ensureVisible(button);
+          await t.tap(button);
+          await t.pumpAndSettle();
+        }
+
+        Future<void> enterAnswer(String value) async {
+          await tapLabel('Δόθηκε απάντηση');
+          await t.enterText(find.byType(TextField), value);
+          await tapLabel('Έλεγχος');
+        }
+
+        for (final (round, card) in session.cards.take(4).indexed) {
+          expect(find.text('Πίνακας ${round + 1} / 4'), findsOneWidget);
+          expect(projection().prompt, isNull);
+          expect(projection().secret, isNull);
+          await t.tap(find.text('Έναρξη'));
+          await t.pump();
+          await t.pump(const Duration(seconds: 3));
+          expect(find.text(card['question'] as String), findsOneWidget);
+          final rows = card['rows'] as List;
+          Finder entry(int i) =>
+              find.text("${rows[i]['label']}  ·  ${rows[i]['count']}");
+          String aliasOrLabel(int i) {
+            final aliases = rows[i]['aliases'] as List;
+            return (aliases.isEmpty ? rows[i]['label'] : aliases.first)
+                as String;
+          }
+
+          expect(entry(0), findsNothing);
+          expect(projection().prompt, card['question']);
+          expect(projection().secret, isNull);
+          expect(projection().judgeSecret, isNull);
+          await enterAnswer(aliasOrLabel(0));
+          expect(entry(0), findsOneWidget);
+          expect(entry(1), findsNothing);
+          expect(projection().secret, "1. ${rows[0]['label']}");
+          await enterAnswer(rows[0]['label'] as String);
+          await tapLabel('Κλέψιμο');
+          await enterAnswer(aliasOrLabel(1));
+          expect(t.testTextInput.isVisible, isFalse);
+          expect(find.text('Ανασκόπηση'), findsOneWidget);
+          expect(entry(4), findsOneWidget);
+          expect(
+            projection().secret,
+            "1. ${rows[0]['label']}\n2. ${rows[1]['label']}",
+          );
+          expect(
+            find.textContaining('FiveThirtyEight · ${card['source']}'),
+            findsOneWidget,
+          );
+          await tapLabel('Κλείδωμα σκορ');
+        }
+        expect(find.text('Ισοπαλία!'), findsOneWidget);
+        expect(find.text('18'), findsNWidgets(2));
+        await tapLabel('Επιλογή παιχνιδιού');
+        expect(find.byKey(const Key('Popular Answer')), findsOneWidget);
+        continue;
+      }
       await tap('leave');
       await tap('confirm-exit');
       expect(find.byKey(Key(game)), findsOneWidget);

@@ -440,8 +440,6 @@ class _TournamentFlowState extends State<TournamentFlow> {
               ? game.subtitle
               : available
               ? 'Διαθέσιμο με ${compatibleProfiles.join(' ή ')}.'
-              : game.title == 'Popular Answer'
-              ? game.subtitle
               : 'Ανεπαρκές υλικό για τις κοινές κατηγορίες.',
         ),
         trailing: order >= 0
@@ -515,7 +513,7 @@ class _TournamentFlowState extends State<TournamentFlow> {
           title: Text(name),
           subtitle: Text(
             '${totals[name]!.total} κάρτες · ${totals[name]!.fresh} νέες'
-            '${totals[name]!.ready ? '' : '\nΑνεπαρκές υλικό με αυτές τις επιλογές.'}',
+            '${totals[name]!.ready ? '' : '\n${filterHint(name)}'}',
           ),
           trailing: Icon(
             !totals[name]!.ready
@@ -527,6 +525,11 @@ class _TournamentFlowState extends State<TournamentFlow> {
         ),
       ),
   ];
+
+  String filterHint(String game) =>
+      game == 'Popular Answer' && categories.length >= 3
+      ? popularAnswerFilterHint
+      : 'Ανεπαρκές υλικό με αυτές τις επιλογές.';
 
   Widget nameField({
     required String id,

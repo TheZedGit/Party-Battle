@@ -81,7 +81,9 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
   int round = 0;
   _Phase phase = _Phase.ready;
   int firstRound = 0;
-  RowData get card => s.cards[round - firstRound];
+  final lockedSurveyIds = <String>{};
+  late final List<RowData> attemptCards;
+  RowData get card => attemptCards[round - firstRound];
   int get lead => (s.first + (rush ? round : [0, 1, 1, 0][round])) % 2;
   int get active =>
       (lead +
@@ -113,9 +115,17 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
   void initState() {
     super.initState();
     final resume = s.resume;
-    if (resume == null) return;
-    firstRound = round = resume['round'] as int;
-    scores.setAll(0, List<int>.from(resume['scores'] as List));
+    if (resume != null) {
+      firstRound = round = resume['round'] as int;
+      scores.setAll(0, List<int>.from(resume['scores'] as List));
+      if (!rush)
+        lockedSurveyIds.addAll(List<String>.from(resume['lockedSurveyIds']));
+    }
+    attemptCards = rush
+        ? s.cards
+        : s.cards
+              .where((card) => !lockedSurveyIds.contains(card['id']))
+              .toList();
   }
 
   @override
@@ -125,7 +135,11 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
   }
 
   void checkpoint() {
-    s.checkpoint?.call({'round': round, 'scores': List.of(scores)});
+    s.checkpoint?.call({
+      'round': round,
+      'scores': List.of(scores),
+      if (!rush) 'lockedSurveyIds': lockedSurveyIds.toList(),
+    });
   }
 
   void accept(VoidCallback update) {
@@ -241,6 +255,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
       return;
     }
     accept(() {
+      if (!rush) lockedSurveyIds.add(card['id'] as String);
       round++;
       phase = _Phase.ready;
       approvals.clear();
@@ -331,6 +346,18 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
       ),
     if (feedback.isNotEmpty) note(feedback),
   ];
+
+  Widget surveySample() =>
+      note("${card['population']} · Δείγμα: ${card['sampleSize']}");
+
+  Widget surveySource() {
+    final title = card['source'];
+    final citation = title is String && title.trim().isNotEmpty
+        ? "FiveThirtyEight · $title · ${card['date']}"
+        : card['evidence'];
+    return SelectableText('Πηγή: $citation');
+  }
+
   List<Widget> review() => [
     heading('Ανασκόπηση'),
     if (rush) ...[
@@ -359,8 +386,12 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
             }),
           ),
       ],
-    ] else
+    ] else ...[
+      heading(card['question']),
+      surveySample(),
       ...surveyBoard(),
+      surveySource(),
+    ],
     scoreBar(),
     primary('Κλείδωμα σκορ', edited && approvals.length < 2 ? null : lock),
   ];
@@ -407,6 +438,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
             note(limit),
             ...rushButtons(),
           ] else ...[
+            surveySample(),
             note('${s.teams[active]}  ·  ${player(active)}'),
             primary('Δόθηκε απάντηση', openInput),
             ...surveyBoard(),
@@ -415,6 +447,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
       case _Phase.type:
         return [
           note(card['question']),
+          surveySample(),
           TextField(
             controller: input,
             autofocus: true,
@@ -441,9 +474,11 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
 
   @override
   Widget build(BuildContext context) {
-    if (s.cards.length < 4 ||
+    if (attemptCards.length < (rush ? 4 : 4 - firstRound) ||
         (!rush &&
-            !s.cards.take(4).every((c) => eligibleSurvey(c, s.profile)))) {
+            !attemptCards
+                .take(4 - firstRound)
+                .every((c) => eligibleSurvey(c, s.profile)))) {
       return Center(child: note('Δεν υπάρχουν τέσσερις κατάλληλες κάρτες.'));
     }
     final paused = !TickerMode.valuesOf(context).enabled;

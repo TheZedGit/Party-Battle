@@ -32,3 +32,4 @@ flutter:
     - content/el/head.json
     - content/el/rank.json
     - content/el/rush.json
+    - content/el/survey.json
