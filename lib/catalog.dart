@@ -239,8 +239,8 @@ class Catalog {
     return [...fresh, ...repeats];
   }
 
-  // Keep the category-balanced level sequence. Within each level, choose
-  // another wording before repeating an arithmetic template with new values.
+  // Keep the original level slots. Alternate knowledge and arithmetic within
+  // each level, cycling through the available arithmetic patterns.
   void _spreadQuestions(List<RowData> rows) {
     final levels = <String, List<int>>{};
     for (var i = 0; i < rows.length; i++) {
@@ -254,17 +254,19 @@ class Catalog {
             .putIfAbsent(row['pattern'] as String? ?? _key(row), () => [])
             .add(row);
       }
+      final knowledge = (groups.remove('knowledge') ?? <RowData>[]).iterator;
       var index = 0;
       while (groups.isNotEmpty) {
         final cycle = groups.keys.toList()..shuffle();
-        if (cycle.remove('knowledge')) {
-          cycle.insert(index == 0 ? 0 : cycle.length ~/ 2, 'knowledge');
-        }
         for (final key in cycle) {
+          if (knowledge.moveNext()) rows[slots[index++]] = knowledge.current;
           final options = groups[key]!;
           rows[slots[index++]] = options.removeAt(0);
           if (options.isEmpty) groups.remove(key);
         }
+      }
+      while (knowledge.moveNext()) {
+        rows[slots[index++]] = knowledge.current;
       }
     }
   }

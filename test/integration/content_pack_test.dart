@@ -13,11 +13,38 @@ void main() {
         final cards = catalog.draw('Rapid Quiz', profile);
         for (final level in ['Easy', 'Medium', 'Hard']) {
           final pool = cards.where((r) => r['level'] == level).toList();
-          final kinds = pool
+          final patterns = pool
               .map((r) => r['pattern'] ?? r['repeatKey'])
               .toList();
-          expect(kinds.take(kinds.toSet().length).toSet(), kinds.toSet());
-          expect(kinds.take(3), contains('knowledge'));
+          final numeric = patterns.where((p) => p != 'knowledge').toList();
+          var knowledgeRemaining = patterns.length - numeric.length;
+          var numericRemaining = numeric.length;
+          expect(knowledgeRemaining, greaterThan(1));
+          expect(numericRemaining, greaterThan(1));
+          for (final (index, pattern) in patterns.indexed) {
+            if (knowledgeRemaining > 0 && numericRemaining > 0) {
+              expect(
+                pattern == 'knowledge',
+                index.isEven,
+                reason: '$profile $level',
+              );
+            }
+            if (pattern == 'knowledge') {
+              knowledgeRemaining--;
+            } else {
+              numericRemaining--;
+            }
+          }
+          final remaining = [...numeric];
+          for (var start = 0; start < numeric.length;) {
+            final available = remaining.toSet();
+            expect(
+              numeric.skip(start).take(available.length),
+              unorderedEquals(available),
+            );
+            remaining.removeRange(0, available.length);
+            start += available.length;
+          }
         }
       }
     },

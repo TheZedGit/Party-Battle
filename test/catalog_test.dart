@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:party_battle/catalog.dart';
 import 'package:party_battle/game.dart';
@@ -5,8 +7,126 @@ import 'package:party_battle/main.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+class _QuizBundle extends CachingAssetBundle {
+  _QuizBundle(this.cards);
+
+  static const path = 'content/el/quiz-test.json';
+  final List<Map<String, Object>> cards;
+
+  @override
+  Future<ByteData> load(String key) async {
+    if (key == 'AssetManifest.bin') {
+      return const StandardMessageCodec().encodeMessage({
+        path: [
+          {'asset': path},
+        ],
+      })!;
+    }
+    if (key != path) throw StateError('Unexpected asset: $key');
+    final json = jsonEncode({'game': 'Rapid Quiz', 'cards': cards});
+    return ByteData.sublistView(Uint8List.fromList(utf8.encode(json)));
+  }
+}
+
+Map<String, Object> _quizCard(
+  String id,
+  String level,
+  String pattern, {
+  String category = 'Everyday Life',
+  String period = 'Timeless',
+}) => {
+  'id': id,
+  'level': level,
+  'pattern': pattern,
+  'category': category,
+  'period': period,
+};
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test(
+    'fresh quiz cards alternate within each level until a kind runs out',
+    () async {
+      final bank = await Catalog.load(
+        bundle: _QuizBundle([
+          _quizCard('k1', 'Easy', 'knowledge'),
+          _quizCard('k2', 'Easy', 'knowledge'),
+          _quizCard('m1', 'Medium', 'knowledge'),
+          _quizCard('m2', 'Medium', 'knowledge'),
+          _quizCard('m3', 'Medium', 'knowledge'),
+          _quizCard('m4', 'Medium', 'add'),
+          _quizCard('h1', 'Hard', 'add'),
+          _quizCard('h2', 'Hard', 'divide'),
+          _quizCard('h3', 'Hard', 'add'),
+          _quizCard('e1', 'Expert', 'knowledge'),
+          for (final pattern in ['add', 'divide', 'multiply'])
+            for (var i = 0; i < 2; i++)
+              _quizCard('$pattern-$i', 'Easy', pattern),
+        ]),
+      );
+      final cards = bank.draw('Rapid Quiz', 'Standard');
+      List<Object?> patterns(String level) => [
+        for (final card in cards)
+          if (card['level'] == level) card['pattern'],
+      ];
+
+      final easy = patterns('Easy');
+      expect(easy[0], 'knowledge');
+      expect(easy[2], 'knowledge');
+      final numeric = easy.where((pattern) => pattern != 'knowledge').toList();
+      expect(numeric.take(3), unorderedEquals(['add', 'divide', 'multiply']));
+      expect(numeric.skip(3), unorderedEquals(['add', 'divide', 'multiply']));
+      expect(patterns('Medium'), [
+        'knowledge',
+        'add',
+        'knowledge',
+        'knowledge',
+      ]);
+      expect(patterns('Hard').take(2), unorderedEquals(['add', 'divide']));
+      expect(patterns('Hard').last, 'add');
+      expect(patterns('Expert'), ['knowledge']);
+    },
+  );
+
+  test(
+    'quiz alternation uses filtered fresh cards before history in reveal order',
+    () async {
+      final bank = await Catalog.load(
+        bundle: _QuizBundle([
+          _quizCard('k1', 'Easy', 'knowledge'),
+          _quizCard('k2', 'Easy', 'knowledge'),
+          _quizCard('add', 'Easy', 'add'),
+          _quizCard('repeat-knowledge', 'Easy', 'knowledge'),
+          _quizCard('repeat-numeric', 'Easy', 'divide'),
+          _quizCard(
+            'excluded-category',
+            'Easy',
+            'multiply',
+            category: 'Sports',
+          ),
+          _quizCard('excluded-period', 'Easy', 'knowledge', period: '2000s'),
+        ]),
+      );
+      bank.restoreHistory({'repeat-numeric': 2, 'repeat-knowledge': 1});
+      final cards = bank.draw(
+        'Rapid Quiz',
+        'Standard',
+        categories: {'Everyday Life'},
+        filters: const ContentFilters(period: ContentPeriod.timeless),
+      );
+      expect(cards.map((card) => card['pattern']), [
+        'knowledge',
+        'add',
+        'knowledge',
+        'knowledge',
+        'divide',
+      ]);
+      expect(cards.skip(3).map((card) => card['id']), [
+        'repeat-knowledge',
+        'repeat-numeric',
+      ]);
+    },
+  );
   test(
     'real bundles cover all profiles, no unsourced surveys, fresh before repeats',
     () async {
