@@ -221,6 +221,10 @@ class _HostPanelState extends State<_HostPanel> {
       const Divider(),
       Text('Κινητά', style: theme.textTheme.titleLarge),
       if (lan.peers.isEmpty) const Text('Αναμονή αιτημάτων σύνδεσης.'),
+      if (lan.unevenLatency)
+        const Text(
+          'Οι καθυστερήσεις διαφέρουν. Για το buzzer, χρησιμοποιήστε κοινή συσκευή.',
+        ),
       for (final entry in lan.peers.entries) _peer(entry.key),
       const Divider(),
       SwitchListTile(
@@ -285,7 +289,12 @@ class _HostPanelState extends State<_HostPanel> {
             team == null
                 ? 'Κωδικός ${peer.code} · Αναμονή έγκρισης'
                 : 'Ομάδα ${team + 1} · ${peer.shared ? 'Κοινή' : 'Ατομική'}'
-                      ' · ${peer.ready ? 'Έτοιμη' : 'Σε αναμονή'}',
+                      ' · ${peer.ready
+                          ? 'Έτοιμη'
+                          : peer.waitingForLatency
+                          ? 'Συγχρονισμός'
+                          : 'Σε αναμονή'}'
+                      '${peer.latencyMs == null ? '' : ' · ${peer.latencyMs} ms'}',
           ),
           trailing: IconButton(
             tooltip: 'Αποσύνδεση συσκευής',
@@ -343,7 +352,8 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
   final _time = Stopwatch()..start();
   late final _mic = MicLease(() => _time.elapsed);
   PhoneClient? _client;
-  Timer? _watchdog;
+  (String, String, String)? _pairing;
+  Timer? _signalTimer;
   Map<String, dynamic>? _state;
   String? _notice;
   bool _busy = false;
@@ -354,14 +364,15 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _watchdog = Timer.periodic(const Duration(milliseconds: 250), (_) {
-      if (_state == null || _freshness.elapsed <= const Duration(seconds: 4))
-        return;
-      setState(() {
-        _mic.clear();
-        _state = null;
-        _notice = 'Χάθηκε το σήμα. Αναμονή ενημέρωσης από τον Host…';
-      });
+  }
+
+  void _expectSignal() {
+    _freshness
+      ..reset()
+      ..start();
+    _signalTimer?.cancel();
+    _signalTimer = Timer(lanSignalTimeout, () {
+      _disconnect('Χάθηκε το σήμα. Ζήτησε ξανά έγκριση από τον Host.');
     });
   }
 
@@ -369,17 +380,16 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final foreground = state == AppLifecycleState.resumed;
     if (_foreground == foreground) return;
-    setState(() {
-      _foreground = foreground;
-      _mic.clear();
-      _state = null;
-    });
+    _foreground = foreground;
+    if (!foreground && _client != null) {
+      _disconnect('Η σύνδεση διακόπηκε. Ζήτησε ξανά έγκριση από τον Host.');
+    }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _watchdog?.cancel();
+    _signalTimer?.cancel();
     final client = _client;
     _client = null;
     if (client != null) unawaited(client.close());
@@ -470,6 +480,7 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
       _busy = true;
       _notice = null;
       _client = client;
+      _pairing = (name, address, fingerprint);
       _action = 0;
     });
     try {
@@ -478,15 +489,17 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
         fingerprint,
         (message) {
           if (!mounted || !_foreground || _client != client) return;
+          if (message['ping'] case final int ping) {
+            client.send({'type': 'pong', 'ping': ping});
+            return;
+          }
           if (message.containsKey('micGrant')) {
             if (_mic.accept(message)) setState(() {});
             return;
           }
           final probe = _mic.probe(message);
           if (probe != null) client.send(probe);
-          _freshness
-            ..reset()
-            ..start();
+          _expectSignal();
           setState(() {
             _state = message;
             _notice = null;
@@ -494,16 +507,12 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
         },
         () {
           if (!mounted || _client != client) return;
-          _mic.clear();
-          setState(() {
-            _state = null;
-            _client = null;
-            _notice = 'Η σύνδεση με τον Host τερματίστηκε.';
-          });
+          _disconnect('Η σύνδεση με τον Host τερματίστηκε.');
         },
       );
       if (mounted && _client == client) {
-        client.send({'type': 'join', 'name': name});
+        _expectSignal();
+        client.send({'type': 'join', 'name': name, 'heartbeat': true});
       }
     } catch (_) {
       if (mounted && _client == client) {
@@ -519,13 +528,14 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
     }
   }
 
-  void _leave() {
+  void _disconnect(String? notice) {
+    _signalTimer?.cancel();
     _mic.clear();
     final client = _client;
     setState(() {
       _client = null;
       _state = null;
-      _notice = null;
+      _notice = notice;
     });
     if (client != null) unawaited(client.close());
   }
@@ -533,14 +543,12 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
   void _send(Map<String, dynamic> state, String type, [String? action]) {
     if (_state != state ||
         !_foreground ||
-        _freshness.elapsed > const Duration(seconds: 4))
+        _freshness.elapsed >= lanSignalTimeout)
       return;
     _client?.send({
       'type': type,
-      if (type != 'ready') ...{
-        'session': state['session'],
-        'epoch': state['epoch'],
-      },
+      'session': state['session'],
+      'epoch': state['epoch'],
       if (action != null) ...{'id': ++_action, 'action': action},
     });
   }
@@ -552,7 +560,12 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
       actions: [
         if (_client != null)
           IconButton(
-            onPressed: _busy ? null : _leave,
+            onPressed: _busy
+                ? null
+                : () {
+                    _pairing = null;
+                    _disconnect(null);
+                  },
             icon: const Icon(Icons.link_off),
             tooltip: 'Αποσύνδεση',
           ),
@@ -564,6 +577,13 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
         children: [
           if (_client == null) ...[
             const Text('Συνδέσου στο ίδιο Wi-Fi με τον Host της παρτίδας.'),
+            if (_pairing case (final name, final address, final fingerprint))
+              FilledButton.tonal(
+                onPressed: _busy
+                    ? null
+                    : () => _connect(name, address, fingerprint),
+                child: const Text('Νέο αίτημα σύνδεσης'),
+              ),
             const SizedBox(height: 16),
             TextField(
               controller: _name,
@@ -644,6 +664,10 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
       if (state['seconds'] case final int seconds)
         Text('$seconds″', style: text.displaySmall),
       if (state['paused'] == true) const Text('Σε παύση'),
+      if (state['unevenLatency'] == true)
+        const Text(
+          'Οι καθυστερήσεις διαφέρουν. Χρησιμοποιήστε κοινή συσκευή για το buzzer.',
+        ),
       if (state['prompt'] case final String prompt when prompt.isNotEmpty)
         Text(prompt, style: text.headlineSmall),
       const SizedBox(height: 16),
@@ -661,7 +685,9 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
           child: const Text('Παρέλαβα τη συσκευή'),
         ),
       ] else ...[
-        if (!ready)
+        if (state['calibrating'] == true)
+          const Text('Μέτρηση καθυστέρησης σύνδεσης…')
+        else if (!ready)
           FilledButton(
             onPressed: () => _send(state, 'ready'),
             child: const Text('Έτοιμος'),

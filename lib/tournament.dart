@@ -64,6 +64,58 @@ class Tournament {
   });
 
   bool get _active => _begun && !_completed;
+  Map<String, dynamic> snapshot() => {
+    'games': games,
+    'profile': profile,
+    'teams': teams,
+    'players': players,
+    'first': _initialFirst,
+    'standings': standings,
+    'played': List.of(_played),
+    'index': _index,
+    'begun': _begun,
+    'completed': _completed,
+    'cards': cards,
+    'contracts': contracts,
+    'progress': progress,
+    'settled': [
+      for (final pair in _settled) [pair.$1, pair.$2],
+    ],
+    'choices': [
+      for (final entry in _choices.entries)
+        [entry.key.$1, entry.key.$2, entry.value],
+    ],
+  };
+
+  factory Tournament.restore(Map<String, dynamic> data, {int? keepAttempt}) {
+    final t = Tournament(
+      games: List<String>.from(data['games']),
+      profile: data['profile'],
+      teams: List<String>.from(data['teams']),
+      players: [for (final p in data['players']) List<String>.from(p)],
+      first: data['first'],
+    );
+    t._index = data['index'];
+    t._begun = data['begun'];
+    t._completed = data['completed'];
+    t._standings.setAll(0, List<int>.from(data['standings']));
+    t._played.setAll(0, List<int>.from(data['played']));
+    t._cards = List<bool>.from(data['cards']);
+    t._contracts = List<bool>.from(data['contracts']);
+    t._progress = List<int>.from(data['progress']);
+    for (final pair in data['settled']) {
+      t._settled.add((pair[0] as int, pair[1] as int));
+    }
+    for (final choice in data['choices']) {
+      final key = (choice[0] as int, choice[1] as int);
+      if (t._settled.contains(key) || key.$1 == keepAttempt) {
+        t._choices[key] = choice[2];
+      } else if (!t._completed && choice[2] == true) {
+        t._cards[key.$2] = true;
+      }
+    }
+    return t;
+  }
 
   void begin(List<bool> optIns) {
     if (_begun || _completed) return;

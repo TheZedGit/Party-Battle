@@ -250,10 +250,13 @@ class _SessionTableState extends State<SessionTable>
     cards: setup.cards,
     first: setup.first,
     seen: setup.seen,
+    resume: setup.resume,
+    checkpoint: setup.checkpoint,
     finish: (points) {
       if (TournamentScope.maybeOf(context) != null) {
         setup.finish(points);
       } else {
+        setup.finish(points);
         setState(() => scores = List.of(points));
       }
     },

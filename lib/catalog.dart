@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:crypto/crypto.dart';
 
 import 'package:flutter/services.dart';
 
@@ -25,8 +26,18 @@ class Catalog {
   Catalog._(this._games);
 
   final Map<String, List<RowData>> _games;
+  late final String fingerprint = sha256
+      .convert(utf8.encode(jsonEncode(_games)))
+      .toString();
   final _seen = <String, int>{};
   int _reveal = 0;
+  Map<String, int> get history => Map.of(_seen);
+  void restoreHistory(Map<String, int> history) {
+    _seen
+      ..clear()
+      ..addAll(history);
+    _reveal = history.values.fold(0, (n, i) => i >= n ? i + 1 : n);
+  }
 
   static Future<Catalog> load({AssetBundle? bundle}) async {
     final assets = bundle ?? rootBundle;
@@ -38,7 +49,7 @@ class Catalog {
           path != 'content/el/wordplay.json',
     );
     final games = <String, List<RowData>>{};
-    for (final path in paths) {
+    for (final path in paths.toList()..sort()) {
       final pack = jsonDecode(await assets.loadString(path)) as RowData;
       for (final row in List<RowData>.from(pack['cards'] as List)) {
         final game = (row['game'] ?? pack['game']) as String;

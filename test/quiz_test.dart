@@ -33,6 +33,10 @@ class _Session implements Session {
             .toList();
   }
   @override
+  RowData? get resume => null;
+  @override
+  void Function(RowData)? get checkpoint => null;
+  @override
   void Function(RowData) get seen => revealed.add;
   @override
   void Function(List<int>) get finish =>

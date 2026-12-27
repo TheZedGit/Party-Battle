@@ -48,6 +48,29 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
   bool creditAllowed = true;
   final powerStart = GlobalKey<PowerStartState>();
 
+  @override
+  void initState() {
+    super.initState();
+    final resume = s.resume;
+    if (resume == null) return;
+    turn = resume['turn'] as int;
+    scores.setAll(0, List<int>.from(resume['scores'] as List));
+    final reboundCardId = resume['reboundCardId'];
+    if (ten && reboundCardId != null) {
+      card = s.cards.firstWhere((row) => row['id'] == reboundCardId);
+      rebound = true;
+      phase = _Stage.rebound;
+    }
+  }
+
+  void checkpoint() {
+    s.checkpoint?.call({
+      'turn': turn,
+      'scores': List.of(scores),
+      if (rebound) 'reboundCardId': card['id'],
+    });
+  }
+
   void reveal() {
     if (head || ten) {
       card = s.cards[draw++ % s.cards.length];
@@ -60,13 +83,19 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
     s.seen(card);
   }
 
+  void accept(VoidCallback update) {
+    setState(update);
+    checkpoint();
+  }
+
   void begin() {
     if (phase != _Stage.ready) return;
     phase = _Stage.countdown;
+    checkpoint();
     startClock(3, () {
       reveal();
       if (ten) {
-        setState(() => phase = _Stage.reading);
+        accept(() => phase = _Stage.reading);
       } else {
         play(45);
       }
@@ -76,6 +105,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
   void play(int duration) {
     phase = _Stage.live;
     startClock(duration, () => mark('Λήξη'));
+    checkpoint();
   }
 
   void mark(String call) {
@@ -89,12 +119,12 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
             as String;
     log.add((term: term, call: call));
     if (head && call != 'Λήξη') {
-      setState(reveal);
+      accept(reveal);
       return;
     }
     creditAllowed = !twist || seconds <= 30;
     stopClock();
-    setState(() => phase = _Stage.review);
+    accept(() => phase = _Stage.review);
   }
 
   void lock() {
@@ -113,7 +143,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
     approved.clear();
     rebound = offer;
     if (offer) {
-      setState(() => phase = _Stage.rebound);
+      accept(() => phase = _Stage.rebound);
       return;
     }
     if (++turn == rounds) {
@@ -121,7 +151,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
       s.finish(List.of(scores));
       return;
     }
-    setState(() => phase = _Stage.handoff);
+    accept(() => phase = _Stage.handoff);
   }
 
   Widget button(String text, VoidCallback? perform, {bool secondary = false}) {
@@ -235,7 +265,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
         subtitle: Text(log[i].call),
         onChanged: !creditAllowed
             ? null
-            : (_) => setState(() {
+            : (_) => accept(() {
                 if (!changes.remove(i)) changes.add(i);
                 approved.clear();
               }),
@@ -246,7 +276,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
         CheckboxListTile(
           value: approved.contains(i),
           title: Text(s.teams[i]),
-          onChanged: (v) => setState(() {
+          onChanged: (v) => accept(() {
             if (v == true) {
               approved.add(i);
             } else {
@@ -272,7 +302,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
             ? 'Δώσε το κινητό στον αντίπαλο κριτή. Διάβασε την πρόκληση πριν ξεκινήσεις το χρονόμετρο.'
             : 'Μόνο ο ηθοποιός και ο κριτής κοιτάζουν. Χωρίς ομιλία, ήχους, γράμματα, αντικείμενα ή δείξιμο.',
       ),
-      button('Έτοιμος', () => setState(() => phase = _Stage.ready)),
+      button('Έτοιμος', () => accept(() => phase = _Stage.ready)),
     ],
     _Stage.ready => [
       title(
@@ -368,7 +398,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
       onDisconnect: () => SessionTable.pauseOf(context),
       actions: {
         if (!paused && phase == _Stage.handoff)
-          'Έτοιμος': () => setState(() => phase = _Stage.ready),
+          'Έτοιμος': () => accept(() => phase = _Stage.ready),
         if (!paused && phase == _Stage.ready)
           'Έναρξη': () => powerStart.currentState?.start(),
         if (live && !head && !ten) ...{

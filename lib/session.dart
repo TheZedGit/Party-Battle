@@ -12,7 +12,11 @@ class Session {
   final int first;
   final void Function(List<int>) finish;
   final void Function(RowData) seen;
+  final RowData? resume;
+  final void Function(RowData)? checkpoint;
   const Session({
+    this.resume,
+    this.checkpoint,
     required this.game,
     required this.profile,
     required this.teams,

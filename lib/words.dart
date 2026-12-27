@@ -80,7 +80,8 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
   final scores = [0, 0];
   int round = 0;
   _Phase phase = _Phase.ready;
-  RowData get card => s.cards[round];
+  int firstRound = 0;
+  RowData get card => s.cards[round - firstRound];
   int get lead => (s.first + (rush ? round : [0, 1, 1, 0][round])) % 2;
   int get active =>
       (lead +
@@ -109,9 +110,27 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
     _ => 'Χωρίς όριο μήκους',
   };
   @override
+  void initState() {
+    super.initState();
+    final resume = s.resume;
+    if (resume == null) return;
+    firstRound = round = resume['round'] as int;
+    scores.setAll(0, List<int>.from(resume['scores'] as List));
+  }
+
+  @override
   void dispose() {
     input.dispose();
     super.dispose();
+  }
+
+  void checkpoint() {
+    s.checkpoint?.call({'round': round, 'scores': List.of(scores)});
+  }
+
+  void accept(VoidCallback update) {
+    setState(update);
+    checkpoint();
   }
 
   void start() {
@@ -121,6 +140,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
       s.seen(card);
       nextAnswer();
     });
+    checkpoint();
   }
 
   void nextAnswer() {
@@ -132,6 +152,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
         miss('Έληξε ο χρόνος.');
       }
     });
+    checkpoint();
   }
 
   void mark(String result) {
@@ -139,7 +160,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
     marks.add(result);
     awarded.add(result == 'Σωστό');
     if (marks.length == 10) {
-      setState(() => phase = _Phase.review);
+      accept(() => phase = _Phase.review);
     } else {
       nextAnswer();
     }
@@ -147,13 +168,13 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
 
   void miss(String reason) {
     feedback = reason;
-    setState(() => phase = stealing ? _Phase.review : _Phase.steal);
+    accept(() => phase = stealing ? _Phase.review : _Phase.steal);
   }
 
   void openInput() {
     if (phase != _Phase.live) return;
     stopClock();
-    setState(() => phase = _Phase.type);
+    accept(() => phase = _Phase.type);
   }
 
   void startSteal() {
@@ -182,7 +203,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
       revealed[i] = active;
       feedback = 'Σωστό! +${5 - i}';
       if (stealing || revealed.length == 5) {
-        setState(() => phase = _Phase.review);
+        accept(() => phase = _Phase.review);
       } else {
         nextAnswer();
       }
@@ -219,7 +240,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
       s.finish(List.of(scores));
       return;
     }
-    setState(() {
+    accept(() {
       round++;
       phase = _Phase.ready;
       approvals.clear();
@@ -318,7 +339,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
         CheckboxListTile(
           title: Text('${i + 1}. ${player((lead + i) % 2)} · ${marks[i]}'),
           value: awarded[i],
-          onChanged: (v) => setState(() {
+          onChanged: (v) => accept(() {
             awarded[i] = v!;
             approvals.clear();
           }),
@@ -329,7 +350,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
           CheckboxListTile(
             title: Text(s.teams[i]),
             value: approvals.contains(i),
-            onChanged: (v) => setState(() {
+            onChanged: (v) => accept(() {
               if (v!) {
                 approvals.add(i);
               } else {

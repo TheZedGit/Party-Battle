@@ -49,6 +49,10 @@ class Fixture extends Fake implements Session {
     result = scores;
   };
   @override
+  RowData? get resume => null;
+  @override
+  void Function(RowData)? get checkpoint => null;
+  @override
   void Function(RowData) get seen => exposed.add;
 }
 

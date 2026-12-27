@@ -36,6 +36,10 @@ class Fixture implements Session {
   final revealed = <String>[];
   List<int>? result;
   @override
+  RowData? get resume => null;
+  @override
+  void Function(RowData)? get checkpoint => null;
+  @override
   void Function(RowData) get seen =>
       (c) => revealed.add(c['id']);
   @override

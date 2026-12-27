@@ -6,6 +6,7 @@ import 'lan/screens.dart';
 
 import 'catalog.dart';
 import 'game.dart';
+import 'recovery.dart';
 import 'hub.dart';
 import 'lobby.dart' show categoryLabels;
 import 'main.dart' show TableGame;
@@ -18,7 +19,15 @@ typedef _Coverage = ({int total, int fresh, bool ready, bool repeats});
 typedef _Result = ({String game, List<int> scores, List<int> points});
 
 class TournamentFlow extends StatefulWidget {
-  const TournamentFlow({super.key, required this.deck, required this.catalog});
+  const TournamentFlow({
+    super.key,
+    required this.deck,
+    required this.catalog,
+    this.recovery,
+    this.restored,
+  });
+  final Recovery? recovery;
+  final RowData? restored;
 
   final Deck deck;
   final Catalog catalog;
@@ -48,6 +57,57 @@ class _TournamentFlowState extends State<TournamentFlow> {
   Tournament? tournament;
   Widget? table;
   bool confirmingExit = false;
+  RowData? attempt;
+  List<List<String>>? gameRoster;
+
+  @override
+  void initState() {
+    super.initState();
+    final data = widget.restored;
+    if (data == null) return;
+    final current = Recovery.restoreTournament(data);
+    tournament = current;
+    selection.addAll(current.games);
+    profile = current.profile;
+    teams.setAll(0, current.teams);
+    players.setAll(0, current.players.map((p) => List<String>.of(p)));
+    optIns.setAll(0, List<bool>.from(data['optIns']));
+    for (final result in data['results']) {
+      results.add((
+        game: result['game'] as String,
+        scores: List<int>.from(result['scores']),
+        points: List<int>.from(result['points']),
+      ));
+    }
+    page = _Page.values.byName(data['page']);
+    if (page == _Page.table) {
+      gameRoster = [
+        for (final roster in data['roster']) List<String>.from(roster),
+      ];
+      attempt = data['attempt'] as RowData?;
+      buildTable();
+    }
+  }
+
+  void save([RowData? locked]) {
+    if (widget.recovery == null || tournament == null) return;
+    if (tournament!.finished) {
+      widget.recovery!.clear();
+      return;
+    }
+    if (locked != null) attempt = locked;
+    widget.recovery!.save({
+      'mode': 'tournament',
+      'page': page.name,
+      'tournament': tournament!.snapshot(),
+      'optIns': optIns,
+      'results': [
+        for (final r in results)
+          {'game': r.game, 'scores': r.scores, 'points': r.points},
+      ],
+      if (page == _Page.table) ...{'roster': gameRoster, 'attempt': attempt},
+    });
+  }
 
   _Coverage coverage(String game) {
     final catalog = widget.catalog;
@@ -77,6 +137,10 @@ class _TournamentFlowState extends State<TournamentFlow> {
   void go(_Page target) {
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => page = target);
+    if (target == _Page.table ||
+        target == _Page.briefing ||
+        target == _Page.recap)
+      save();
   }
 
   void previous() {
@@ -167,8 +231,16 @@ class _TournamentFlowState extends State<TournamentFlow> {
   void beginGame() {
     final current = tournament!;
     current.begin(List.of(optIns));
+    gameRoster = current.rotatedPlayers;
+    attempt = null;
+    buildTable();
+    go(_Page.table);
+  }
+
+  void buildTable() {
+    final current = tournament!;
     final key = ValueKey(current.index);
-    final roster = current.rotatedPlayers;
+    final roster = gameRoster!;
     table = TournamentScope(
       tournament: current,
       child: current.game == 'Wordplay'
@@ -179,12 +251,15 @@ class _TournamentFlowState extends State<TournamentFlow> {
               },
               child: TableGame(
                 key: key,
-                game: MatchGame(
-                  widget.deck,
-                  catalogCategories,
-                  current.profile,
-                  first: current.first,
-                ),
+                checkpoint: save,
+                game: attempt != null
+                    ? MatchGame.restore(widget.deck, attempt!)
+                    : MatchGame(
+                        widget.deck,
+                        catalogCategories,
+                        current.profile,
+                        first: current.first,
+                      ),
                 teams: current.teams,
                 players: roster,
                 onExit: () => Navigator.pop(context),
@@ -200,12 +275,16 @@ class _TournamentFlowState extends State<TournamentFlow> {
                 players: roster,
                 first: current.first,
                 cards: widget.catalog.draw(current.game, current.profile),
-                seen: widget.catalog.mark,
+                resume: attempt,
+                checkpoint: save,
+                seen: (card) {
+                  widget.catalog.mark(card);
+                  save();
+                },
                 finish: completeGame,
               ),
             ),
     );
-    go(_Page.table);
   }
 
   void completeGame(List<int> localScores) {
@@ -538,7 +617,10 @@ class _TournamentFlowState extends State<TournamentFlow> {
             title: Text(current.teams[team]),
             subtitle: const Text('Ανάληψη Contract'),
             value: optIns[team],
-            onChanged: (value) => setState(() => optIns[team] = value),
+            onChanged: (value) {
+              setState(() => optIns[team] = value);
+              save();
+            },
           ),
       ],
     ];

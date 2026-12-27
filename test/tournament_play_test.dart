@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:party_battle/catalog.dart';
 import 'package:party_battle/game.dart';
 import 'package:party_battle/main.dart';
+import 'package:party_battle/recovery.dart';
 import 'package:party_battle/tournament.dart';
 
 void main() {
@@ -15,7 +16,10 @@ void main() {
     final deck = Deck.fromJson(
       File('content/el/wordplay.json').readAsStringSync(),
     );
-    await tester.pumpWidget(PartyBattle(deck: deck, catalog: catalog!));
+    var journal = Recovery(null, deck, catalog!);
+    await tester.pumpWidget(
+      PartyBattle(deck: deck, catalog: catalog, recovery: journal),
+    );
 
     Finder keyed(String key) => find.byKey(Key(key));
     Future<void> tap(Finder target) async {
@@ -26,6 +30,22 @@ void main() {
 
     Future<void> tapKey(Key key) => tap(find.byKey(key));
     Future<void> button(String label) => tap(find.text(label));
+    Future<void> relaunch() async {
+      final saved = journal.pending!;
+      await tester.pumpWidget(const SizedBox());
+      final fresh = Deck.fromJson(
+        File('content/el/wordplay.json').readAsStringSync(),
+      );
+      final nextCatalog = (await tester.runAsync(Catalog.load))!;
+      journal = Recovery(null, fresh, nextCatalog, initial: saved);
+      await tester.pumpWidget(
+        PartyBattle(deck: fresh, catalog: nextCatalog, recovery: journal),
+      );
+      await tester.pumpAndSettle();
+      await tap(keyed('resume-match'));
+      await tester.pumpAndSettle();
+    }
+
     Future<void> next() async {
       await tap(keyed('tournament-next'));
       await tester.pumpAndSettle();
@@ -53,18 +73,27 @@ void main() {
     }
     await next();
 
-    final tournament = match();
+    var tournament = match();
     expect(tournament.game, 'Head Guess');
     expect(tournament.contracts, [true, true]);
     for (var attempt = 0; attempt < 4; attempt++) {
       await startAction();
       await button('Σωστό');
+      if (attempt == 1) {
+        final previous = tournament.progress;
+        await relaunch();
+        tournament = match();
+        expect(tournament.progress, previous);
+        await startAction();
+        await button('Σωστό');
+      }
       await tester.pump(const Duration(seconds: 45));
       await button('Κλείδωμα σκορ');
     }
     expect(tournament.progress, [2, 2]);
     expect(tournament.cards, [true, true]);
     expect(tournament.standings, [1, 1]);
+    await relaunch();
     expect(
       find.text('Κέρδισε Power Card για το επόμενο παιχνίδι.'),
       findsNWidgets(2),
@@ -79,6 +108,7 @@ void main() {
     }
     await next();
     expect(match().game, 'Word Rush');
+    tournament = match();
     expect(tournament.contracts, [false, false]);
     final winner = tournament.first;
     await tapKey(PowerStart.startKey);
@@ -112,6 +142,9 @@ void main() {
     }
     await button('Κλείδωμα σκορ');
 
+    await relaunch();
+    tournament = match();
+    expect(tournament.cards, [false, false]);
     for (var duel = 1; duel < 4; duel++) {
       await tapKey(PowerStart.startKey);
       await tester.pump(const Duration(seconds: 3));
@@ -138,6 +171,7 @@ void main() {
     }
     await next();
     expect(find.text('Νίκη • ${tournament.teams[winner]}'), findsWidgets);
+    expect(journal.pending, isNull);
     expect(tournament.standings, winner == 0 ? [5, 2] : [2, 5]);
     final rushResult = find.widgetWithText(ListTile, 'Word Rush');
     expect(

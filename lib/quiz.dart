@@ -62,10 +62,36 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
     (i) => order[i] == solution[i],
   ).every((ok) => ok);
 
+  @override
+  void initState() {
+    super.initState();
+    final resume = s.resume;
+    if (resume == null) return;
+    index = resume['index'] as int;
+    scores.setAll(0, List<int>.from(resume['scores'] as List));
+    streak = resume['streak'] as int;
+    rapidPoints = resume['rapidPoints'] as int;
+  }
+
+  void checkpoint() {
+    s.checkpoint?.call({
+      'index': index,
+      'scores': List.of(scores),
+      'streak': streak,
+      'rapidPoints': rapidPoints,
+    });
+  }
+
+  void accept(VoidCallback update) {
+    setState(update);
+    checkpoint();
+  }
+
   void begin() {
     if (phase != _Step.ready) return;
     phase = _Step.countdown;
     startClock(3, reveal);
+    checkpoint();
   }
 
   void reveal() {
@@ -80,11 +106,13 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
       if (solved) order.add(order.removeAt(0));
       phase = _Step.answer;
       startClock(30, () => submit(timeout: true));
+      checkpoint();
     } else if (buzzer) {
       phase = _Step.buzz;
       startClock(10, () => submit(timeout: true));
+      checkpoint();
     } else {
-      setState(() => phase = _Step.read);
+      accept(() => phase = _Step.read);
     }
   }
 
@@ -93,12 +121,13 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
     fastest = who;
     phase = _Step.answer;
     startClock(buzzer ? 5 : 10, () => submit(timeout: true));
+    checkpoint();
   }
 
   void submit({bool timeout = false}) {
     if (phase != _Step.answer && phase != _Step.buzz) return;
     stopClock();
-    setState(() {
+    accept(() {
       expired = timeout;
       success = rank && solved;
       phase = rank || timeout ? _Step.review : _Step.judge;
@@ -107,7 +136,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
 
   void judge(bool correct) {
     if (phase != _Step.judge) return;
-    setState(() {
+    accept(() {
       initialDecision ??= correct;
       approvals.clear();
       success = correct;
@@ -141,7 +170,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
       s.finish(List.of(scores));
       return;
     }
-    setState(() {
+    accept(() {
       fastest = null;
       initialDecision = null;
       approvals.clear();
@@ -153,7 +182,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
 
   void move(int i, int to) {
     if (phase != _Step.answer) return;
-    setState(() {
+    accept(() {
       order.insert(to, order.removeAt(i));
       orderVersion++;
     });
@@ -288,7 +317,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
       buzz: buzzing ? answer : null,
       actions: {
         if (!paused && phase == _Step.handoff)
-          'Έτοιμοι': () => setState(() => phase = _Step.ready),
+          'Έτοιμοι': () => accept(() => phase = _Step.ready),
         if (!paused && phase == _Step.ready)
           'Έναρξη': hasPowerStart
               ? () => powerStart.currentState?.start()
@@ -315,7 +344,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
           'Λάθος': () => judge(false),
         },
         if (reviewing && !rank && !expired)
-          'Αλλαγή απόφασης': () => setState(() => phase = _Step.judge),
+          'Αλλαγή απόφασης': () => accept(() => phase = _Step.judge),
         if (reviewing && canLock) 'Κλείδωμα': lock,
       },
       child: buildBoard(),
@@ -355,7 +384,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
               : 'Δώστε το κινητό στον κριτή της ομάδας ${s.teams[1 - team]}. Διαβάστε την ερώτηση δυνατά και μετά ξεκινήστε το 10″.',
         ),
         if (phase == _Step.handoff)
-          button('Έτοιμοι', () => setState(() => phase = _Step.ready))
+          button('Έτοιμοι', () => accept(() => phase = _Step.ready))
         else if (rank || buzzer || index % 3 == 0)
           PowerStart(
             key: powerStart,
@@ -405,7 +434,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
           heading(success ? 'Σωστά!  +$points' : 'Χωρίς πόντο'),
           if (!rank && !expired)
             TextButton(
-              onPressed: () => setState(() => phase = _Step.judge),
+              onPressed: () => accept(() => phase = _Step.judge),
               child: const Text('Αλλαγή απόφασης'),
             ),
           if (changed) ...[
@@ -416,7 +445,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
               CheckboxListTile(
                 title: Text('Έγκριση • ${s.teams[i]}'),
                 value: approvals.contains(i),
-                onChanged: (value) => setState(() {
+                onChanged: (value) => accept(() {
                   if (value == true) {
                     approvals.add(i);
                   } else {

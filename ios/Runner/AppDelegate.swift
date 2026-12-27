@@ -6,6 +6,7 @@ import UIKit
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var judgeSpeech: JudgeSpeech?
+  private var saveChannel: FlutterMethodChannel?
 
   override func application(
     _ application: UIApplication,
@@ -17,6 +18,31 @@ import UIKit
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     judgeSpeech = JudgeSpeech(messenger: engineBridge.applicationRegistrar.messenger())
+    let channel = FlutterMethodChannel(
+      name: "party_battle/save", binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    channel.setMethodCallHandler { call, reply in
+      guard call.method == "directory" else {
+        reply(FlutterMethodNotImplemented)
+        return
+      }
+      do {
+        let files = FileManager.default
+        let support = try files.url(
+          for: .applicationSupportDirectory, in: .userDomainMask,
+          appropriateFor: nil, create: true
+        )
+        var directory = support.appendingPathComponent("TournamentResume", isDirectory: true)
+        try files.createDirectory(at: directory, withIntermediateDirectories: true)
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try directory.setResourceValues(values)
+        reply(directory.path)
+      } catch {
+        reply(FlutterError(code: "save_directory", message: nil, details: nil))
+      }
+    }
+    saveChannel = channel
   }
 }
 

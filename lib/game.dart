@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math';
+import 'package:crypto/crypto.dart';
 
 const _profiles = ['Casual', 'Standard', 'Competitive'];
 
@@ -57,8 +58,17 @@ class Deck {
   final _seen = <String, int>{};
   final _random = Random();
   int _serial = 0;
+  Map<String, int> get history => Map.of(_seen);
+  void restoreHistory(Map<String, int> history) {
+    _seen
+      ..clear()
+      ..addAll(history);
+    _serial = history.values.fold(0, max);
+  }
 
-  Deck.fromJson(String text) {
+  final String fingerprint;
+  Deck.fromJson(String text)
+    : fingerprint = sha256.convert(utf8.encode(text)).toString() {
     final data = jsonDecode(text) as Map<String, dynamic>;
     final ids = <String>{};
     final targets = <String>{};
@@ -143,6 +153,32 @@ class MatchGame {
   int _elapsed = 0;
 
   int get turn => _turn;
+  int get first => _first;
+
+  // Only confirmed turns contribute. Reveals live separately in Deck.history.
+  Map<String, dynamic> checkpoint() => {
+    'categories': _selected.toList(),
+    'profile': profile,
+    'first': _first,
+    'turn': _turn,
+    'scores': scores,
+    'counts': Map.of(_counts),
+  };
+
+  factory MatchGame.restore(Deck deck, Map<String, dynamic> data) {
+    final game = MatchGame(
+      deck,
+      Set<String>.from(data['categories']),
+      data['profile'],
+      first: data['first'],
+    );
+    game._turn = data['turn'];
+    game._scores.setAll(0, List<int>.from(data['scores']));
+    game._counts.addAll(Map<String, int>.from(data['counts']));
+    if (game._turn < 0 || game._turn > 3 || ![0, 1].contains(game._first))
+      throw const FormatException('Wordplay turn');
+    return game;
+  }
   int get team => _turn == 0 || _turn == 3 ? _first : 1 - _first;
   List<int> get scores => List.unmodifiable(_scores);
   int get passes => _passes;

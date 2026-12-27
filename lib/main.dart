@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'game.dart';
+import 'recovery.dart';
 import 'lobby.dart';
 import 'tournament.dart';
 import 'tournament_flow.dart';
@@ -20,11 +21,24 @@ Future<void> main() async {
   final deck = Deck.fromJson(
     await rootBundle.loadString('content/el/wordplay.json'),
   );
-  runApp(PartyBattle(deck: deck, catalog: await Catalog.load()));
+  final catalog = await Catalog.load();
+  runApp(
+    PartyBattle(
+      deck: deck,
+      catalog: catalog,
+      recovery: await Recovery.load(deck, catalog),
+    ),
+  );
 }
 
 class PartyBattle extends StatefulWidget {
-  const PartyBattle({super.key, required this.deck, required this.catalog});
+  const PartyBattle({
+    super.key,
+    required this.deck,
+    required this.catalog,
+    this.recovery,
+  });
+  final Recovery? recovery;
   final Catalog catalog;
   final Deck deck;
   @override
@@ -32,6 +46,157 @@ class PartyBattle extends StatefulWidget {
 }
 
 class _PartyBattleState extends State<PartyBattle> {
+  late bool offer = widget.recovery?.pending != null;
+  bool invalid = false;
+  Recovery? get journal => widget.recovery;
+
+  Widget single(NavigatorState nav, RowData data) {
+    final title = data['game'] as String;
+    final profile = data['profile'] as String;
+    final categories = Set<String>.from(data['categories']);
+    final teams = List<String>.from(data['teams']);
+    final players = [
+      for (final roster in data['players']) List<String>.from(roster),
+    ];
+    final first = data['first'] as int;
+    final attempt = data['attempt'] as RowData?;
+    void checkpoint(RowData state) =>
+        journal?.save({...data, 'attempt': state});
+    if (title == 'Wordplay') {
+      final game = attempt == null
+          ? MatchGame(widget.deck, categories, profile, first: first)
+          : MatchGame.restore(widget.deck, attempt);
+      checkpoint(game.checkpoint());
+      return TableGame(
+        game: game,
+        teams: teams,
+        players: players,
+        onExit: () => nav.pop(),
+        checkpoint: checkpoint,
+        onFinish: (_) => journal?.clear(),
+      );
+    }
+    if (!widget.catalog.ready(title, profile, categories: categories))
+      throw const FormatException('Unavailable game');
+    final table = SessionTable(
+      session: Session(
+        game: title,
+        profile: profile,
+        teams: teams,
+        players: players,
+        first: first,
+        cards: widget.catalog.draw(title, profile, categories: categories),
+        seen: (card) {
+          widget.catalog.mark(card);
+          journal?.recordReveal();
+        },
+        finish: (_) => journal?.clear(),
+        resume: attempt,
+        checkpoint: checkpoint,
+      ),
+    );
+    journal?.save(data);
+    return table;
+  }
+
+  void openTable(NavigatorState nav, Widget table, {bool replace = false}) {
+    final route = MaterialPageRoute<void>(builder: (_) => table);
+    final result = replace
+        ? nav.pushReplacement<void, void>(route)
+        : nav.push<void>(route);
+    result.then((_) {
+      if (journal?.pending != null) journal?.clear();
+    });
+  }
+
+  void resume(BuildContext context) {
+    if (!offer) return;
+    final nav = Navigator.of(context);
+    final data = journal!.pending!;
+    try {
+      journal!.validate();
+      journal!.restoreHistory();
+      final table = data['mode'] == 'tournament'
+          ? TournamentFlow(
+              deck: widget.deck,
+              catalog: widget.catalog,
+              recovery: journal,
+              restored: data,
+            )
+          : single(nav, data);
+      setState(() => offer = false);
+      openTable(nav, table);
+    } catch (_) {
+      setState(() => invalid = true);
+    }
+  }
+
+  Widget recoveryPage(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.history_rounded, size: 54),
+              const SizedBox(height: 16),
+              Text(
+                invalid
+                    ? 'Η αποθήκευση δεν μπορεί να ανοίξει'
+                    : 'Η παρτίδα σου σε περιμένει',
+                style: Theme.of(context).textTheme.headlineSmall,
+                textAlign: TextAlign.center,
+              ),
+              if (!invalid) ...[
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Text(
+                    'Κρατήσαμε το κλειδωμένο σκορ. Η ανολοκλήρωτη προσπάθεια ξεκινά ξανά. Για LAN συνδέστε ξανά τις συσκευές.',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                const LanMenu(),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  key: const Key('resume-match'),
+                  onPressed: () => resume(context),
+                  icon: const Icon(Icons.play_arrow),
+                  label: const Text('Συνέχεια παρτίδας'),
+                ),
+              ],
+              TextButton(
+                onPressed: () async {
+                  final discard = await showDialog<bool>(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      title: const Text('Διαγραφή αποθηκευμένης παρτίδας;'),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(ctx, false),
+                          child: const Text('Άκυρο'),
+                        ),
+                        FilledButton(
+                          onPressed: () => Navigator.pop(ctx, true),
+                          child: const Text('Διαγραφή'),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (discard == true && mounted) {
+                    journal!.clear();
+                    setState(() => offer = false);
+                  }
+                },
+                child: const Text('Εγκατάλειψη παρτίδας'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
   void select(BuildContext context, GameInfo info) {
     final nav = Navigator.of(context);
     final bank = widget.catalog;
@@ -43,30 +208,19 @@ class _PartyBattleState extends State<PartyBattle> {
           catalog: wordplay ? null : bank,
           info: wordplay ? null : info,
           onStart: (categories, profile, teams, players) {
-            final table = wordplay
-                ? TableGame(
-                    game: MatchGame(widget.deck, categories, profile),
-                    teams: teams,
-                    players: players,
-                    onExit: () => nav.pop(),
-                  )
-                : SessionTable(
-                    session: Session(
-                      game: info.title,
-                      profile: profile,
-                      teams: teams,
-                      players: players,
-                      first: Random().nextInt(2),
-                      cards: bank.draw(
-                        info.title,
-                        profile,
-                        categories: categories,
-                      ),
-                      seen: bank.mark,
-                      finish: (_) {},
-                    ),
-                  );
-            nav.pushReplacement(MaterialPageRoute<void>(builder: (_) => table));
+            openTable(
+              nav,
+              single(nav, {
+                'mode': 'single',
+                'game': info.title,
+                'profile': profile,
+                'categories': categories.toList(),
+                'teams': teams,
+                'players': players,
+                'first': Random().nextInt(2),
+              }),
+              replace: true,
+            );
           },
         ),
       ),
@@ -102,18 +256,45 @@ class _PartyBattleState extends State<PartyBattle> {
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     theme: theme(Brightness.light),
     darkTheme: theme(Brightness.dark),
-    home: GameGallery(
-      available: (game) =>
-          game == 'Wordplay' ||
-          catalogProfiles.any((p) => widget.catalog.ready(game, p)),
-      select: select,
-      tournament: (context) => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) =>
-              TournamentFlow(deck: widget.deck, catalog: widget.catalog),
-        ),
-      ),
-    ),
+    builder: (context, child) => journal == null
+        ? child!
+        : ValueListenableBuilder<bool>(
+            valueListenable: journal!.failed,
+            builder: (context, failed, _) => !failed && !journal!.incompatible
+                ? child!
+                : Column(
+                    children: [
+                      Material(
+                        color: Theme.of(context).colorScheme.errorContainer,
+                        child: SafeArea(
+                          bottom: false,
+                          child: Text(
+                            failed
+                                ? 'Αποθήκευση μη διαθέσιμη. Η πρόοδος μπορεί να χαθεί.'
+                                : 'Η παλιά παρτίδα δεν ταιριάζει στην έκδοση των καρτών.',
+                          ),
+                        ),
+                      ),
+                      Expanded(child: child!),
+                    ],
+                  ),
+          ),
+    home: offer
+        ? Builder(builder: recoveryPage)
+        : GameGallery(
+            available: (game) =>
+                game == 'Wordplay' ||
+                catalogProfiles.any((p) => widget.catalog.ready(game, p)),
+            select: select,
+            tournament: (context) => openTable(
+              Navigator.of(context),
+              TournamentFlow(
+                deck: widget.deck,
+                catalog: widget.catalog,
+                recovery: journal,
+              ),
+            ),
+          ),
   );
 }
 
@@ -134,12 +315,14 @@ class TableGame extends StatefulWidget {
     required this.players,
     required this.onExit,
     this.onFinish,
+    this.checkpoint,
   });
   final MatchGame game;
   final List<String> teams;
   final List<List<String>> players;
   final VoidCallback onExit;
   final void Function(List<int>)? onFinish;
+  final void Function(RowData)? checkpoint;
   @override
   State<TableGame> createState() => _TableGameState();
 }
@@ -190,6 +373,7 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
       phase = _Stage.countdown;
       count = 3;
     });
+    widget.checkpoint?.call(g.checkpoint());
     timer = Timer.periodic(
       const Duration(milliseconds: 100),
       (_) => syncTime(),
@@ -213,6 +397,8 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
     }
     g.tick(sec - 3);
     if (g.playing && action != null) g.mark(action);
+    if (started || action != null || !g.playing)
+      widget.checkpoint?.call(g.checkpoint());
     if (!g.playing) {
       watch.stop();
       timer?.cancel();
@@ -240,7 +426,11 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
       phase = g.finished ? _Stage.result : _Stage.handoff;
       level = 2;
     });
-    if (g.finished) widget.onFinish?.call(g.scores);
+    if (g.finished) {
+      widget.onFinish?.call(g.scores);
+    } else {
+      widget.checkpoint?.call(g.checkpoint());
+    }
   }
 
   Widget title(String text) => Text(

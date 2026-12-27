@@ -36,12 +36,22 @@ class MainActivity : FlutterActivity() {
 
     private val handler = Handler(Looper.getMainLooper())
     private var channel: MethodChannel? = null
+    private var saveChannel: MethodChannel? = null
     private var listening: Listening? = null
     private var permissionSession: Listening? = null
     private var resumed = false
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        saveChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "party_battle/save").apply {
+            setMethodCallHandler { call, result ->
+                if (call.method == "directory") {
+                    result.success(noBackupFilesDir.absolutePath)
+                } else {
+                    result.notImplemented()
+                }
+            }
+        }
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).apply {
             setMethodCallHandler { call, result ->
                 if (call.method == "uptime") {
@@ -71,6 +81,8 @@ class MainActivity : FlutterActivity() {
         listening?.let(::finish)
         channel?.setMethodCallHandler(null)
         channel = null
+        saveChannel?.setMethodCallHandler(null)
+        saveChannel = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
