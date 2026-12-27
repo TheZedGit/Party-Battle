@@ -36,7 +36,7 @@ jobs:
           if-no-files-found: error
   ios:
     if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -63,28 +63,4 @@ jobs:
         timeout-minutes: 25
         env:
           DEVICE: ${{ steps.simulator.outputs.device }}
-        # Capture the authenticated local VM URL directly. The simulator's
-        # unified log stream can miss the startup event on busy hosted Macs.
-        run: |
-          set -euo pipefail
-          flutter build ios --simulator --debug -t integration_test/mobile_recovery_test.dart \
-            --dart-define=INTEGRATION_TEST_SHOULD_REPORT_RESULTS_TO_NATIVE=false
-          xcrun simctl install "$DEVICE" build/ios/iphonesimulator/Runner.app
-          console="$RUNNER_TEMP/recovery.log"
-          xcrun simctl launch --console "$DEVICE" gr.partybattle.app \
-            --disable-vm-service-publication >"$console" 2>&1 &
-          launcher=$!
-          trap 'xcrun simctl terminate "$DEVICE" gr.partybattle.app || true' EXIT
-          for attempt in {1..120}; do
-            vm=$(sed -nE 's|.*VM service is listening on (http://127[.]0[.]0[.]1:[0-9]+/[^[:space:]]*).*|\1|p' "$console" | head -1)
-            if [[ -n "$vm" ]]; then
-              echo "::add-mask::$vm"
-              VM_SERVICE_URL="$vm" dart run test_driver/recovery.dart
-              exit 0
-            fi
-            kill -0 "$launcher" 2>/dev/null || break
-            sleep 2
-          done
-          echo "::error::Simulator failed to publish a local Dart VM URL"
-          tail -30 "$console" | grep -vi 'http' || true
-          exit 1
+        run: flutter test -d "$DEVICE" integration_test/mobile_recovery_test.dart
