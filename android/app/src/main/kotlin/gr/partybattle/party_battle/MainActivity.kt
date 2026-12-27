@@ -44,10 +44,19 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).apply {
             setMethodCallHandler { call, result ->
+                if (call.method == "uptime") {
+                    result.success(SystemClock.elapsedRealtime())
+                    return@setMethodCallHandler
+                }
                 val id = call.argument<String>("id")
+                val deadline = call.argument<Number>("deadline")?.toLong()
+                val duration = call.argument<Int>("ms")?.let {
+                    val remaining = deadline?.minus(SystemClock.elapsedRealtime()) ?: 60000L
+                    minOf(it.toLong(), remaining.coerceIn(0L, 60000L)).toInt()
+                }
                 when (call.method) {
-                    "start" -> start(id, call.argument<Int>("ms"), result)
-                    "renew" -> result.success(renew(id, call.argument<Int>("ms")))
+                    "start" -> start(id, duration, result)
+                    "renew" -> result.success(renew(id, duration))
                     "stop" -> {
                         listening?.takeIf { it.id == id }?.let(::finish)
                         result.success(true)

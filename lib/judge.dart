@@ -28,6 +28,7 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
   static const _channel = MethodChannel('party_battle/judge');
   static int _sequence = 0;
   static Future<bool>? _teardown;
+  static String? _stoppingId;
   static _JudgePanelState? _owner;
 
   _MicState _mic = _MicState.idle;
@@ -91,11 +92,22 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
     }
   }
 
-  static Future<bool> _invoke(String method, String id, [int? ms]) async {
+  Future<bool> _invoke(String method, String id, [int? ms]) async {
     try {
+      int? deadline;
+      if (ms != null && widget.leaseRemaining != null) {
+        // Sample before reading remaining time. Delay in either direction
+        // can only shorten this grant, never move its native expiry later.
+        final sample = await _channel.invokeMethod<int>('uptime');
+        if (_id != id || sample == null) return false;
+        ms = math.min(ms, _availableMillis());
+        if (ms <= 0) return false;
+        deadline = sample + ms;
+      }
       return await _channel.invokeMethod<bool>(method, {
             'id': id,
             if (ms != null) 'ms': ms,
+            if (deadline != null) 'deadline': deadline,
           }) ??
           false;
     } on PlatformException {
@@ -125,7 +137,12 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
       _mic = _MicState.starting;
     });
     final pendingTeardown = _teardown;
-    final ready = pendingTeardown == null || await pendingTeardown;
+    var ready = pendingTeardown == null || await pendingTeardown;
+    if (_id != id) return;
+    final previous = _stoppingId;
+    if (!ready && previous != null) {
+      ready = await _stopNative(previous);
+    }
     if (_id != id) return;
     final ms = _availableMillis();
     if (!ready || ms <= 0) {
@@ -149,6 +166,21 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
     _leaseDeadline = Timer(Duration(milliseconds: ms), _stop);
   }
 
+  Future<bool> _stopNative(String id) {
+    _stoppingId = id;
+    final pending = _invoke('stop', id);
+    _teardown = pending;
+    unawaited(
+      pending.then((stopped) {
+        if (stopped && _teardown == pending) {
+          _teardown = null;
+          _stoppingId = null;
+        }
+      }),
+    );
+    return pending;
+  }
+
   void _stop({
     bool unavailable = false,
     bool disposing = false,
@@ -160,13 +192,7 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
     _deadline?.cancel();
     _leaseDeadline?.cancel();
     if (id != null && _requestedNativeStart && !nativeAlreadyStopped) {
-      final pendingTeardown = _invoke('stop', id);
-      _teardown = pendingTeardown;
-      unawaited(
-        pendingTeardown.then((stopped) {
-          if (stopped && _teardown == pendingTeardown) _teardown = null;
-        }),
-      );
+      unawaited(_stopNative(id));
     }
     _requestedNativeStart = false;
     if (!disposing) {

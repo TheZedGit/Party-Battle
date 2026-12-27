@@ -11,6 +11,7 @@ void main() {
       TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
   final calls = <MethodCall>[];
   Future<Object?> Function(MethodCall)? intercept;
+  Future<int> Function()? uptime;
 
   setUp(() {
     TestWidgetsFlutterBinding.instance.handleAppLifecycleStateChanged(
@@ -18,7 +19,10 @@ void main() {
     );
     calls.clear();
     intercept = null;
+    uptime = null;
     messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'uptime')
+        return uptime == null ? 123456 : await uptime!();
       calls.add(call);
       return intercept == null ? true : await intercept!(call);
     });
@@ -153,6 +157,39 @@ void main() {
     expect(calls.last.arguments['ms'], 2000);
     await tester.pump(const Duration(milliseconds: 2000));
     expect(calls.last.method, 'stop');
+  });
+
+  testWidgets('queued grants expire at a fixed native monotonic deadline', (
+    tester,
+  ) async {
+    var left = const Duration(seconds: 2);
+    final sample = Completer<int>();
+    uptime = () => sample.future;
+    await tester.pumpWidget(app('a', lease: () => left));
+    await start(tester);
+    expect(calls, isEmpty);
+    left = const Duration(milliseconds: 1100);
+    sample.complete(50000);
+    await tester.pump();
+    expect(calls.single.arguments['deadline'], 51100);
+    uptime = null;
+    await tester.pumpWidget(app('a', lease: () => left));
+    await tester.pump();
+    expect(calls.last.arguments['deadline'], 124556);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a failed stop is retried before another card starts', (
+    tester,
+  ) async {
+    var stops = 0;
+    intercept = (call) async => call.method != 'stop' || ++stops > 1;
+    await tester.pumpWidget(app('a'));
+    await start(tester);
+    await tester.pumpWidget(app('b'));
+    await start(tester);
+    expect(calls.map((c) => c.method), ['start', 'stop', 'stop', 'start']);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('a rejected native renewal stops and shows manual fallback', (

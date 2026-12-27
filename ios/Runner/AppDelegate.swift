@@ -92,6 +92,10 @@ private final class JudgeSpeech {
   }
 
   private func handle(_ call: FlutterMethodCall, reply: @escaping FlutterResult) {
+    if call.method == "uptime" {
+      reply(Int64(DispatchTime.now().uptimeNanoseconds / 1_000_000))
+      return
+    }
     guard ["start", "stop", "renew"].contains(call.method) else {
       reply(FlutterMethodNotImplemented)
       return
@@ -110,7 +114,12 @@ private final class JudgeSpeech {
       reply(false)
       return
     }
-    let deadline = DispatchTime.now() + .milliseconds(min(milliseconds, 60_000))
+    var deadline = DispatchTime.now() + .milliseconds(min(milliseconds, 60_000))
+    if let limit = arguments["deadline"] as? Int {
+      guard limit > 0, limit < Int.max / 1_000_000 else { reply(false); return }
+      deadline = min(deadline, DispatchTime(uptimeNanoseconds: UInt64(limit) * 1_000_000))
+      guard deadline > DispatchTime.now() else { reply(false); return }
+    }
     if call.method == "renew" {
       guard let current = session, current.id == id, canContinue(current) else {
         reply(false)
