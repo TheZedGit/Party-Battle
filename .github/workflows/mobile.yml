@@ -9,12 +9,16 @@ jobs:
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    outputs:
+      unsigned_artifact_id: ${{ steps.unsigned.outputs.artifact-id }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tool/content.test.mjs
+      - run: node --test tool/content.test.mjs tool/release.test.mjs tool/upgrade.test.mjs tool/android-build.test.mjs
       - run: node tool/content.mjs --check
       - uses: actions/setup-java@v4
         with:
@@ -29,17 +33,148 @@ jobs:
       - run: flutter test --no-pub
       # Regenerate the release plugin registrant without dev-only integration_test.
       - run: flutter build apk --release --build-number=${{ github.run_number }}
-      - uses: actions/upload-artifact@v4
+      - name: Normalize the unsigned APK
+        shell: bash
+        run: |
+          shopt -s nullglob
+          apks=(build/app/outputs/flutter-apk/*release*.apk)
+          if (( ${#apks[@]} == 1 )) && [[ -s "${apks[0]}" ]]; then
+            cp -- "${apks[0]}" unsigned.apk
+          else
+            echo "::error::Expected exactly one nonempty Flutter release APK."
+            exit 1
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        id: unsigned
+        with:
+          name: Party-Battle-unsigned
+          path: unsigned.apk
+          if-no-files-found: error
+          overwrite: true
+  sign_android:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: android-signing
+    permissions:
+      contents: read
+    outputs:
+      signed_artifact_id: ${{ steps.signed.outputs.artifact-id }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          artifact-ids: ${{ needs.android.outputs.unsigned_artifact_id }}
+          path: unsigned
+          merge-multiple: true
+      - name: Sign and verify the release APK
+        shell: bash
+        env:
+          KS_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          CERT_PIN: 72b3e606eed1ae846c15c9f18cffc86a08f4849b2cf2a80f955bd33a1f210c57
+        run: |
+          : "${KS_BASE64:?Missing Android keystore}" "${KS_PASSWORD:?Missing Android keystore password}"
+          [[ "$CERT_PIN" =~ ^[0-9a-f]{64}$ ]]
+          build_tools=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -regextype posix-extended \
+            -type d -regex '.*/[0-9]+\.[0-9]+\.[0-9]+' | sort -V | tail -n 1)
+          [[ -x "$build_tools/apksigner" && -x "$build_tools/aapt" ]]
+          umask 077
+          keystore=$(mktemp "$RUNNER_TEMP/partybattle-keystore.XXXXXX")
+          trap 'rm -f -- "$keystore"' EXIT
+          printf '%s' "$KS_BASE64" | base64 --decode > "$keystore"
+          unset KS_BASE64
+          mkdir signed
+          "$build_tools/apksigner" sign --ks "$keystore" --ks-key-alias partybattle \
+            --ks-pass env:KS_PASSWORD --key-pass env:KS_PASSWORD --v4-signing-enabled false \
+            --out signed/Party-Battle.apk unsigned/unsigned.apk
+          unset KS_PASSWORD
+
+          cd signed
+          signature=$("$build_tools/apksigner" verify --print-certs Party-Battle.apk)
+          certificate=$(sed -nE 's/^Signer #[0-9]+ certificate SHA-256 digest: ([[:xdigit:]]+)$/\1/p' <<< "$signature")
+          if [[ "${certificate,,}" != "$CERT_PIN" ]]; then
+            echo "::error::The APK signing certificate does not match the pinned SHA-256."
+            exit 1
+          fi
+          badging=$("$build_tools/aapt" dump badging Party-Battle.apk)
+          package=$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" <<< "$badging")
+          version_code=$(sed -n "s/^package: .* versionCode='\([^']*\)'.*/\1/p" <<< "$badging")
+          version_name=$(sed -n "s/^package: .* versionName='\([^']*\)'.*/\1/p" <<< "$badging")
+          if [[ "$package" != gr.partybattle.app || ! "$version_code" =~ ^[0-9]+$ \
+            || "$version_code" != "$GITHUB_RUN_NUMBER" || -z "$version_name" ]]; then
+            echo "::error::The APK package or version metadata is invalid."
+            exit 1
+          fi
+          printf 'Verified APK %s version %s (%s)\n' "$package" "$version_name" "$version_code"
+          sha256sum Party-Battle.apk > Party-Battle.apk.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        id: signed
         with:
           name: Party-Battle-Android
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: |
+            signed/Party-Battle.apk
+            signed/Party-Battle.apk.sha256
           if-no-files-found: error
+          overwrite: true
+  publish_android:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: sign_android
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: party-battle-android-release
+      queue: max
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          artifact-ids: ${{ needs.sign_android.outputs.signed_artifact_id }}
+          path: signed
+          merge-multiple: true
+      - name: Publish the permanent Android release
+        shell: bash
+        working-directory: signed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum --check Party-Battle.apk.sha256
+          tag="android-$GITHUB_RUN_NUMBER"
+          release_tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name')
+          while IFS= read -r release_tag; do
+            if [[ "$release_tag" =~ ^android-([1-9][0-9]{0,9})$ ]]; then
+              release_number=${BASH_REMATCH[1]}
+              if (( release_number >= GITHUB_RUN_NUMBER )); then
+                echo "Skipping $tag because $release_tag is already published."
+                exit 0
+              fi
+            fi
+          done <<< "$release_tags"
+          existing_tag=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" \
+            --jq ".[] | select(.ref == \"refs/tags/$tag\") | .ref")
+          if [[ -n "$existing_tag" ]]; then
+            echo "::error::Release tag $tag already exists."
+            exit 1
+          fi
+          gh release create "$tag" Party-Battle.apk Party-Battle.apk.sha256 \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "Party Battle Android ($GITHUB_RUN_NUMBER)" --notes-file - <<'NOTES'
+          **Εγκατάσταση** — Κατέβασε το `Party-Battle.apk` και άνοιξέ το στο Android. Αν σου ζητηθεί, επίτρεψε την εγκατάσταση από την εφαρμογή με την οποία άνοιξες το αρχείο.
+
+          **Ενημέρωση** — Εγκατάστησε το νέο APK πάνω στην προηγούμενη έκδοση από τα Releases. Η παλιά δοκιμαστική εφαρμογή από τα Actions παραμένει χωριστή. Ολοκλήρωσε ενεργή παρτίδα πριν αλλάξεις πακέτο περιεχομένου.
+
+          Το `Party-Battle.apk.sha256` περιέχει το SHA-256 του APK.
+          NOTES
   ios:
     if: github.event_name == 'workflow_dispatch'
     runs-on: macos-15
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
       - name: Install Flutter
         run: |
           git clone --depth 1 --branch 3.50.4 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"

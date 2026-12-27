@@ -1,0 +1,130 @@
+name: Verify Party Battle Android upgrade
+
+on:
+  workflow_dispatch:
+    inputs:
+      older_run_number:
+        description: Run number of the installed Android release
+        required: true
+        type: number
+      newer_run_number:
+        description: Run number of the Android release to upgrade to
+        required: true
+        type: number
+
+permissions:
+  contents: read
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      OLDER: ${{ inputs.older_run_number }}
+      NEWER: ${{ inputs.newer_run_number }}
+      APP_ID: gr.partybattle.app
+    steps:
+      - name: Download release APKs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          for number in "$OLDER" "$NEWER"; do
+            if [[ ! "$number" =~ ^[1-9][0-9]{0,9}$ ]] || (( number > 2100000000 )); then
+              echo 'Run numbers must be positive integers at most 2100000000.' >&2
+              exit 1
+            fi
+          done
+          if (( OLDER >= NEWER )); then
+            echo 'The newer run number must exceed the older run number.' >&2
+            exit 1
+          fi
+          gh release download "android-$OLDER" --repo "$GH_REPO" --pattern Party-Battle.apk --output "$RUNNER_TEMP/older.apk"
+          gh release download "android-$NEWER" --repo "$GH_REPO" --pattern Party-Battle.apk --output "$RUNNER_TEMP/newer.apk"
+
+      - name: Verify APK provenance and metadata
+        env:
+          CERT_PIN: 72b3e606eed1ae846c15c9f18cffc86a08f4849b2cf2a80f955bd33a1f210c57
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
+          if [[ ! "$CERT_PIN" =~ ^[0-9a-f]{64}$ ]]; then
+            echo 'Configure the lowercase Android signing certificate SHA-256.' >&2
+            exit 1
+          fi
+          verify_apk() {
+            local apk="$1" expected_version="$2" signer manifest
+            signer=$(apksigner verify --print-certs "$apk" |
+              sed -nE 's/^Signer #[0-9]+ certificate SHA-256 digest: ([[:xdigit:]]+)$/\1/p')
+            if [[ "$signer" != "$CERT_PIN" ]]; then
+              echo "Unexpected signer for $apk." >&2
+              exit 1
+            fi
+            manifest=$(aapt2 dump badging "$apk" | sed -n '/^package: /p')
+            if [[ "$manifest" != "package: name='$APP_ID' versionCode='$expected_version' "* ]]; then
+              echo "Unexpected package or version code for $apk: $manifest" >&2
+              exit 1
+            fi
+          }
+          verify_apk "$RUNNER_TEMP/older.apk" "$OLDER"
+          verify_apk "$RUNNER_TEMP/newer.apk" "$NEWER"
+
+      - name: Boot the Android 35 emulator
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          image='system-images;android-35;google_apis;x86_64'
+          sdk_tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          "$sdk_tools/sdkmanager" emulator "$image"
+          printf 'no\n' | "$sdk_tools/avdmanager" create avd --name party-battle-upgrade --package "$image"
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          nohup "$ANDROID_HOME/emulator/emulator" -avd party-battle-upgrade -accel on \
+            -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect \
+            </dev/null >"$RUNNER_TEMP/emulator.log" 2>&1 &
+          trap 'cat "$RUNNER_TEMP/emulator.log"' ERR
+          timeout 300 adb wait-for-device
+          timeout 300 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
+          adb shell input keyevent 82
+
+      - name: Test the Android upgrade
+        run: |
+          set -euo pipefail
+          installed_uid() {
+            adb shell pm list packages -U "$APP_ID" | tr -d '\r' |
+              awk -v package="package:$APP_ID" '$1 == package && $2 ~ /^uid:[0-9]+$/ { sub(/^uid:/, "", $2); print $2 }'
+          }
+          verify_installed_version() {
+            local expected_version="$1" actual_version
+            actual_version=$(adb shell dumpsys package "$APP_ID" | tr -d '\r' |
+              sed -nE 's/^[[:space:]]*versionCode=([0-9]+)([[:space:]].*)?$/\1/p')
+            if [[ "$actual_version" != "$expected_version" ]]; then
+              echo "Expected installed version code $expected_version, got '$actual_version'." >&2
+              exit 1
+            fi
+          }
+          verify_launch() {
+            adb shell am force-stop "$APP_ID"
+            adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1
+            sleep 3
+            if ! adb shell pidof "$APP_ID"; then
+              echo "Could not keep $APP_ID running after launch." >&2
+              exit 1
+            fi
+          }
+          adb install "$RUNNER_TEMP/older.apk"
+          verify_installed_version "$OLDER"
+          older_uid=$(installed_uid)
+          verify_launch
+
+          adb install -r "$RUNNER_TEMP/newer.apk"
+          verify_installed_version "$NEWER"
+          newer_uid=$(installed_uid)
+          if [[ ! "$older_uid" =~ ^[0-9]+$ || "$newer_uid" != "$older_uid" ]]; then
+            echo "Expected the same installed UID, got '$older_uid' and '$newer_uid'." >&2
+            exit 1
+          fi
+          verify_launch
