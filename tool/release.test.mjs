@@ -26,6 +26,18 @@ test('Android CI retains its checks and uploads one unsigned APK', () => {
   assert.doesNotMatch(build, /secrets\.|contents: write/);
 });
 
+test('mobile builds pin setup actions and verify Flutter before adding it to PATH', () => {
+  const android = job('android');
+  assert.match(android, /actions\/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020/);
+  assert.match(android, /actions\/setup-java@cf277c60eb25467037889841efdb72551f06f6c3/);
+  for (const build of [android, job('ios')]) {
+    const install = build.match(/- name: Install Flutter\r?\n((?: {8}[^\n]*\n)+)/)?.[1];
+    assert.ok(install);
+    assert.match(install, /git clone --depth 1 --branch 3\.50\.4/);
+    assert.match(install, /if \[\[ "\$\(git -C "\$RUNNER_TEMP\/flutter" rev-parse HEAD\)" != fd84ba6db81a704a5cc59ea539c3ecc244c930b3 \]\]; then\r?\n[^\n]+\n\s+exit 1\r?\n\s+fi\r?\n\s+echo "\$RUNNER_TEMP\/flutter\/bin" >> "\$GITHUB_PATH"/);
+  }
+});
+
 test('only the isolated main-push signing job can read the Android signing secrets', () => {
   const sign = job('sign_android');
   assert.match(sign, /if: github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'/);
