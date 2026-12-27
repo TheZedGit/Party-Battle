@@ -19,9 +19,9 @@ void main() {
 
   test('actual asset, category boundaries and preflight do not reveal', () {
     expect(deck.categories.length, 8);
-    expect(deck.available(deck.categories.toSet()), 96);
-    expect(deck.available(selected), 36);
-    expect(deck.fresh(selected), 36);
+    expect(deck.available(deck.categories.toSet()), 192);
+    expect(deck.available(selected), 72);
+    expect(deck.fresh(selected), 72);
     expect(game.current, isNull);
     for (final n in [2, 6]) {
       expect(
@@ -37,7 +37,7 @@ void main() {
     final json = jsonDecode(text) as Map<String, dynamic>;
     final cards = json['cards'] as List;
     cards.add(cards.first);
-    expect(Deck.fromJson(jsonEncode(json)).available(selected), 36);
+    expect(Deck.fromJson(jsonEncode(json)).available(selected), 72);
   });
 
   test('profile bans are exact prefixes and points follow chosen level', () {
@@ -59,9 +59,9 @@ void main() {
     final seen = <String>[];
     final counts = <String, int>{};
     game.start(1);
-    for (var i = 0; i < 36; i++) {
+    for (var i = 0; i < 72; i++) {
       if (i == 10) {
-        expect(deck.fresh(selected), 26);
+        expect(deck.fresh(selected), 62);
         game = MatchGame(deck, selected, 'Competitive')..start(3);
       }
       final card = game.current!;
@@ -72,7 +72,7 @@ void main() {
       if (i != 9) game.mark(Outcome.violation);
     }
     expect(counts.values, unorderedEquals([3, 3, 3]));
-    expect(seen.toSet().length, 36);
+    expect(seen.toSet().length, 72);
     expect(deck.fresh(selected), 0);
     expect(game.current!.id, seen.first);
   });
@@ -117,7 +117,7 @@ void main() {
     game.mark(Outcome.pass);
     game.tick(58);
     game.mark(Outcome.pass);
-    expect(deck.fresh(selected), 33);
+    expect(deck.fresh(selected), 69);
     expect(game.playing, isFalse);
     expect(game.remaining, 0);
     expect(game.entries.length, 3);

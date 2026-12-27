@@ -1,0 +1,62 @@
+{
+  "editorial/base/wordplay.json": {
+    "source": "PB-original-01",
+    "origin": "project-original",
+    "sha256": "7243b85e4802c9d0804c20a977a54b3f87e14bfe4ff1a40d2c2cb59fa76c9a57"
+  },
+  "editorial/base/head.json": {
+    "source": "PB-original-01",
+    "origin": "project-original",
+    "sha256": "282f333252edcf3baea92adc4d0d34a16650e63d16aa9b819b50f333bc063a67"
+  },
+  "editorial/base/actions.json": {
+    "source": "PB-original-01",
+    "origin": "project-original",
+    "sha256": "1052d32a314c8ba41bfbe1becb5038471ea805523b67216efc31432a20a5a79d"
+  },
+  "editorial/base/rush.json": {
+    "source": "PB-original-01",
+    "origin": "project-original",
+    "sha256": "8c15d9fd344ec44b9f846c2d2a11c2b9f1cd7a4d72c5821bd9e12602d5c6e97f"
+  },
+  "editorial/base/quiz.json": {
+    "source": "PB-original-01",
+    "origin": "project-original",
+    "sha256": "5bbe930206e4f084570f52acf2e21f24fa21a5b32974287a86d08491e46f2db7"
+  },
+  "editorial/base/rank.json": {
+    "source": "PB-original-01",
+    "origin": "project-original",
+    "sha256": "600f922944062e1c17068975a215680f846f6af137096836f0c3b00f56d7a7bb"
+  },
+  "editorial/head.txt": {
+    "source": "PB-original-02",
+    "origin": "project-original",
+    "sha256": "b3a5fa76a4fe973fea83be4e239433f2894955f69e49652a163463ce178bff38"
+  },
+  "editorial/wordplay.txt": {
+    "source": "PB-original-02",
+    "origin": "project-original",
+    "sha256": "90ef6918d0c8b82a0f74aee23eb3315367b48246e6c06625323233ceb93f0be7"
+  },
+  "editorial/actions.json": {
+    "source": "PB-original-02",
+    "origin": "project-original",
+    "sha256": "74777cfdfae0eac014b295d62388c27bfebd3ef55142c6d671be5196ff011b34"
+  },
+  "editorial/rush.json": {
+    "source": "PB-original-02",
+    "origin": "project-original",
+    "sha256": "8998fd056a8977345b8b8cbca7ae21ab361d1d876c1b570ce7af74971e5fd781"
+  },
+  "tool/numeric.mjs": {
+    "source": "PB-original-02",
+    "origin": "project-original",
+    "sha256": "43891a25491c2a0876cf590dd68cdf8f4fd6e4b0279659d231796fa26ad4218e"
+  },
+  "editorial/knowledge.txt": {
+    "source": "PB-original-02",
+    "origin": "project-original",
+    "sha256": "fd04f37792b6f821d776d8f030d1bb3f78eb6457180bdf462312e5c0ca8a85ec"
+  }
+}

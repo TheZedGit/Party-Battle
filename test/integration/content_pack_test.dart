@@ -1,0 +1,123 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:party_battle/catalog.dart';
+import 'package:party_battle/game.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  test(
+    'Quiz deals knowledge and different arithmetic patterns before reusing them',
+    () async {
+      final catalog = await Catalog.load();
+      for (final profile in catalogProfiles) {
+        final cards = catalog.draw('Rapid Quiz', profile);
+        for (final level in ['Easy', 'Medium', 'Hard']) {
+          final pool = cards.where((r) => r['level'] == level).toList();
+          final kinds = pool
+              .map((r) => r['pattern'] ?? r['repeatKey'])
+              .toList();
+          expect(kinds.take(kinds.toSet().length).toSet(), kinds.toSet());
+          expect(kinds.take(3), contains('knowledge'));
+        }
+      }
+    },
+  );
+  test(
+    'App reads every generated category triple with actual profile constraints',
+    () async {
+      final catalog = await Catalog.load();
+      final deck = Deck.fromJson(
+        await rootBundle.loadString('content/el/wordplay.json'),
+      );
+      final all = catalogCategoryOptions.toList();
+      expect(deck.categories, unorderedEquals(all));
+      var checked = 0;
+      for (final p in catalogProfiles) {
+        for (var i = 0; i < 6; i++)
+          for (var j = i + 1; j < 7; j++)
+            for (var k = j + 1; k < 8; k++) {
+              final selected = {all[i], all[j], all[k]};
+              expect(deck.available(selected), 72);
+              for (final game in [
+                'Rapid Quiz',
+                'Rank It',
+                'Charades',
+                'Word Rush',
+                'Head Guess',
+                'Ten Seconds',
+              ]) {
+                expect(
+                  catalog.ready(game, p, categories: selected),
+                  isTrue,
+                  reason: '$game $p $selected',
+                );
+              }
+              for (final era in ContentPeriod.values.skip(2)) {
+                for (final game in ['Rapid Quiz', 'Rank It']) {
+                  expect(
+                    catalog.ready(
+                      game,
+                      p,
+                      categories: selected,
+                      filters: ContentFilters(period: era),
+                    ),
+                    isTrue,
+                    reason: '$game $p $era $selected',
+                  );
+                }
+              }
+              checked++;
+            }
+      }
+      expect(checked, 168);
+    },
+  );
+  test(
+    'Period, setting and reveal history match the real release candidate',
+    () async {
+      final catalog = await Catalog.load();
+      for (final scope in [ContentOrigin.greek, ContentOrigin.international]) {
+        final filters = ContentFilters(
+          period: ContentPeriod.years2000,
+          origin: scope,
+        );
+        final selection = {'Gaming', 'Science', 'Animals & Nature'};
+        final rows = catalog.draw(
+          'Rapid Quiz',
+          'Standard',
+          categories: selection,
+          filters: filters,
+        );
+        expect(rows, hasLength(33));
+        expect(
+          rows.any((r) => r['origin'].toString().toLowerCase() == scope.name),
+          isTrue,
+        );
+        for (final row in rows) {
+          expect(row['period'], '2000s');
+          expect(selection, contains(row['category']));
+          expect([
+            scope.name,
+            'universal',
+          ], contains(row['origin'].toString().toLowerCase()));
+        }
+        catalog.mark(rows.first);
+        expect(
+          catalog
+              .draw(
+                'Rapid Quiz',
+                'Casual',
+                categories: selection,
+                filters: filters,
+              )
+              .last['repeatKey'],
+          rows.first['repeatKey'],
+        );
+        expect(
+          catalog.ready('Charades', 'Standard', filters: filters),
+          isFalse,
+        );
+      }
+    },
+  );
+}

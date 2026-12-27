@@ -7,6 +7,52 @@ import 'session.dart';
 import 'words.dart';
 
 const catalogCategories = {'Everyday Life', 'Food & Drinks', 'Sports'};
+const catalogCategoryOptions = {
+  ...catalogCategories,
+  'Animals & Nature',
+  'Professions',
+  'Technology',
+  'Gaming',
+  'Science',
+};
+
+enum ContentOrigin { both, greek, international }
+
+enum ContentPeriod {
+  mixed('Mixed'),
+  timeless('Timeless'),
+  before2000('Before 2000'),
+  years2000('2000s'),
+  years2010('2010s'),
+  years2020('2020s');
+
+  const ContentPeriod(this.label);
+  final String label;
+}
+
+class ContentFilters {
+  const ContentFilters({
+    this.origin = ContentOrigin.both,
+    this.period = ContentPeriod.mixed,
+  });
+
+  factory ContentFilters.restore(RowData data) => ContentFilters(
+    origin: ContentOrigin.values.byName(data['origin'] as String? ?? 'both'),
+    period: ContentPeriod.values.byName(data['period'] as String? ?? 'mixed'),
+  );
+
+  final ContentOrigin origin;
+  final ContentPeriod period;
+
+  RowData snapshot() => {'origin': origin.name, 'period': period.name};
+
+  bool includes(String rowOrigin, String rowPeriod) =>
+      (origin == ContentOrigin.both ||
+          rowOrigin == 'Universal' ||
+          rowOrigin.toLowerCase() == origin.name) &&
+      (period == ContentPeriod.mixed || rowPeriod == period.label);
+}
+
 const catalogProfiles = ['Casual', 'Standard', 'Competitive'];
 
 const _accentedRushLetters = 'άέήίϊΐόύϋΰώς';
@@ -83,12 +129,21 @@ class Catalog {
     return true;
   }
 
-  List<RowData> _pool(String game, String profile, Set<String> categories) {
+  List<RowData> _pool(
+    String game,
+    String profile,
+    Set<String> categories,
+    ContentFilters filters,
+  ) {
     if (!catalogProfiles.contains(profile)) return [];
     final keys = <String>{};
     return [
       for (final row in _games[game] ?? const <RowData>[])
         if (categories.contains(row['category']) &&
+            filters.includes(
+              row['origin'] as String? ?? 'Universal',
+              row['period'] as String? ?? 'Timeless',
+            ) &&
             _eligible(row, game, profile) &&
             keys.add(_key(row)))
           row,
@@ -99,28 +154,33 @@ class Catalog {
     String game,
     String profile, {
     Set<String> categories = catalogCategories,
+    ContentFilters filters = const ContentFilters(),
   }) => _pool(
     game,
     profile,
     categories,
+    filters,
   ).where((row) => !_seen.containsKey(_key(row))).length;
 
   int count(
     String game,
     String profile, {
     Set<String> categories = catalogCategories,
-  }) => _pool(game, profile, categories).length;
+    ContentFilters filters = const ContentFilters(),
+  }) => _pool(game, profile, categories, filters).length;
 
   bool ready(
     String game,
     String profile, {
     Set<String> categories = catalogCategories,
+    ContentFilters filters = const ContentFilters(),
     bool freshOnly = false,
   }) {
     final cards = _pool(
       game,
       profile,
       categories,
+      filters,
     ).where((row) => !freshOnly || !_seen.containsKey(_key(row))).toList();
     bool meets(String field, Map<String, int> minimums) =>
         minimums.entries.every(
@@ -153,10 +213,11 @@ class Catalog {
     String game,
     String profile, {
     Set<String> categories = catalogCategories,
+    ContentFilters filters = const ContentFilters(),
   }) {
     final buckets = <String, List<RowData>>{};
     final repeats = <RowData>[];
-    for (final row in _pool(game, profile, categories)) {
+    for (final row in _pool(game, profile, categories, filters)) {
       if (_seen.containsKey(_key(row))) {
         repeats.add(row);
       } else {
@@ -174,6 +235,37 @@ class Catalog {
         if (index < group.length) fresh.add(group[index]);
       }
     }
+    if (game == 'Rapid Quiz') _spreadQuestions(fresh);
     return [...fresh, ...repeats];
+  }
+
+  // Keep the category-balanced level sequence. Within each level, choose
+  // another wording before repeating an arithmetic template with new values.
+  void _spreadQuestions(List<RowData> rows) {
+    final levels = <String, List<int>>{};
+    for (var i = 0; i < rows.length; i++) {
+      levels.putIfAbsent(rows[i]['level'] as String, () => []).add(i);
+    }
+    for (final slots in levels.values) {
+      final groups = <String, List<RowData>>{};
+      for (final slot in slots) {
+        final row = rows[slot];
+        groups
+            .putIfAbsent(row['pattern'] as String? ?? _key(row), () => [])
+            .add(row);
+      }
+      var index = 0;
+      while (groups.isNotEmpty) {
+        final cycle = groups.keys.toList()..shuffle();
+        if (cycle.remove('knowledge')) {
+          cycle.insert(index == 0 ? 0 : cycle.length ~/ 2, 'knowledge');
+        }
+        for (final key in cycle) {
+          final options = groups[key]!;
+          rows[slots[index++]] = options.removeAt(0);
+          if (options.isEmpty) groups.remove(key);
+        }
+      }
+    }
   }
 }

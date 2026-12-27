@@ -68,6 +68,7 @@ class _PartyBattleState extends State<PartyBattle> {
     final title = data['game'] as String;
     final profile = data['profile'] as String;
     final categories = Set<String>.from(data['categories']);
+    final filters = ContentFilters.restore(data);
     final teams = List<String>.from(data['teams']);
     final players = [
       for (final roster in data['players']) List<String>.from(roster),
@@ -78,7 +79,13 @@ class _PartyBattleState extends State<PartyBattle> {
         journal?.save({...data, 'attempt': state});
     if (title == 'Wordplay') {
       final game = attempt == null
-          ? MatchGame(widget.deck, categories, profile, first: first)
+          ? MatchGame(
+              widget.deck,
+              categories,
+              profile,
+              first: first,
+              filters: filters,
+            )
           : MatchGame.restore(widget.deck, attempt);
       checkpoint(game.checkpoint());
       return TableGame(
@@ -90,7 +97,12 @@ class _PartyBattleState extends State<PartyBattle> {
         onFinish: (_) => journal?.clear(),
       );
     }
-    if (!widget.catalog.ready(title, profile, categories: categories))
+    if (!widget.catalog.ready(
+      title,
+      profile,
+      categories: categories,
+      filters: filters,
+    ))
       throw const FormatException('Unavailable game');
     final table = SessionTable(
       session: Session(
@@ -99,7 +111,12 @@ class _PartyBattleState extends State<PartyBattle> {
         teams: teams,
         players: players,
         first: first,
-        cards: widget.catalog.draw(title, profile, categories: categories),
+        cards: widget.catalog.draw(
+          title,
+          profile,
+          categories: categories,
+          filters: filters,
+        ),
         seen: (card) {
           widget.catalog.mark(card);
           journal?.recordReveal();
@@ -221,7 +238,7 @@ class _PartyBattleState extends State<PartyBattle> {
           deck: widget.deck,
           catalog: wordplay ? null : bank,
           info: wordplay ? null : info,
-          onStart: (categories, profile, teams, players) {
+          onFilteredStart: (categories, profile, teams, players, filters) {
             openTable(
               nav,
               single(nav, {
@@ -229,6 +246,7 @@ class _PartyBattleState extends State<PartyBattle> {
                 'game': info.title,
                 'profile': profile,
                 'categories': categories.toList(),
+                ...filters.snapshot(),
                 'teams': teams,
                 'players': players,
                 'first': Random().nextInt(2),

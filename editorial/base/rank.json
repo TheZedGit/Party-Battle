@@ -1,0 +1,943 @@
+{
+  "version": 1,
+  "source": "PB-original-01",
+  "locale": "el",
+  "cards": [
+    {
+      "id": "el-ri-01-1",
+      "game": "Rank It",
+      "category": "Everyday Life",
+      "origin": "Universal",
+      "period": "Timeless",
+      "profile": "Casual",
+      "repeatKey": "el-ri-01",
+      "version": 1,
+      "source": "PB-original-01",
+      "status": "draft",
+      "level": "Easy",
+      "criterion": "Βάλε τις κορδέλες από την πιο κοντή στην πιο μακριά.",
+      "direction": "ascending",
+      "unit": "cm",
+      "asOf": null,
+      "items": [
+        {
+          "label": "Πράσινη · 2 m",
+          "value": 200
+        },
+        {
+          "label": "Μπλε · 260 cm",
+          "value": 260
+        },
+        {
+          "label": "Κόκκινη · 140 cm",
+          "value": 140
+        }
+      ],
+      "evidence": "Υποθετικά μεγέθη. 1 m = 100 cm. Πρώτα μετατροπή και πολλαπλασιασμός, μετά πρόσθεση ή αφαίρεση.",
+      "factor": 100
+    },
+    {
+      "id": "el-ri-02-1",
+      "game": "Rank It",
+      "category": "Food & Drinks",
+      "origin": "Universal",
+      "period": "Timeless",
+      "profile": "Casual",
+      "repeatKey": "el-ri-02",
+      "version": 1,
+      "source": "PB-original-01",
+      "status": "draft",
+      "level": "Easy",
+      "criterion": "Βάλε τις σακούλες από την πιο ελαφριά στην πιο βαριά.",
+      "direction": "ascending",
+      "unit": "g",
+      "asOf": null,
+      "items": [
+        {
+          "label": "Ρύζι · 2600 g",
+          "value": 2600
+        },
+        {
+          "label": "Αλεύρι · 1,4 kg",
+          "value": 1400
+        },
+        {
+          "label": "Ζάχαρη · 2000 g",
+          "value": 2000
+        }
+      ],
+      "evidence": "Υποθετικά μεγέθη. 1 kg = 1000 g. Πρώτα μετατροπή και πολλαπλασιασμός, μετά πρόσθεση ή αφαίρεση.",
+      "factor": 1000
+    },
+    {
+      "id": "el-ri-03-1",
+      "game": "Rank It",
+      "category": "Sports",
+      "origin": "Universal",
+      "period": "Timeless",
+      "profile": "Casual",
+      "repeatKey": "el-ri-03",
+      "version": 1,
+      "source": "PB-original-01",
+      "status": "draft",
+      "level": "Medium",
+      "criterion": "Βάλε τους χρόνους τερματισμού από τον μικρότερο στον μεγαλύτερο.",
+      "direction": "ascending",
+      "unit": "s",
+      "asOf": null,
+      "items": [
+        {
+          "label": "Νίκη · 2 × 24 s",
+          "value": 48
+        },
+        {
+          "label": "Άννα · 120 s",
+          "value": 120
+        },
+        {
+          "label": "Πέτρος · 1 min + 24 s",
+          "value": 84
+        },
+        {
+          "label": "Στέλιος · 2,6 min",
+          "value": 156
+        }
+      ],
+      "evidence": "Υποθετικά μεγέθη. 1 min = 60 s. Πρώτα μετατροπή και πολλαπλασιασμός, μετά πρόσθεση ή αφαίρεση.",
+      "factor": 60
+    },
+    {
+      "id": "el-ri-04-1",
+      "game": "Rank It",
+      "category": "Everyday Life",
+      "origin": "Universal",
+      "period": "Timeless",
+      "profile": "Casual",
+      "repeatKey": "el-ri-04",
+      "version": 1,
+      "source": "PB-original-01",
+      "status": "draft",
+      "level": "Medium",
+      "criterion": "Βάλε τα έξοδα από το μικρότερο ποσό στο μεγαλύτερο.",
+      "direction": "ascending",
+      "unit": "λεπτά",
+      "asOf": null,
+      "items": [
+        {
+          "label": "Εισιτήρια · 240 λεπτά",
+          "value": 240
+        },
+        {
+          "label": "Μολύβια · 2 × 180 λεπτά",
+          "value": 360
+        },
+        {
+          "label": "Τετράδια · 3 €",
+          "value": 300
+        },
+        {
+          "label": "Φάκελοι · 1 € + 80 λεπτά",
+          "value": 180
+        }
+      ],
+      "evidence": "Υποθετικά μεγέθη. 1 € = 100 λεπτά. Πρώτα μετατροπή και πολλαπλασιασμός, μετά πρόσθεση ή αφαίρεση.",
+      "factor": 100
+    },
+    {
+      "id": "el-ri-05-1",
+      "game": "Rank It",
+      "category": "Food & Drinks",
+      "origin": "Universal",
+      "period": "Timeless",
+      "profile": "Casual",
+      "repeatKey": "el-ri-05",
+      "version": 1,
+      "source": "PB-original-01",
+      "status": "draft",
+      "level": "Hard",
+      "criterion": "Βάλε τις παραγγελίες από τη μικρότερη συνολική ποσότητα στη μεγαλύτερη.",
+      "direction": "ascending",
+      "unit": "mL",
+      "asOf": null,
+      "items": [
+        {
+          "label": "Χυμός · 3 L",
+          "value": 3000
+        },
+        {
+          "label": "Σόδα · 4 L + 200 mL",
+          "value": 4200
+        },
+        {
+          "label": "Νερό · 2400 mL",
+          "value": 2400
+        },
+        {
+          "label": "Γάλα · 2 × 1800 mL",
+          "value": 3600
+        },
+        {
+          "label": "Λεμονάδα · 2 × 0,9 L",
+          "value": 1800
+        }
+      ],
+      "evidence": "Υποθετικά μεγέθη. 1 L = 1000 mL. Πρώτα μετατροπή και πολλαπλασιασμός, μετά πρόσθεση ή αφαίρεση.",
+      "factor": 1000
+    },
+    {
+      "id": "el-ri-06-1",
+      "game": "Rank It",
+      "category": "Sports",
+      "origin": "Universal",
+      "period": "Timeless",
+      "profile": "Casual",
+      "repeatKey": "el-ri-06",
+      "version": 1,
+      "source": "PB-original-01",
+      "status": "draft",
+      "level": "Hard",
+      "criterion": "Βάλε τις ομάδες από τη μικρότερη συνολική απόσταση στη μεγαλύτερη.",
+      "direction": "ascending",
+      "unit": "m",
+      "asOf": null,
+      "items": [
+        {
+          "label": "Γεράκια · 3 km + 600 m",
+          "value": 3600
+        },
+        {
+          "label": "Λύκοι · 1800 m",
+          "value": 1800
+        },
+        {
+          "label": "Δελφίνια · 2 × 1500 m",
+          "value": 3000
+        },
+        {
+          "label": "Πάνθηρες · 2 × 2,1 km",
+          "value": 4200
+        },
+        {
+          "label": "Αετοί · 2,4 km",
+          "value": 2400
+        }
+      ],
+      "evidence": "Υποθετικά μεγέθη. 1 km = 1000 m. Πρώτα μετατροπή και πολλαπλασιασμός, μετά πρόσθεση ή αφαίρεση.",
+      "factor": 1000
+    },
+    {
+      "id": "el-ri-07-1",
+      "game": "Rank It",
+      "category": "Everyday Life",
+      "origin": "Universal",
+      "period": "Timeless",
+      "profile": "Casual",
+      "repeatKey": "el-ri-07",
+      "version": 1,
+      "source": "PB-original-01",
+      "status": "draft",
+      "level": "Expert",
+      "criterion": "Βάλε τις δουλειές από τη συντομότερη στη μεγαλύτερη σε διάρκεια.",
+      "direction": "ascending",
+      "unit": "min",
+      "asOf": null,
+      "items": [
+        {
+          "label": "Σκούπισμα · 2 × 72 min",
+          "value": 144
+        },
+        {
+          "label": "Τακτοποίηση · 5 h − 48 min",
+          "value": 252
+        },
+        {
+          "label": "Πλύσιμο · 72 min",
+          "value": 72
+        },
+        {
+          "label": "Ξεσκόνισμα · 2 × 1,8 h",
+          "value": 216
+        },
+        {
+          "label": "Σίδερο · 1,8 h",
+          "value": 108
+        },
+        {
+          "label": "Σφουγγάρισμα · 2 h + 60 min",
+          "value": 180
+        }
+      ],
+      "evidence": "Υποθετικά μεγέθη. 1 h = 60 min. Πρώτα μετατροπή και πολλαπλασιασμός, μετά πρόσθεση ή αφαίρεση.",
+      "factor": 60
+    },
+    {
+      "id": "el-ri-08-1",
+      "game": "Rank It",
+      "category": "Food & Drinks",
+      "origin": "Universal",
+      "period": "Timeless",
+      "profile": "Casual",
+      "repeatKey": "el-ri-08",
+      "version": 1,
+      "source": "PB-original-01",
+      "status": "draft",
+      "level": "Expert",
+      "criterion": "Βάλε τα καλάθια από το μικρότερο συνολικό βάρος στο μεγαλύτερο.",
+      "direction": "ascending",
+      "unit": "g",
+      "asOf": null,
+      "items": [
+        {
+          "label": "Σταφύλια · 2 × 1,5 kg",
+          "value": 3000
+        },
+        {
+          "label": "Αχλάδια · 1,2 kg",
+          "value": 1200
+        },
+        {
+          "label": "Μπανάνες · 2 × 900 g",
+          "value": 1800
+        },
+        {
+          "label": "Μήλα · 4200 g",
+          "value": 4200
+        },
+        {
+          "label": "Σύκα · 2 kg + 400 g",
+          "value": 2400
+        },
+        {
+          "label": "Ροδάκινα · 4 kg − 400 g",
+          "value": 3600
+        }
+      ],
+      "evidence": "Υποθετικά μεγέθη. 1 kg = 1000 g. Πρώτα μετατροπή και πολλαπλασιασμός, μετά πρόσθεση ή αφαίρεση.",
+      "factor": 1000
+    },
+    {
+      "id": "el-ri-01-2",
+      "game": "Rank It",
+      "category": "Everyday Life",
+      "origin": "Universal",
+      "period": "Timeless",
+      "profile": "Standard",
+      "repeatKey": "el-ri-01",
+      "version": 1,
+      "source": "PB-original-01",
+      "status": "draft",
+      "level": "Easy",
+      "criterion": "Βάλε τις κορδέλες από την πιο κοντή στην πιο μακριά.",
+      "direction": "ascending",
+      "unit": "cm",
+      "asOf": null,
+      "items": [
+        {
+          "label": "Κόκκινη · 220 cm",
+          "value": 220
+        },
+        {
+          "label": "Πράσινη · 1,8 m",
+          "value": 180
+        },
+        {
+          "label": "Μπλε · 200 cm",
+          "value": 200
+        }
+      ],
+      "evidence": "Υποθετικά μεγέθη. 1 m = 100 cm. Πρώτα μετατροπή και πολλαπλασιασμός, μετά πρόσθεση ή αφαίρεση.",
+      "factor": 100
+    },
+    {
+      "id": "el-ri-02-2",
+      "game": "Rank It",
+      "category": "Food & Drinks",
+      "origin": "Universal",
+      "period": "Timeless",
+      "profile": "Standard",
+      "repeatKey": "el-ri-02",
+      "version": 1,
+      "source": "PB-original-01",
+      "status": "draft",
+      "level": "Easy",
+      "criterion": "Βάλε τις σακούλες από την πιο ελαφριά στην πιο βαριά.",
+      "direction": "ascending",
+      "unit": "g",
+      "asOf": null,
+      "items": [
+        {
+          "label": "Αλεύρι · 2,2 kg",
+          "value": 2200
+        },
+        {
+          "label": "Ρύζι · 2000 g",
+          "value": 2000
+        },
+        {
+          "label": "Ζάχαρη · 1800 g",
+          "value": 1800
+        }
+      ],
+      "evidence": "Υποθετικά μεγέθη. 1 kg = 1000 g. Πρώτα μετατροπή και πολλαπλασιασμός, μετά πρόσθεση ή αφαίρεση.",
+      "factor": 1000
+    },
+    {
+      "id": "el-ri-03-2",
+      "game": "Rank It",
+      "category": "Sports",
+      "origin": "Universal",
+      "period": "Timeless",
+      "profile": "Standard",
+      "repeatKey": "el-ri-03",
+      "version": 1,
+      "source": "PB-original-01",
+      "status": "draft",
+      "level": "Medium",
+      "criterion": "Βάλε τους χρόνους τερματισμού από τον μικρότερο στον μεγαλύτερο.",
+      "direction": "ascending",
+      "unit": "s",
+      "asOf": null,
+      "items": [
+        {
+          "label": "Άννα · 108 s",
+          "value": 108
+        },
+        {
+          "label": "Νίκη · 2 × 66 s",
+          "value": 132
+        },
+        {
+          "label": "Στέλιος · 2 min",
+          "value": 120
+        },
+        {
+          "label": "Πέτρος · 1 min + 36 s",
+          "value": 96
+        }
+      ],
+      "evidence": "Υποθετικά μεγέθη. 1 min = 60 s. Πρώτα μετατροπή και πολλαπλασιασμός, μετά πρόσθεση ή αφαίρεση.",
+      "factor": 60
+    },
+    {
+      "id": "el-ri-04-2",
+      "game": "Rank It",
+      "category": "Everyday Life",
+      "origin": "Universal",
+      "period": "Timeless",
+      "profile": "Standard",
+      "repeatKey": "el-ri-04",
+      "version": 1,
+      "source": "PB-original-01",
+      "status": "draft",
+      "level": "Medium",
+      "criterion": "Βάλε τα έξοδα από το μικρότερο ποσό στο μεγαλύτερο.",
+      "direction": "ascending",
+      "unit": "λεπτά",
+      "asOf": null,
+      "items": [
+        {
+          "label": "Μολύβια · 2 × 150 λεπτά",
+          "value": 300
+        },
+        {
+          "label": "Εισιτήρια · 260 λεπτά",
+          "value": 260
+        },
+        {
+          "label": "Φάκελοι · 3 € + 20 λεπτά",
+          "value": 320
+        },
+        {
+          "label": "Τετράδια · 2,8 €",
+          "value": 280
+        }
+      ],
+      "evidence": "Υποθετικά μεγέθη. 1 € = 100 λεπτά. Πρώτα μετατροπή και πολλαπλασιασμός, μετά πρόσθεση ή αφαίρεση.",
+      "factor": 100
+    },
+    {
+      "id": "el-ri-05-2",
+      "game": "Rank It",
+      "category": "Food & Drinks",
+      "origin": "Universal",
+      "period": "Timeless",
+      "profile": "Standard",
+      "repeatKey": "el-ri-05",
+      "version": 1,
+      "source": "PB-original-01",
+      "status": "draft",
+      "level": "Hard",
+      "criterion": "Βάλε τις παραγγελίες από τη μικρότερη συνολική ποσότητα στη μεγαλύτερη.",
+      "direction": "ascending",
+      "unit": "mL",
+      "asOf": null,
+      "items": [
+        {
+          "label": "Σόδα · 3 L + 200 mL",
+          "value": 3200
+        },
+        {
+          "label": "Νερό · 2600 mL",
+          "value": 2600
+        },
+        {
+          "label": "Γάλα · 2 × 1500 mL",
+          "value": 3000
+        },
+        {
+          "label": "Λεμονάδα · 2 × 1,7 L",
+          "value": 3400
+        },
+        {
+          "label": "Χυμός · 2,8 L",
+          "value": 2800
+        }
+      ],
+      "evidence": "Υποθετικά μεγέθη. 1 L = 1000 mL. Πρώτα μετατροπή και πολλαπλασιασμός, μετά πρόσθεση ή αφαίρεση.",
+      "factor": 1000
+    },
+    {
+      "id": "el-ri-06-2",
+      "game": "Rank It",
+      "category": "Sports",
+      "origin": "Universal",
+      "period": "Timeless",
+      "profile": "Standard",
+      "repeatKey": "el-ri-06",
+      "version": 1,
+      "source": "PB-original-01",
+      "status": "draft",
+      "level": "Hard",
+      "criterion": "Βάλε τις ομάδες από τη μικρότερη συνολική απόσταση στη μεγαλύτερη.",
+      "direction": "ascending",
+      "unit": "m",
+      "asOf": null,
+      "items": [
+        {
+          "label": "Λύκοι · 3400 m",
+          "value": 3400
+        },
+        {
+          "label": "Δελφίνια · 2 × 1400 m",
+          "value": 2800
+        },
+        {
+          "label": "Πάνθηρες · 2 × 1,6 km",
+          "value": 3200
+        },
+        {
+          "label": "Αετοί · 2,6 km",
+          "value": 2600
+        },
+        {
+          "label": "Γεράκια · 2 km + 1000 m",
+          "value": 3000
+        }
+      ],
+      "evidence": "Υποθετικά μεγέθη. 1 km = 1000 m. Πρώτα μετατροπή και πολλαπλασιασμός, μετά πρόσθεση ή αφαίρεση.",
+      "factor": 1000
+    },
+    {
+      "id": "el-ri-07-2",
+      "game": "Rank It",
+      "category": "Everyday Life",
+      "origin": "Universal",
+      "period": "Timeless",
+      "profile": "Standard",
+      "repeatKey": "el-ri-07",
+      "version": 1,
+      "source": "PB-original-01",
+      "status": "draft",
+      "level": "Expert",
+      "criterion": "Βάλε τις δουλειές από τη συντομότερη στη μεγαλύτερη σε διάρκεια.",
+      "direction": "ascending",
+      "unit": "min",
+      "asOf": null,
+      "items": [
+        {
+          "label": "Ξεσκόνισμα · 2 × 1,5 h",
+          "value": 180
+        },
+        {
+          "label": "Σίδερο · 2,4 h",
+          "value": 144
+        },
+        {
+          "label": "Σκούπισμα · 2 × 78 min",
+          "value": 156
+        },
+        {
+          "label": "Πλύσιμο · 204 min",
+          "value": 204
+        },
+        {
+          "label": "Σφουγγάρισμα · 2 h + 48 min",
+          "value": 168
+        },
+        {
+          "label": "Τακτοποίηση · 4 h − 48 min",
+          "value": 192
+        }
+      ],
+      "evidence": "Υποθετικά μεγέθη. 1 h = 60 min. Πρώτα μετατροπή και πολλαπλασιασμός, μετά πρόσθεση ή αφαίρεση.",
+      "factor": 60
+    },
+    {
+      "id": "el-ri-08-2",
+      "game": "Rank It",
+      "category": "Food & Drinks",
+      "origin": "Universal",
+      "period": "Timeless",
+      "profile": "Standard",
+      "repeatKey": "el-ri-08",
+      "version": 1,
+      "source": "PB-original-01",
+      "status": "draft",
+      "level": "Expert",
+      "criterion": "Βάλε τα καλάθια από το μικρότερο συνολικό βάρος στο μεγαλύτερο.",
+      "direction": "ascending",
+      "unit": "g",
+      "asOf": null,
+      "items": [
+        {
+          "label": "Μήλα · 3200 g",
+          "value": 3200
+        },
+        {
+          "label": "Σύκα · 2 kg + 600 g",
+          "value": 2600
+        },
+        {
+          "label": "Σταφύλια · 2 × 1,4 kg",
+          "value": 2800
+        },
+        {
+          "label": "Μπανάνες · 2 × 1200 g",
+          "value": 2400
+        },
+        {
+          "label": "Ροδάκινα · 4 kg − 1000 g",
+          "value": 3000
+        },
+        {
+          "label": "Αχλάδια · 3,4 kg",
+          "value": 3400
+        }
+      ],
+      "evidence": "Υποθετικά μεγέθη. 1 kg = 1000 g. Πρώτα μετατροπή και πολλαπλασιασμός, μετά πρόσθεση ή αφαίρεση.",
+      "factor": 1000
+    },
+    {
+      "id": "el-ri-01-3",
+      "game": "Rank It",
+      "category": "Everyday Life",
+      "origin": "Universal",
+      "period": "Timeless",
+      "profile": "Competitive",
+      "repeatKey": "el-ri-01",
+      "version": 1,
+      "source": "PB-original-01",
+      "status": "draft",
+      "level": "Easy",
+      "criterion": "Βάλε τις κορδέλες από την πιο κοντή στην πιο μακριά.",
+      "direction": "ascending",
+      "unit": "cm",
+      "asOf": null,
+      "items": [
+        {
+          "label": "Πράσινη · 2,05 m",
+          "value": 205
+        },
+        {
+          "label": "Κόκκινη · 200 cm",
+          "value": 200
+        },
+        {
+          "label": "Μπλε · 195 cm",
+          "value": 195
+        }
+      ],
+      "evidence": "Υποθετικά μεγέθη. 1 m = 100 cm. Πρώτα μετατροπή και πολλαπλασιασμός, μετά πρόσθεση ή αφαίρεση.",
+      "factor": 100
+    },
+    {
+      "id": "el-ri-02-3",
+      "game": "Rank It",
+      "category": "Food & Drinks",
+      "origin": "Universal",
+      "period": "Timeless",
+      "profile": "Competitive",
+      "repeatKey": "el-ri-02",
+      "version": 1,
+      "source": "PB-original-01",
+      "status": "draft",
+      "level": "Easy",
+      "criterion": "Βάλε τις σακούλες από την πιο ελαφριά στην πιο βαριά.",
+      "direction": "ascending",
+      "unit": "g",
+      "asOf": null,
+      "items": [
+        {
+          "label": "Αλεύρι · 2 kg",
+          "value": 2000
+        },
+        {
+          "label": "Ζάχαρη · 2050 g",
+          "value": 2050
+        },
+        {
+          "label": "Ρύζι · 1950 g",
+          "value": 1950
+        }
+      ],
+      "evidence": "Υποθετικά μεγέθη. 1 kg = 1000 g. Πρώτα μετατροπή και πολλαπλασιασμός, μετά πρόσθεση ή αφαίρεση.",
+      "factor": 1000
+    },
+    {
+      "id": "el-ri-03-3",
+      "game": "Rank It",
+      "category": "Sports",
+      "origin": "Universal",
+      "period": "Timeless",
+      "profile": "Competitive",
+      "repeatKey": "el-ri-03",
+      "version": 1,
+      "source": "PB-original-01",
+      "status": "draft",
+      "level": "Medium",
+      "criterion": "Βάλε τους χρόνους τερματισμού από τον μικρότερο στον μεγαλύτερο.",
+      "direction": "ascending",
+      "unit": "s",
+      "asOf": null,
+      "items": [
+        {
+          "label": "Νίκη · 2 × 60 s",
+          "value": 120
+        },
+        {
+          "label": "Άννα · 114 s",
+          "value": 114
+        },
+        {
+          "label": "Πέτρος · 2 min + 3 s",
+          "value": 123
+        },
+        {
+          "label": "Στέλιος · 1,95 min",
+          "value": 117
+        }
+      ],
+      "evidence": "Υποθετικά μεγέθη. 1 min = 60 s. Πρώτα μετατροπή και πολλαπλασιασμός, μετά πρόσθεση ή αφαίρεση.",
+      "factor": 60
+    },
+    {
+      "id": "el-ri-04-3",
+      "game": "Rank It",
+      "category": "Everyday Life",
+      "origin": "Universal",
+      "period": "Timeless",
+      "profile": "Competitive",
+      "repeatKey": "el-ri-04",
+      "version": 1,
+      "source": "PB-original-01",
+      "status": "draft",
+      "level": "Medium",
+      "criterion": "Βάλε τα έξοδα από το μικρότερο ποσό στο μεγαλύτερο.",
+      "direction": "ascending",
+      "unit": "λεπτά",
+      "asOf": null,
+      "items": [
+        {
+          "label": "Εισιτήρια · 305 λεπτά",
+          "value": 305
+        },
+        {
+          "label": "Μολύβια · 2 × 147.5 λεπτά",
+          "value": 295
+        },
+        {
+          "label": "Τετράδια · 2,9 €",
+          "value": 290
+        },
+        {
+          "label": "Φάκελοι · 2 € + 100 λεπτά",
+          "value": 300
+        }
+      ],
+      "evidence": "Υποθετικά μεγέθη. 1 € = 100 λεπτά. Πρώτα μετατροπή και πολλαπλασιασμός, μετά πρόσθεση ή αφαίρεση.",
+      "factor": 100
+    },
+    {
+      "id": "el-ri-05-3",
+      "game": "Rank It",
+      "category": "Food & Drinks",
+      "origin": "Universal",
+      "period": "Timeless",
+      "profile": "Competitive",
+      "repeatKey": "el-ri-05",
+      "version": 1,
+      "source": "PB-original-01",
+      "status": "draft",
+      "level": "Hard",
+      "criterion": "Βάλε τις παραγγελίες από τη μικρότερη συνολική ποσότητα στη μεγαλύτερη.",
+      "direction": "ascending",
+      "unit": "mL",
+      "asOf": null,
+      "items": [
+        {
+          "label": "Νερό · 3100 mL",
+          "value": 3100
+        },
+        {
+          "label": "Γάλα · 2 × 1475 mL",
+          "value": 2950
+        },
+        {
+          "label": "Λεμονάδα · 2 × 1,525 L",
+          "value": 3050
+        },
+        {
+          "label": "Χυμός · 2,9 L",
+          "value": 2900
+        },
+        {
+          "label": "Σόδα · 2 L + 1000 mL",
+          "value": 3000
+        }
+      ],
+      "evidence": "Υποθετικά μεγέθη. 1 L = 1000 mL. Πρώτα μετατροπή και πολλαπλασιασμός, μετά πρόσθεση ή αφαίρεση.",
+      "factor": 1000
+    },
+    {
+      "id": "el-ri-06-3",
+      "game": "Rank It",
+      "category": "Sports",
+      "origin": "Universal",
+      "period": "Timeless",
+      "profile": "Competitive",
+      "repeatKey": "el-ri-06",
+      "version": 1,
+      "source": "PB-original-01",
+      "status": "draft",
+      "level": "Hard",
+      "criterion": "Βάλε τις ομάδες από τη μικρότερη συνολική απόσταση στη μεγαλύτερη.",
+      "direction": "ascending",
+      "unit": "m",
+      "asOf": null,
+      "items": [
+        {
+          "label": "Δελφίνια · 2 × 1450 m",
+          "value": 2900
+        },
+        {
+          "label": "Πάνθηρες · 2 × 1,5 km",
+          "value": 3000
+        },
+        {
+          "label": "Αετοί · 3,1 km",
+          "value": 3100
+        },
+        {
+          "label": "Γεράκια · 2 km + 950 m",
+          "value": 2950
+        },
+        {
+          "label": "Λύκοι · 3050 m",
+          "value": 3050
+        }
+      ],
+      "evidence": "Υποθετικά μεγέθη. 1 km = 1000 m. Πρώτα μετατροπή και πολλαπλασιασμός, μετά πρόσθεση ή αφαίρεση.",
+      "factor": 1000
+    },
+    {
+      "id": "el-ri-07-3",
+      "game": "Rank It",
+      "category": "Everyday Life",
+      "origin": "Universal",
+      "period": "Timeless",
+      "profile": "Competitive",
+      "repeatKey": "el-ri-07",
+      "version": 1,
+      "source": "PB-original-01",
+      "status": "draft",
+      "level": "Expert",
+      "criterion": "Βάλε τις δουλειές από τη συντομότερη στη μεγαλύτερη σε διάρκεια.",
+      "direction": "ascending",
+      "unit": "min",
+      "asOf": null,
+      "items": [
+        {
+          "label": "Πλύσιμο · 183 min",
+          "value": 183
+        },
+        {
+          "label": "Σφουγγάρισμα · 2 h + 54 min",
+          "value": 174
+        },
+        {
+          "label": "Ξεσκόνισμα · 2 × 1,475 h",
+          "value": 177
+        },
+        {
+          "label": "Σκούπισμα · 2 × 85.5 min",
+          "value": 171
+        },
+        {
+          "label": "Τακτοποίηση · 4 h − 60 min",
+          "value": 180
+        },
+        {
+          "label": "Σίδερο · 3,1 h",
+          "value": 186
+        }
+      ],
+      "evidence": "Υποθετικά μεγέθη. 1 h = 60 min. Πρώτα μετατροπή και πολλαπλασιασμός, μετά πρόσθεση ή αφαίρεση.",
+      "factor": 60
+    },
+    {
+      "id": "el-ri-08-3",
+      "game": "Rank It",
+      "category": "Food & Drinks",
+      "origin": "Universal",
+      "period": "Timeless",
+      "profile": "Competitive",
+      "repeatKey": "el-ri-08",
+      "version": 1,
+      "source": "PB-original-01",
+      "status": "draft",
+      "level": "Expert",
+      "criterion": "Βάλε τα καλάθια από το μικρότερο συνολικό βάρος στο μεγαλύτερο.",
+      "direction": "ascending",
+      "unit": "g",
+      "asOf": null,
+      "items": [
+        {
+          "label": "Μπανάνες · 2 × 1550 g",
+          "value": 3100
+        },
+        {
+          "label": "Ροδάκινα · 3 kg − 50 g",
+          "value": 2950
+        },
+        {
+          "label": "Μήλα · 3000 g",
+          "value": 3000
+        },
+        {
+          "label": "Σταφύλια · 2 × 1,45 kg",
+          "value": 2900
+        },
+        {
+          "label": "Αχλάδια · 3,05 kg",
+          "value": 3050
+        },
+        {
+          "label": "Σύκα · 2 kg + 850 g",
+          "value": 2850
+        }
+      ],
+      "evidence": "Υποθετικά μεγέθη. 1 kg = 1000 g. Πρώτα μετατροπή και πολλαπλασιασμός, μετά πρόσθεση ή αφαίρεση.",
+      "factor": 1000
+    }
+  ]
+}

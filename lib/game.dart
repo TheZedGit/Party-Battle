@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:crypto/crypto.dart';
 
+import 'catalog.dart';
+
 const _profiles = ['Casual', 'Standard', 'Competitive'];
 
 class WordCard {
@@ -27,12 +29,16 @@ class _Target {
   final String category;
   final String? sense;
   final Map<String, List<String>> profiles;
+  final String origin;
+  final String period;
 
   _Target(Map<String, dynamic> row)
     : id = (row['id'] as String).trim(),
       target = (row['target'] as String).trim(),
       category = (row['category'] as String).trim(),
       sense = row['sense'] as String?,
+      origin = row['origin'] as String? ?? 'Universal',
+      period = row['period'] as String? ?? 'Timeless',
       profiles = {
         for (final profile in _profiles)
           profile: List<String>.from(row['profiles'][profile] as List),
@@ -84,21 +90,34 @@ class Deck {
   List<String> get categories =>
       _targets.map((c) => c.category).toSet().toList();
 
-  Iterable<_Target> _eligible(Set<String> selected) =>
-      _targets.where((c) => selected.contains(c.category));
+  Iterable<_Target> _eligible(Set<String> selected, ContentFilters filters) =>
+      _targets.where(
+        (c) =>
+            selected.contains(c.category) &&
+            filters.includes(c.origin, c.period),
+      );
 
-  int available(Set<String> selected) => _eligible(selected).length;
+  int available(
+    Set<String> selected, {
+    ContentFilters filters = const ContentFilters(),
+  }) => _eligible(selected, filters).length;
 
-  int fresh(Set<String> selected) =>
-      _eligible(selected).where((c) => !_seen.containsKey(c.id)).length;
+  int fresh(
+    Set<String> selected, {
+    ContentFilters filters = const ContentFilters(),
+  }) => _eligible(
+    selected,
+    filters,
+  ).where((c) => !_seen.containsKey(c.id)).length;
 
   WordCard _draw(
     Set<String> selected,
     Map<String, int> counts,
     String profile,
     int level,
+    ContentFilters filters,
   ) {
-    final options = _eligible(selected).toList()..shuffle(_random);
+    final options = _eligible(selected, filters).toList()..shuffle(_random);
     // New cards tie at age zero. Break those ties by category exposure,
     // preserving the random shuffle for equally represented categories.
     final pick = options.reduce((a, b) {
@@ -129,18 +148,24 @@ class MatchGame {
   final Set<String> _selected;
   final String profile;
   final int _first;
+  final ContentFilters filters;
   final _counts = <String, int>{};
   final _scores = [0, 0];
   final _entries = <Entry>[];
 
-  MatchGame(this._deck, Set<String> categories, this.profile, {int? first})
-    : _selected = Set.unmodifiable(categories),
-      _first = first ?? _deck._random.nextInt(2) {
+  MatchGame(
+    this._deck,
+    Set<String> categories,
+    this.profile, {
+    int? first,
+    this.filters = const ContentFilters(),
+  }) : _selected = Set.unmodifiable(categories),
+       _first = first ?? _deck._random.nextInt(2) {
     if (!_profiles.contains(profile)) throw ArgumentError.value(profile);
     if (_selected.length < 3 ||
         _selected.length > 5 ||
         !_deck.categories.toSet().containsAll(_selected) ||
-        _deck.available(_selected) < 36) {
+        _deck.available(_selected, filters: filters) < 36) {
       throw ArgumentError.value(categories, 'categories');
     }
   }
@@ -159,6 +184,7 @@ class MatchGame {
   Map<String, dynamic> checkpoint() => {
     'categories': _selected.toList(),
     'profile': profile,
+    ...filters.snapshot(),
     'first': _first,
     'turn': _turn,
     'scores': scores,
@@ -171,6 +197,7 @@ class MatchGame {
       Set<String>.from(data['categories']),
       data['profile'],
       first: data['first'],
+      filters: ContentFilters.restore(data),
     );
     game._turn = data['turn'];
     game._scores.setAll(0, List<int>.from(data['scores']));
@@ -220,7 +247,7 @@ class MatchGame {
       _current = null;
       _phase = _Phase.review;
     } else {
-      _current = _deck._draw(_selected, _counts, profile, _level);
+      _current = _deck._draw(_selected, _counts, profile, _level, filters);
     }
   }
 

@@ -1,0 +1,52 @@
+{
+  "version": 2,
+  "locale": "el",
+  "status": "draft",
+  "sources": {
+    "editorial/base/wordplay.json": "7243b85e4802c9d0804c20a977a54b3f87e14bfe4ff1a40d2c2cb59fa76c9a57",
+    "editorial/base/head.json": "282f333252edcf3baea92adc4d0d34a16650e63d16aa9b819b50f333bc063a67",
+    "editorial/base/actions.json": "1052d32a314c8ba41bfbe1becb5038471ea805523b67216efc31432a20a5a79d",
+    "editorial/base/rush.json": "8c15d9fd344ec44b9f846c2d2a11c2b9f1cd7a4d72c5821bd9e12602d5c6e97f",
+    "editorial/base/quiz.json": "5bbe930206e4f084570f52acf2e21f24fa21a5b32974287a86d08491e46f2db7",
+    "editorial/base/rank.json": "600f922944062e1c17068975a215680f846f6af137096836f0c3b00f56d7a7bb",
+    "editorial/head.txt": "b3a5fa76a4fe973fea83be4e239433f2894955f69e49652a163463ce178bff38",
+    "editorial/wordplay.txt": "90ef6918d0c8b82a0f74aee23eb3315367b48246e6c06625323233ceb93f0be7",
+    "editorial/actions.json": "74777cfdfae0eac014b295d62388c27bfebd3ef55142c6d671be5196ff011b34",
+    "editorial/rush.json": "8998fd056a8977345b8b8cbca7ae21ab361d1d876c1b570ce7af74971e5fd781",
+    "tool/numeric.mjs": "43891a25491c2a0876cf590dd68cdf8f4fd6e4b0279659d231796fa26ad4218e",
+    "editorial/knowledge.txt": "fd04f37792b6f821d776d8f030d1bb3f78eb6457180bdf462312e5c0ca8a85ec"
+  },
+  "categoryTriplesByProfile": 168,
+  "files": {
+    "content/el/wordplay.json": {
+      "rows": 192,
+      "keys": 192,
+      "sha256": "aeae40b1669ab52cc87879f818859314d2a301be779a1ef7bc1a8d148452cdd5"
+    },
+    "content/el/head.json": {
+      "rows": 396,
+      "keys": 396,
+      "sha256": "0a5e8544db3f14823631b0485656f679812169e1ec655aa46fb0ec64da890dfb"
+    },
+    "content/el/actions.json": {
+      "rows": 122,
+      "keys": 122,
+      "sha256": "3b3e90318e07dfd3ac2ae36765fd6afa6c5751a9f9a0cfa4674265c40a49676c"
+    },
+    "content/el/rush.json": {
+      "rows": 20,
+      "keys": 20,
+      "sha256": "39742f929140637e09efbbedb77fdb4c495ead6a257c2df7725b49efceba80dd"
+    },
+    "content/el/quiz.json": {
+      "rows": 1389,
+      "keys": 463,
+      "sha256": "ce3ba009a6cf4322c42603c966f77860db31a525dc4c44cb482438f917cfbef7"
+    },
+    "content/el/rank.json": {
+      "rows": 408,
+      "keys": 136,
+      "sha256": "7a4bfd1945adefdc7d50504d152f2f6551f00d2cffc7d10e43dfd4184c872cf4"
+    }
+  }
+}

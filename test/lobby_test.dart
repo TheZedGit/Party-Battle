@@ -12,11 +12,14 @@ void main() {
     final deck = Deck.fromJson(
       File('content/el/wordplay.json').readAsStringSync(),
     );
-    MatchGame(deck, {
+    final previous = MatchGame(deck, {
       'Everyday Life',
       'Food & Drinks',
       'Sports',
-    }, 'Standard').start(1);
+    }, 'Standard')..start(1);
+    for (var i = 0; i < 36; i++) {
+      previous.mark(Outcome.correct);
+    }
     await tester.pumpWidget(
       MaterialApp(
         home: Lobby(deck: deck, onStart: (_, _, _, _) {}),

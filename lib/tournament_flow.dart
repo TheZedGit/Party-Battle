@@ -8,7 +8,7 @@ import 'catalog.dart';
 import 'game.dart';
 import 'recovery.dart';
 import 'hub.dart';
-import 'lobby.dart' show categoryLabels;
+import 'lobby.dart' show ContentFilterControls;
 import 'main.dart' show TableGame;
 import 'session.dart';
 import 'tournament.dart';
@@ -43,6 +43,8 @@ class _TournamentFlowState extends State<TournamentFlow> {
 
   _Page page = _Page.games;
   String profile = 'Standard';
+  final categories = {...catalogCategories};
+  ContentFilters filters = const ContentFilters();
   final selection = <String>[];
   final teams = [..._defaultTeams];
   final players = List.generate(
@@ -69,6 +71,13 @@ class _TournamentFlowState extends State<TournamentFlow> {
     tournament = current;
     selection.addAll(current.games);
     profile = current.profile;
+    final savedCategories = data['categories'] as List?;
+    if (savedCategories != null) {
+      categories
+        ..clear()
+        ..addAll(savedCategories.cast<String>());
+    }
+    filters = ContentFilters.restore(data);
     teams.setAll(0, current.teams);
     players.setAll(0, current.players.map((p) => List<String>.of(p)));
     optIns.setAll(0, List<bool>.from(data['optIns']));
@@ -101,6 +110,8 @@ class _TournamentFlowState extends State<TournamentFlow> {
       'page': page.name,
       'tournament': tournament!.snapshot(),
       'optIns': optIns,
+      'categories': categories.toList(),
+      ...filters.snapshot(),
       'results': [
         for (final r in results)
           {'game': r.game, 'scores': r.scores, 'points': r.points},
@@ -112,8 +123,8 @@ class _TournamentFlowState extends State<TournamentFlow> {
   _Coverage coverage(String game) {
     final catalog = widget.catalog;
     if (game == 'Wordplay') {
-      final total = widget.deck.available(catalogCategories);
-      final fresh = widget.deck.fresh(catalogCategories);
+      final total = widget.deck.available(categories, filters: filters);
+      final fresh = widget.deck.fresh(categories, filters: filters);
       return (
         total: total,
         fresh: fresh,
@@ -122,10 +133,31 @@ class _TournamentFlowState extends State<TournamentFlow> {
       );
     }
     return (
-      total: catalog.count(game, profile),
-      fresh: catalog.fresh(game, profile),
-      ready: catalog.ready(game, profile),
-      repeats: !catalog.ready(game, profile, freshOnly: true),
+      total: catalog.count(
+        game,
+        profile,
+        categories: categories,
+        filters: filters,
+      ),
+      fresh: catalog.fresh(
+        game,
+        profile,
+        categories: categories,
+        filters: filters,
+      ),
+      ready: catalog.ready(
+        game,
+        profile,
+        categories: categories,
+        filters: filters,
+      ),
+      repeats: !catalog.ready(
+        game,
+        profile,
+        categories: categories,
+        filters: filters,
+        freshOnly: true,
+      ),
     );
   }
 
@@ -256,7 +288,8 @@ class _TournamentFlowState extends State<TournamentFlow> {
                     ? MatchGame.restore(widget.deck, attempt!)
                     : MatchGame(
                         widget.deck,
-                        catalogCategories,
+                        categories,
+                        filters: filters,
                         current.profile,
                         first: current.first,
                       ),
@@ -274,7 +307,12 @@ class _TournamentFlowState extends State<TournamentFlow> {
                 teams: current.teams,
                 players: roster,
                 first: current.first,
-                cards: widget.catalog.draw(current.game, current.profile),
+                cards: widget.catalog.draw(
+                  current.game,
+                  current.profile,
+                  categories: categories,
+                  filters: filters,
+                ),
                 resume: attempt,
                 checkpoint: save,
                 seen: (card) {
@@ -456,10 +494,19 @@ class _TournamentFlowState extends State<TournamentFlow> {
       ],
     ),
     heading('Κοινές κατηγορίες'),
-    Text(
-      catalogCategories.map((name) => categoryLabels[name] ?? name).join(' · '),
+    ContentFilterControls(
+      categories: catalogCategoryOptions,
+      selected: categories,
+      filters: filters,
+      onCategory: (name, value) => setState(() {
+        if (value) {
+          categories.add(name);
+        } else {
+          categories.remove(name);
+        }
+      }),
+      onFilters: (value) => setState(() => filters = value),
     ),
-    const Text('Διαχρονικές · Universal'),
     heading('Επάρκεια καρτών'),
     for (final (index, name) in selection.indexed)
       Card(
@@ -468,7 +515,7 @@ class _TournamentFlowState extends State<TournamentFlow> {
           title: Text(name),
           subtitle: Text(
             '${totals[name]!.total} κάρτες · ${totals[name]!.fresh} νέες'
-            '${totals[name]!.ready ? '' : '\nΑνεπαρκές υλικό για το $profile.'}',
+            '${totals[name]!.ready ? '' : '\nΑνεπαρκές υλικό με αυτές τις επιλογές.'}',
           ),
           trailing: Icon(
             !totals[name]!.ready
@@ -705,7 +752,7 @@ class _TournamentFlowState extends State<TournamentFlow> {
       ),
       _Page.content => (
         'Συνέχεια',
-        totals.values.every((data) => data.ready)
+        categories.length >= 3 && totals.values.every((data) => data.ready)
             ? () => reviewContent(totals)
             : null,
         contentSetup(totals),

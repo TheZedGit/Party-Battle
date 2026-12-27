@@ -86,6 +86,7 @@ void main() {
                 'level': 'Easy',
                 'prompt': 'Ποια είναι η πρωτεύουσα της Ελλάδας;',
                 'answer': 'Αθήνα',
+                'aliases': ['Αθήναι'],
               },
             ]),
           ),
@@ -103,6 +104,8 @@ void main() {
       expect(frame().prompt, isNull);
       expect(frame().secret, isNull);
       expect(frame().judgeSecret, contains('Αθήνα'));
+      expect(frame().judgeSecret, contains('Αθήναι'));
+      expect(find.textContaining('Αθήναι'), findsNothing);
 
       frame().judgeActions['Χρόνος 10″']!();
       await tester.pump();
@@ -113,6 +116,9 @@ void main() {
 
       frame().actions['Απάντηση']!();
       await tester.pump();
+      expect(find.textContaining('Αθήναι'), findsOneWidget);
+      expect(frame().prompt, isNull);
+      expect(frame().judgeSecret, contains('Αθήναι'));
       frame().judgeActions['Σωστό']!();
       await tester.pump();
       expect(frame().scores, [0, 0]);

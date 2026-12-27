@@ -18,14 +18,92 @@ const categoryLabels = {
   'Science': 'Επιστήμη',
 };
 
+class ContentFilterControls extends StatelessWidget {
+  const ContentFilterControls({
+    super.key,
+    required this.categories,
+    required this.selected,
+    required this.filters,
+    required this.onCategory,
+    required this.onFilters,
+  });
+
+  final Iterable<String> categories;
+  final Set<String> selected;
+  final ContentFilters filters;
+  final void Function(String, bool) onCategory;
+  final ValueChanged<ContentFilters> onFilters;
+
+  static const _origins = {
+    ContentOrigin.both: 'Και τα δύο',
+    ContentOrigin.greek: 'Ελληνικό',
+    ContentOrigin.international: 'Διεθνές',
+  };
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text('Επίλεξε 3 έως 5  ·  ${selected.length} επιλεγμένες'),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        children: [
+          for (final name in categories)
+            FilterChip(
+              label: Text(categoryLabels[name] ?? name),
+              selected: selected.contains(name),
+              onSelected: selected.length == 5 && !selected.contains(name)
+                  ? null
+                  : (value) => onCategory(name, value),
+            ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      DropdownButtonFormField<ContentOrigin>(
+        key: const Key('content-origin'),
+        initialValue: filters.origin,
+        decoration: const InputDecoration(labelText: 'Προέλευση'),
+        items: [
+          for (final entry in _origins.entries)
+            DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+        ],
+        onChanged: (value) =>
+            onFilters(ContentFilters(origin: value!, period: filters.period)),
+      ),
+      const SizedBox(height: 8),
+      DropdownButtonFormField<ContentPeriod>(
+        key: const Key('content-period'),
+        initialValue: filters.period,
+        decoration: const InputDecoration(labelText: 'Περίοδος'),
+        items: [
+          for (final period in ContentPeriod.values)
+            DropdownMenuItem(value: period, child: Text(period.label)),
+        ],
+        onChanged: (value) =>
+            onFilters(ContentFilters(origin: filters.origin, period: value!)),
+      ),
+      const SizedBox(height: 8),
+      Text(
+        'Οι δεκαετίες αφορούν υποθετικά σενάρια Rapid Quiz και Rank It. '
+        'Για όλα τα παιχνίδια επίλεξε Mixed ή Timeless.',
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+    ],
+  );
+}
+
 class Lobby extends StatefulWidget {
   const Lobby({
     super.key,
     required this.deck,
-    required this.onStart,
+    this.onStart,
+    this.onFilteredStart,
     this.info,
     this.catalog,
-  }) : assert((info == null) == (catalog == null));
+  }) : assert((info == null) == (catalog == null)),
+       assert((onStart == null) != (onFilteredStart == null));
   final GameInfo? info;
   final Catalog? catalog;
   final Deck deck;
@@ -34,8 +112,16 @@ class Lobby extends StatefulWidget {
     String profile,
     List<String> teams,
     List<List<String>> players,
-  )
+  )?
   onStart;
+  final void Function(
+    Set<String> categories,
+    String profile,
+    List<String> teams,
+    List<List<String>> players,
+    ContentFilters filters,
+  )?
+  onFilteredStart;
 
   @override
   State<Lobby> createState() => _LobbyState();
@@ -46,6 +132,7 @@ class _LobbyState extends State<Lobby> {
   int get firstPage => widget.info == null ? 0 : 1;
   String profile = 'Standard';
   final selected = <String>{};
+  ContentFilters filters = const ContentFilters();
   final teams = ['Αστέρια', 'Κεραυνοί'];
   final players = [
     ['Παίκτης Α1', 'Παίκτης Α2'],
@@ -72,13 +159,30 @@ class _LobbyState extends State<Lobby> {
   }
 
   bool get enough =>
-      widget.catalog?.ready(widget.info!.title, profile) ??
-      (selected.length >= 3 && widget.deck.available(selected) >= 36);
+      selected.length >= 3 &&
+      (widget.catalog?.ready(
+            widget.info!.title,
+            profile,
+            categories: selected,
+            filters: filters,
+          ) ??
+          (widget.deck.available(selected, filters: filters) >= 36));
   int get freshCount =>
-      widget.catalog?.fresh(widget.info!.title, profile) ??
-      widget.deck.fresh(selected);
+      widget.catalog?.fresh(
+        widget.info!.title,
+        profile,
+        categories: selected,
+        filters: filters,
+      ) ??
+      widget.deck.fresh(selected, filters: filters);
   bool get needsRepeats =>
-      !(widget.catalog?.ready(widget.info!.title, profile, freshOnly: true) ??
+      !(widget.catalog?.ready(
+            widget.info!.title,
+            profile,
+            categories: selected,
+            filters: filters,
+            freshOnly: true,
+          ) ??
           (freshCount >= 36));
 
   bool valid(List<String> labels) {
@@ -124,14 +228,18 @@ class _LobbyState extends State<Lobby> {
 
   void start() {
     FocusManager.instance.primaryFocus?.unfocus();
-    widget.onStart(
-      {...selected},
+    final categories = {...selected};
+    final teamNames = [for (final team in teams) team.trim()];
+    final rosters = [
+      for (final group in players) [for (final player in group) player.trim()],
+    ];
+    widget.onStart?.call(categories, profile, teamNames, rosters);
+    widget.onFilteredStart?.call(
+      categories,
       profile,
-      [for (final team in teams) team.trim()],
-      [
-        for (final group in players)
-          [for (final player in group) player.trim()],
-      ],
+      teamNames,
+      rosters,
+      filters,
     );
   }
 
@@ -336,8 +444,13 @@ class _LobbyState extends State<Lobby> {
 
   List<Widget> setup() {
     final count =
-        widget.catalog?.count(widget.info!.title, profile) ??
-        widget.deck.available(selected);
+        widget.catalog?.count(
+          widget.info!.title,
+          profile,
+          categories: selected,
+          filters: filters,
+        ) ??
+        widget.deck.available(selected, filters: filters);
     final fresh = freshCount;
     return [
       if (widget.info != null) ...[
@@ -368,32 +481,21 @@ class _LobbyState extends State<Lobby> {
       const SizedBox(height: 28),
       heading('Κατηγορίες'),
       const SizedBox(height: 6),
-      if (widget.info != null)
-        Text(selected.map((c) => categoryLabels[c] ?? c).join(' · '))
-      else ...[
-        Text('Επίλεξε 3 έως 5  ·  ${selected.length} επιλεγμένες'),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          children: [
-            for (final name in widget.deck.categories)
-              FilterChip(
-                label: Text(categoryLabels[name] ?? name),
-                selected: selected.contains(name),
-                onSelected: selected.length == 5 && !selected.contains(name)
-                    ? null
-                    : (value) => setState(() {
-                        if (value) {
-                          selected.add(name);
-                        } else {
-                          selected.remove(name);
-                        }
-                      }),
-              ),
-          ],
-        ),
-      ],
+      ContentFilterControls(
+        categories: widget.info == null
+            ? widget.deck.categories
+            : catalogCategoryOptions,
+        selected: selected,
+        filters: filters,
+        onCategory: (name, value) => setState(() {
+          if (value) {
+            selected.add(name);
+          } else {
+            selected.remove(name);
+          }
+        }),
+        onFilters: (value) => setState(() => filters = value),
+      ),
       const SizedBox(height: 18),
       Text(
         '$count κάρτες  ·  $fresh νέες',
@@ -401,13 +503,14 @@ class _LobbyState extends State<Lobby> {
       ),
       if (widget.info != null) ...[
         if (!enough)
-          const Text('Δεν υπάρχουν αρκετές κάρτες για αυτό το προφίλ.')
+          const Text('Δεν υπάρχουν αρκετές κάρτες με αυτές τις επιλογές.')
         else if (needsRepeats)
           const Text('Ενδέχεται να επαναληφθούν κάρτες.'),
       ] else ...[
-        const Text('Ελληνικές λέξεις • Διαχρονικές έννοιες'),
         if (!enough)
-          const Text('Πρόσθεσε κατηγορίες για να φτάσεις τις 36 κάρτες.'),
+          const Text(
+            'Χρειάζονται τουλάχιστον 36 κάρτες με αυτές τις επιλογές.',
+          ),
         if (enough && fresh < 36)
           const Text(
             'Λιγότερες από 36 νέες κάρτες. Άλλαξε κατηγορίες για να βρεις περισσότερες.',

@@ -41,6 +41,8 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
   bool get canLock => !changed || approvals.length == s.teams.length;
   _Step phase = _Step.handoff;
   bool get rank => s.game == 'Rank It';
+  String get acceptedAnswer =>
+      [card['answer'], ...?card['aliases'] as List?].join(' / ');
   bool get buzzer => !rank && index >= 12;
   int get turn => rank ? index : index ~/ 3;
   int get attempt => buzzer ? index - 8 : turn;
@@ -309,7 +311,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
         _
             when !rank &&
                 (reading || (!buzzer && answering) || judging || reviewing) =>
-          "${card['prompt']}\nΑπάντηση • ${card['answer']}",
+          "${card['prompt']}\nΑπάντηση • $acceptedAnswer",
         _ => null,
       },
       paused: paused,
@@ -421,7 +423,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
             hint("${e['label']}  →  ${e['value']} ${card['unit']}"),
         ] else ...[
           hint(card['prompt']),
-          heading('Απάντηση • ${card['answer']}'),
+          heading('Απάντηση • $acceptedAnswer'),
           if (fastest != null) hint(s.teams[fastest!]),
         ],
         if (phase == _Step.judge) ...[

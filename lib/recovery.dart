@@ -35,7 +35,7 @@ class Recovery {
   int _locks = 0;
   bool incompatible = false;
   RowData? pending;
-  String get pack => 'el:1:${deck.fingerprint}:${catalog.fingerprint}';
+  String get pack => 'el:2:${deck.fingerprint}:${catalog.fingerprint}';
 
   static Future<Recovery> load(Deck deck, Catalog catalog) async {
     try {
@@ -91,7 +91,20 @@ class Recovery {
     bool flags(dynamic value) =>
         value is List && value.length == 2 && value.every((x) => x is bool);
     String game, profile;
-    Set<String> categories;
+    final savedCategories = data['categories'] as List?;
+    final categories =
+        savedCategories?.cast<String>().toSet() ?? catalogCategories;
+    final filters = ContentFilters.restore(data);
+    require(categories.length >= 3 && categories.length <= 5);
+
+    bool ready(String game, String profile) => game == 'Wordplay'
+        ? deck.available(categories, filters: filters) >= 36
+        : catalog.ready(
+            game,
+            profile,
+            categories: categories,
+            filters: filters,
+          );
     if (data['mode'] == 'tournament') {
       final t = restoreTournament(data);
       require(t.index >= 0 && t.index < t.games.length && !t.finished);
@@ -108,16 +121,11 @@ class Recovery {
       for (final r in results) {
         require(r['game'] is String && pair(r['scores']) && pair(r['points']));
       }
-      require(
-        t.games.every(
-          (name) => name == 'Wordplay' || catalog.ready(name, t.profile),
-        ),
-      );
+      require(t.games.every((name) => ready(name, t.profile)));
       if (page != 'table') return;
       require(roster(data['roster']));
       game = t.game;
       profile = t.profile;
-      categories = catalogCategories;
     } else {
       require(
         data['mode'] == 'single' &&
@@ -127,13 +135,19 @@ class Recovery {
       require(List<String>.from(data['teams']).length == 2);
       game = data['game'];
       profile = data['profile'];
-      categories = Set<String>.from(data['categories']);
+      require(savedCategories != null && ready(game, profile));
     }
     final attempt = data['attempt'] as RowData?;
     if (attempt == null) return;
     require(pair(attempt['scores']));
     if (game == 'Wordplay') {
-      MatchGame.restore(deck, attempt);
+      final saved = MatchGame.restore(deck, attempt);
+      require(
+        saved.profile == profile &&
+            saved.filters.origin == filters.origin &&
+            saved.filters.period == filters.period &&
+            setEquals(Set<String>.from(attempt['categories']), categories),
+      );
       return;
     }
     final (field, limit) = switch (game) {
@@ -156,7 +170,7 @@ class Recovery {
       require(
         game == 'Ten Seconds' &&
             catalog
-                .draw(game, profile, categories: categories)
+                .draw(game, profile, categories: categories, filters: filters)
                 .any((c) => c['id'] == attempt['reboundCardId']),
       );
     }

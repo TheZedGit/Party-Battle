@@ -1,511 +1,124 @@
-{
-  "version": 1,
-  "source": "PB-original-01",
-  "locale": "el",
-  "scope": "Universal",
-  "period": "Timeless",
-  "cards": [
-    {
-      "id": "el-ch-1",
-      "game": "Charades",
-      "category": "Everyday Life",
-      "variant": "Classic",
-      "action": "Σιδερώνεις ένα πουκάμισο",
-      "accepted": [
-        "Σιδερώνεις ένα πουκάμισο",
-        "σιδερώνω ρούχα"
-      ],
-      "seatedAction": "Κάνε ότι περνάς σίδερο πάνω από μανίκι στο τραπέζι."
-    },
-    {
-      "id": "el-ch-2",
-      "game": "Charades",
-      "category": "Food & Drinks",
-      "variant": "Classic",
-      "action": "Στύβεις πορτοκάλια",
-      "accepted": [
-        "Στύβεις πορτοκάλια",
-        "φτιάχνω χυμό πορτοκάλι"
-      ],
-      "seatedAction": "Μιμήσου το κόψιμο και το στύψιμο στο ύψος της μέσης."
-    },
-    {
-      "id": "el-ch-3",
-      "game": "Charades",
-      "category": "Sports",
-      "variant": "Classic",
-      "action": "Παίζεις πινγκ πονγκ",
-      "accepted": [
-        "Παίζεις πινγκ πονγκ",
-        "παίζω επιτραπέζια αντισφαίριση"
-      ],
-      "seatedAction": "Δείξε μικρή ρακέτα και εναλλάξ χτυπήματα με τον καρπό."
-    },
-    {
-      "id": "el-ch-4",
-      "game": "Charades",
-      "category": "Everyday Life",
-      "variant": "Classic",
-      "action": "Βουρτσίζεις τα δόντια σου",
-      "accepted": [
-        "Βουρτσίζεις τα δόντια σου",
-        "πλένω τα δόντια μου"
-      ],
-      "seatedAction": "Μιμήσου το άνοιγμα της οδοντόκρεμας και το βούρτσισμα."
-    },
-    {
-      "id": "el-ch-5",
-      "game": "Charades",
-      "category": "Food & Drinks",
-      "variant": "Modifier",
-      "action": "Τυλίγεις μακαρόνια σε πιρούνι",
-      "accepted": [
-        "Τυλίγεις μακαρόνια σε πιρούνι",
-        "τρώω μακαρόνια με πιρούνι"
-      ],
-      "seatedAction": "Κάνε περιστροφές καρπού πάνω από νοητό πιάτο.",
-      "modifier": "Σε πολύ αργή κίνηση"
-    },
-    {
-      "id": "el-ch-6",
-      "game": "Charades",
-      "category": "Sports",
-      "variant": "Modifier",
-      "action": "Σουτάρεις σε μπασκέτα",
-      "accepted": [
-        "Σουτάρεις σε μπασκέτα",
-        "ρίχνω βολές στο μπάσκετ"
-      ],
-      "seatedAction": "Μιμήσου ντρίμπλα και σουτ με τα χέρια.",
-      "modifier": "Σαν ρομπότ"
-    },
-    {
-      "id": "el-ch-7",
-      "game": "Charades",
-      "category": "Everyday Life",
-      "variant": "Plot Twist",
-      "action": "Ανοίγεις ομπρέλα",
-      "accepted": [
-        "Ανοίγεις ομπρέλα",
-        "κρατάω ομπρέλα"
-      ],
-      "seatedAction": "Κάνε ότι κρατάς τη λαβή και δείξε το γύρισμα με τις παλάμες.",
-      "twist": "Ο αέρας γυρίζει την ομπρέλα ανάποδα",
-      "twistAccepted": [
-        "Ο αέρας γυρίζει την ομπρέλα ανάποδα",
-        "αναποδογυρίζει η ομπρέλα"
-      ]
-    },
-    {
-      "id": "el-ch-8",
-      "game": "Charades",
-      "category": "Food & Drinks",
-      "variant": "Plot Twist",
-      "action": "Τρως παγωτό σε χωνάκι",
-      "accepted": [
-        "Τρως παγωτό σε χωνάκι",
-        "γλείφω ένα χωνάκι παγωτό"
-      ],
-      "seatedAction": "Κράτα νοητό χωνάκι και παρακολούθησε με τα μάτια την πτώση.",
-      "twist": "Η μπάλα του παγωτού πέφτει κάτω",
-      "twistAccepted": [
-        "Η μπάλα του παγωτού πέφτει κάτω",
-        "πέφτει το παγωτό"
-      ]
-    },
-    {
-      "id": "el-ch-9",
-      "game": "Charades",
-      "category": "Sports",
-      "variant": "Plot Twist",
-      "action": "Παίζεις τένις",
-      "accepted": [
-        "Παίζεις τένις",
-        "κάνω σερβίς στο τένις"
-      ],
-      "seatedAction": "Μιμήσου τη ρακέτα και έπειτα δύο κομμάτια της στα χέρια.",
-      "twist": "Η ρακέτα σπάει στα δύο",
-      "twistAccepted": [
-        "Η ρακέτα σπάει στα δύο",
-        "σπάει η ρακέτα"
-      ]
-    },
-    {
-      "id": "el-ch-10",
-      "game": "Charades",
-      "category": "Everyday Life",
-      "variant": "Plot Twist",
-      "action": "Λούζεις τα μαλλιά σου",
-      "accepted": [
-        "Λούζεις τα μαλλιά σου",
-        "βάζω σαμπουάν"
-      ],
-      "seatedAction": "Τρίψε το κεφάλι και δείξε με το χέρι ότι η ροή σταμάτησε.",
-      "twist": "Κόβεται το νερό",
-      "twistAccepted": [
-        "Κόβεται το νερό",
-        "σταματά να τρέχει νερό"
-      ]
-    },
-    {
-      "id": "el-ts-1",
-      "game": "Ten Seconds",
-      "profile": "Casual",
-      "category": "Everyday Life",
-      "prompt": "Πες τρία αντικείμενα που βρίσκεις σε γραφείο.",
-      "validityRule": "Συνήθη αντικείμενα σε χώρο γραφείου",
-      "examples": [
-        "στυλό",
-        "μολύβι",
-        "τετράδιο",
-        "υπολογιστής",
-        "συρραπτικό"
-      ]
-    },
-    {
-      "id": "el-ts-2",
-      "game": "Ten Seconds",
-      "profile": "Casual",
-      "category": "Food & Drinks",
-      "prompt": "Πες τρία φρούτα.",
-      "validityRule": "Φρούτα με τη μαγειρική έννοια",
-      "examples": [
-        "μήλο",
-        "αχλάδι",
-        "ροδάκινο",
-        "πορτοκάλι",
-        "κεράσι"
-      ]
-    },
-    {
-      "id": "el-ts-3",
-      "game": "Ten Seconds",
-      "profile": "Casual",
-      "category": "Sports",
-      "prompt": "Πες τρία αθλήματα με μπάλα.",
-      "validityRule": "Η μπάλα αποτελεί μέρος του κανονικού παιχνιδιού",
-      "examples": [
-        "ποδόσφαιρο",
-        "μπάσκετ",
-        "βόλεϊ",
-        "τένις",
-        "χάντμπολ"
-      ]
-    },
-    {
-      "id": "el-ts-4",
-      "game": "Ten Seconds",
-      "profile": "Casual",
-      "category": "Everyday Life",
-      "prompt": "Πες τρία ρούχα.",
-      "validityRule": "Ενδύματα χωρίς υποδήματα ή αξεσουάρ",
-      "examples": [
-        "παντελόνι",
-        "φούστα",
-        "πουκάμισο",
-        "φόρεμα",
-        "μπλούζα"
-      ]
-    },
-    {
-      "id": "el-ts-5",
-      "game": "Ten Seconds",
-      "profile": "Casual",
-      "category": "Food & Drinks",
-      "prompt": "Πες τρία λαχανικά.",
-      "validityRule": "Λαχανικά με τη μαγειρική έννοια",
-      "examples": [
-        "καρότο",
-        "λάχανο",
-        "μαρούλι",
-        "αγγούρι",
-        "κολοκύθι"
-      ]
-    },
-    {
-      "id": "el-ts-6",
-      "game": "Ten Seconds",
-      "profile": "Casual",
-      "category": "Sports",
-      "prompt": "Πες τρία αντικείμενα αθλητικού εξοπλισμού.",
-      "validityRule": "Φορητός εξοπλισμός άθλησης",
-      "examples": [
-        "ρακέτα",
-        "μπάλα",
-        "βαράκι",
-        "στρώμα",
-        "σχοινάκι"
-      ]
-    },
-    {
-      "id": "el-ts-7",
-      "game": "Ten Seconds",
-      "profile": "Casual",
-      "category": "Everyday Life",
-      "prompt": "Πες τρία έπιπλα.",
-      "validityRule": "Κινητά έπιπλα σπιτιού",
-      "examples": [
-        "καρέκλα",
-        "τραπέζι",
-        "καναπές",
-        "πολυθρόνα",
-        "κρεβάτι"
-      ]
-    },
-    {
-      "id": "el-ts-8",
-      "game": "Ten Seconds",
-      "profile": "Casual",
-      "category": "Food & Drinks",
-      "prompt": "Πες τρία γλυκά.",
-      "validityRule": "Ξεχωριστά είδη γλυκισμάτων",
-      "examples": [
-        "τούρτα",
-        "μπακλαβάς",
-        "κανταΐφι",
-        "παγωτό",
-        "χαλβάς"
-      ]
-    },
-    {
-      "id": "el-ts-9",
-      "game": "Ten Seconds",
-      "profile": "Standard",
-      "category": "Everyday Life",
-      "prompt": "Πες τρία πράγματα που γράφουν σε χαρτί.",
-      "validityRule": "Εργαλεία γραφής ή σχεδίου με δικό τους υλικό",
-      "examples": [
-        "μολύβι",
-        "στυλό",
-        "μαρκαδόρος",
-        "κηρομπογιά",
-        "παστέλ"
-      ]
-    },
-    {
-      "id": "el-ts-10",
-      "game": "Ten Seconds",
-      "profile": "Standard",
-      "category": "Food & Drinks",
-      "prompt": "Πες τρία υλικά για χωριάτικη σαλάτα.",
-      "validityRule": "Συνήθη συστατικά ελληνικής χωριάτικης",
-      "examples": [
-        "ντομάτα",
-        "αγγούρι",
-        "κρεμμύδι",
-        "φέτα",
-        "ελιά"
-      ]
-    },
-    {
-      "id": "el-ts-11",
-      "game": "Ten Seconds",
-      "profile": "Standard",
-      "category": "Sports",
-      "prompt": "Πες τρία ομαδικά αθλήματα με μπάλα.",
-      "validityRule": "Δύο ομάδες με μπάλα και τουλάχιστον τρεις παίκτες ανά ομάδα στη βασική μορφή",
-      "examples": [
-        "ποδόσφαιρο",
-        "μπάσκετ",
-        "βόλεϊ",
-        "χάντμπολ",
-        "πόλο"
-      ]
-    },
-    {
-      "id": "el-ts-12",
-      "game": "Ten Seconds",
-      "profile": "Standard",
-      "category": "Everyday Life",
-      "prompt": "Πες τρεις ηλεκτρικές συσκευές κουζίνας.",
-      "validityRule": "Οικιακές συσκευές προετοιμασίας ή συντήρησης τροφίμων",
-      "examples": [
-        "ψυγείο",
-        "μίξερ",
-        "βραστήρας",
-        "τοστιέρα",
-        "φούρνος"
-      ]
-    },
-    {
-      "id": "el-ts-13",
-      "game": "Ten Seconds",
-      "profile": "Standard",
-      "category": "Food & Drinks",
-      "prompt": "Πες τρία μπαχαρικά σε σκόνη.",
-      "validityRule": "Μπαχαρικά που χρησιμοποιούνται τριμμένα",
-      "examples": [
-        "κανέλα",
-        "πάπρικα",
-        "πιπέρι",
-        "κύμινο",
-        "κουρκουμάς"
-      ]
-    },
-    {
-      "id": "el-ts-14",
-      "game": "Ten Seconds",
-      "profile": "Standard",
-      "category": "Sports",
-      "prompt": "Πες τρία αθλήματα στο νερό.",
-      "validityRule": "Αθλήματα μέσα ή πάνω σε νερό σε υγρή μορφή",
-      "examples": [
-        "κολύμβηση",
-        "πόλο",
-        "ιστιοπλοΐα",
-        "κωπηλασία",
-        "καταδύσεις"
-      ]
-    },
-    {
-      "id": "el-ts-15",
-      "game": "Ten Seconds",
-      "profile": "Standard",
-      "category": "Everyday Life",
-      "prompt": "Πες τρία πράγματα που κλείνουν με φερμουάρ.",
-      "validityRule": "Είδη που κυκλοφορούν συχνά με φερμουάρ",
-      "examples": [
-        "μπουφάν",
-        "παντελόνι",
-        "τσάντα",
-        "βαλίτσα",
-        "κασετίνα"
-      ]
-    },
-    {
-      "id": "el-ts-16",
-      "game": "Ten Seconds",
-      "profile": "Standard",
-      "category": "Food & Drinks",
-      "prompt": "Πες τρία ροφήματα που σερβίρονται ζεστά.",
-      "validityRule": "Μη αλκοολούχα ροφήματα",
-      "examples": [
-        "καφές",
-        "τσάι",
-        "σοκολάτα",
-        "χαμομήλι",
-        "φασκόμηλο"
-      ]
-    },
-    {
-      "id": "el-ts-17",
-      "game": "Ten Seconds",
-      "profile": "Competitive",
-      "category": "Everyday Life",
-      "prompt": "Πες τρία αντικείμενα μπάνιου από σίγμα.",
-      "validityRule": "Κοινά είδη μπάνιου με αρχικό σ",
-      "examples": [
-        "σαπούνι",
-        "σαμπουάν",
-        "σφουγγάρι",
-        "σαπουνοθήκη",
-        "σκουφάκι"
-      ]
-    },
-    {
-      "id": "el-ts-18",
-      "game": "Ten Seconds",
-      "profile": "Competitive",
-      "category": "Food & Drinks",
-      "prompt": "Πες τρία φρούτα με ένα μεγάλο κουκούτσι.",
-      "validityRule": "Κάθε καρπός έχει έναν πυρήνα",
-      "examples": [
-        "ροδάκινο",
-        "βερίκοκο",
-        "κεράσι",
-        "δαμάσκηνο",
-        "νεκταρίνι"
-      ]
-    },
-    {
-      "id": "el-ts-19",
-      "game": "Ten Seconds",
-      "profile": "Competitive",
-      "category": "Sports",
-      "prompt": "Πες τρία αθλήματα με ρακέτα και δίχτυ.",
-      "validityRule": "Η ρακέτα στέλνει μπάλα ή φτερό πάνω από δίχτυ",
-      "examples": [
-        "τένις",
-        "πινγκ πονγκ",
-        "μπάντμιντον",
-        "πάντελ",
-        "τένις παραλίας"
-      ]
-    },
-    {
-      "id": "el-ts-20",
-      "game": "Ten Seconds",
-      "profile": "Competitive",
-      "category": "Everyday Life",
-      "prompt": "Πες τρεις συσκευές σπιτιού που ζεσταίνουν νερό.",
-      "validityRule": "Θερμαίνουν νερό ως κανονικό μέρος λειτουργίας",
-      "examples": [
-        "βραστήρας",
-        "θερμοσίφωνας",
-        "καφετιέρα",
-        "πλυντήριο πιάτων",
-        "πλυντήριο ρούχων"
-      ]
-    },
-    {
-      "id": "el-ts-21",
-      "game": "Ten Seconds",
-      "profile": "Competitive",
-      "category": "Food & Drinks",
-      "prompt": "Πες τρία όσπρια που τρώμε ξερά αφού τα βράσουμε.",
-      "validityRule": "Είδη οσπρίων που μαγειρεύονται από αποξηραμένο σπόρο",
-      "examples": [
-        "φακές",
-        "ρεβίθια",
-        "φασόλια",
-        "κουκιά",
-        "λαθούρι"
-      ]
-    },
-    {
-      "id": "el-ts-22",
-      "game": "Ten Seconds",
-      "profile": "Competitive",
-      "category": "Sports",
-      "prompt": "Πες τρία αγωνίσματα στίβου με άλμα ή ρίψη.",
-      "validityRule": "Επίσημα αγωνίσματα άλματος ή ρίψης",
-      "examples": [
-        "μήκος",
-        "ύψος",
-        "τριπλούν",
-        "δισκοβολία",
-        "σφαιροβολία"
-      ]
-    },
-    {
-      "id": "el-ts-23",
-      "game": "Ten Seconds",
-      "profile": "Competitive",
-      "category": "Everyday Life",
-      "prompt": "Πες τρία μικρά μεταλλικά αντικείμενα γραφείου.",
-      "validityRule": "Αντικείμενα που χωρούν στην παλάμη και είναι κυρίως μεταλλικά",
-      "examples": [
-        "συνδετήρας",
-        "πινέζα",
-        "καρφίτσα",
-        "ανταλλακτικό σύρμα συρραπτικού",
-        "μεταλλικό κλιπ εγγράφων"
-      ]
-    },
-    {
-      "id": "el-ts-24",
-      "game": "Ten Seconds",
-      "profile": "Competitive",
-      "category": "Food & Drinks",
-      "prompt": "Πες τρία πράσινα φυλλώδη λαχανικά.",
-      "validityRule": "Τρώμε τα πράσινα φύλλα τους ως λαχανικό",
-      "examples": [
-        "σπανάκι",
-        "μαρούλι",
-        "ρόκα",
-        "σέσκουλο",
-        "αντίδι"
-      ]
-    }
-  ]
-}
+{"version":2,"locale":"el","status":"draft","cards":[
+{"id":"el-ch-1","game":"Charades","category":"Everyday Life","variant":"Classic","action":"Σιδερώνεις ένα πουκάμισο","accepted":["Σιδερώνεις ένα πουκάμισο","σιδερώνω ρούχα"],"seatedAction":"Κάνε ότι περνάς σίδερο πάνω από μανίκι στο τραπέζι.","source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ch-1"},
+{"id":"el-ch-2","game":"Charades","category":"Food & Drinks","variant":"Classic","action":"Στύβεις πορτοκάλια","accepted":["Στύβεις πορτοκάλια","φτιάχνω χυμό πορτοκάλι"],"seatedAction":"Μιμήσου το κόψιμο και το στύψιμο στο ύψος της μέσης.","source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ch-2"},
+{"id":"el-ch-3","game":"Charades","category":"Sports","variant":"Classic","action":"Παίζεις πινγκ πονγκ","accepted":["Παίζεις πινγκ πονγκ","παίζω επιτραπέζια αντισφαίριση"],"seatedAction":"Δείξε μικρή ρακέτα και εναλλάξ χτυπήματα με τον καρπό.","source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ch-3"},
+{"id":"el-ch-4","game":"Charades","category":"Everyday Life","variant":"Classic","action":"Βουρτσίζεις τα δόντια σου","accepted":["Βουρτσίζεις τα δόντια σου","πλένω τα δόντια μου"],"seatedAction":"Μιμήσου το άνοιγμα της οδοντόκρεμας και το βούρτσισμα.","source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ch-4"},
+{"id":"el-ch-5","game":"Charades","category":"Food & Drinks","variant":"Modifier","action":"Τυλίγεις μακαρόνια σε πιρούνι","accepted":["Τυλίγεις μακαρόνια σε πιρούνι","τρώω μακαρόνια με πιρούνι"],"seatedAction":"Κάνε περιστροφές καρπού πάνω από νοητό πιάτο.","modifier":"Σε πολύ αργή κίνηση","source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ch-5"},
+{"id":"el-ch-6","game":"Charades","category":"Sports","variant":"Modifier","action":"Σουτάρεις σε μπασκέτα","accepted":["Σουτάρεις σε μπασκέτα","ρίχνω βολές στο μπάσκετ"],"seatedAction":"Μιμήσου ντρίμπλα και σουτ με τα χέρια.","modifier":"Σαν ρομπότ","source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ch-6"},
+{"id":"el-ch-7","game":"Charades","category":"Everyday Life","variant":"Plot Twist","action":"Ανοίγεις ομπρέλα","accepted":["Ανοίγεις ομπρέλα","κρατάω ομπρέλα"],"seatedAction":"Κάνε ότι κρατάς τη λαβή και δείξε το γύρισμα με τις παλάμες.","twist":"Ο αέρας γυρίζει την ομπρέλα ανάποδα","twistAccepted":["Ο αέρας γυρίζει την ομπρέλα ανάποδα","αναποδογυρίζει η ομπρέλα"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ch-7"},
+{"id":"el-ch-8","game":"Charades","category":"Food & Drinks","variant":"Plot Twist","action":"Τρως παγωτό σε χωνάκι","accepted":["Τρως παγωτό σε χωνάκι","γλείφω ένα χωνάκι παγωτό"],"seatedAction":"Κράτα νοητό χωνάκι και παρακολούθησε με τα μάτια την πτώση.","twist":"Η μπάλα του παγωτού πέφτει κάτω","twistAccepted":["Η μπάλα του παγωτού πέφτει κάτω","πέφτει το παγωτό"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ch-8"},
+{"id":"el-ch-9","game":"Charades","category":"Sports","variant":"Plot Twist","action":"Παίζεις τένις","accepted":["Παίζεις τένις","κάνω σερβίς στο τένις"],"seatedAction":"Μιμήσου τη ρακέτα και έπειτα δύο κομμάτια της στα χέρια.","twist":"Η ρακέτα σπάει στα δύο","twistAccepted":["Η ρακέτα σπάει στα δύο","σπάει η ρακέτα"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ch-9"},
+{"id":"el-ch-10","game":"Charades","category":"Everyday Life","variant":"Plot Twist","action":"Λούζεις τα μαλλιά σου","accepted":["Λούζεις τα μαλλιά σου","βάζω σαμπουάν"],"seatedAction":"Τρίψε το κεφάλι και δείξε με το χέρι ότι η ροή σταμάτησε.","twist":"Κόβεται το νερό","twistAccepted":["Κόβεται το νερό","σταματά να τρέχει νερό"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ch-10"},
+{"id":"el-ts-1","game":"Ten Seconds","profile":"Casual","category":"Everyday Life","prompt":"Πες τρία αντικείμενα που βρίσκεις σε γραφείο.","validityRule":"Συνήθη αντικείμενα σε χώρο γραφείου","examples":["στυλό","μολύβι","τετράδιο","υπολογιστής","συρραπτικό"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ts-1"},
+{"id":"el-ts-2","game":"Ten Seconds","profile":"Casual","category":"Food & Drinks","prompt":"Πες τρία φρούτα.","validityRule":"Φρούτα με τη μαγειρική έννοια","examples":["μήλο","αχλάδι","ροδάκινο","πορτοκάλι","κεράσι"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ts-2"},
+{"id":"el-ts-3","game":"Ten Seconds","profile":"Casual","category":"Sports","prompt":"Πες τρία αθλήματα με μπάλα.","validityRule":"Η μπάλα αποτελεί μέρος του κανονικού παιχνιδιού","examples":["ποδόσφαιρο","μπάσκετ","βόλεϊ","τένις","χάντμπολ"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ts-3"},
+{"id":"el-ts-4","game":"Ten Seconds","profile":"Casual","category":"Everyday Life","prompt":"Πες τρία ρούχα.","validityRule":"Ενδύματα χωρίς υποδήματα ή αξεσουάρ","examples":["παντελόνι","φούστα","πουκάμισο","φόρεμα","μπλούζα"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ts-4"},
+{"id":"el-ts-5","game":"Ten Seconds","profile":"Casual","category":"Food & Drinks","prompt":"Πες τρία λαχανικά.","validityRule":"Λαχανικά με τη μαγειρική έννοια","examples":["καρότο","λάχανο","μαρούλι","αγγούρι","κολοκύθι"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ts-5"},
+{"id":"el-ts-6","game":"Ten Seconds","profile":"Casual","category":"Sports","prompt":"Πες τρία αντικείμενα αθλητικού εξοπλισμού.","validityRule":"Φορητός εξοπλισμός άθλησης","examples":["ρακέτα","μπάλα","βαράκι","στρώμα","σχοινάκι"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ts-6"},
+{"id":"el-ts-7","game":"Ten Seconds","profile":"Casual","category":"Everyday Life","prompt":"Πες τρία έπιπλα.","validityRule":"Κινητά έπιπλα σπιτιού","examples":["καρέκλα","τραπέζι","καναπές","πολυθρόνα","κρεβάτι"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ts-7"},
+{"id":"el-ts-8","game":"Ten Seconds","profile":"Casual","category":"Food & Drinks","prompt":"Πες τρία γλυκά.","validityRule":"Ξεχωριστά είδη γλυκισμάτων","examples":["τούρτα","μπακλαβάς","κανταΐφι","παγωτό","χαλβάς"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ts-8"},
+{"id":"el-ts-9","game":"Ten Seconds","profile":"Standard","category":"Everyday Life","prompt":"Πες τρία πράγματα που γράφουν σε χαρτί.","validityRule":"Εργαλεία γραφής ή σχεδίου με δικό τους υλικό","examples":["μολύβι","στυλό","μαρκαδόρος","κηρομπογιά","παστέλ"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ts-9"},
+{"id":"el-ts-10","game":"Ten Seconds","profile":"Standard","category":"Food & Drinks","prompt":"Πες τρία υλικά για χωριάτικη σαλάτα.","validityRule":"Συνήθη συστατικά ελληνικής χωριάτικης","examples":["ντομάτα","αγγούρι","κρεμμύδι","φέτα","ελιά"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ts-10"},
+{"id":"el-ts-11","game":"Ten Seconds","profile":"Standard","category":"Sports","prompt":"Πες τρία ομαδικά αθλήματα με μπάλα.","validityRule":"Δύο ομάδες με μπάλα και τουλάχιστον τρεις παίκτες ανά ομάδα στη βασική μορφή","examples":["ποδόσφαιρο","μπάσκετ","βόλεϊ","χάντμπολ","πόλο"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ts-11"},
+{"id":"el-ts-12","game":"Ten Seconds","profile":"Standard","category":"Everyday Life","prompt":"Πες τρεις ηλεκτρικές συσκευές κουζίνας.","validityRule":"Οικιακές συσκευές προετοιμασίας ή συντήρησης τροφίμων","examples":["ψυγείο","μίξερ","βραστήρας","τοστιέρα","φούρνος"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ts-12"},
+{"id":"el-ts-13","game":"Ten Seconds","profile":"Standard","category":"Food & Drinks","prompt":"Πες τρία μπαχαρικά σε σκόνη.","validityRule":"Μπαχαρικά που χρησιμοποιούνται τριμμένα","examples":["κανέλα","πάπρικα","πιπέρι","κύμινο","κουρκουμάς"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ts-13"},
+{"id":"el-ts-14","game":"Ten Seconds","profile":"Standard","category":"Sports","prompt":"Πες τρία αθλήματα στο νερό.","validityRule":"Αθλήματα μέσα ή πάνω σε νερό σε υγρή μορφή","examples":["κολύμβηση","πόλο","ιστιοπλοΐα","κωπηλασία","καταδύσεις"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ts-14"},
+{"id":"el-ts-15","game":"Ten Seconds","profile":"Standard","category":"Everyday Life","prompt":"Πες τρία πράγματα που κλείνουν με φερμουάρ.","validityRule":"Είδη που κυκλοφορούν συχνά με φερμουάρ","examples":["μπουφάν","παντελόνι","τσάντα","βαλίτσα","κασετίνα"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ts-15"},
+{"id":"el-ts-16","game":"Ten Seconds","profile":"Standard","category":"Food & Drinks","prompt":"Πες τρία ροφήματα που σερβίρονται ζεστά.","validityRule":"Μη αλκοολούχα ροφήματα","examples":["καφές","τσάι","σοκολάτα","χαμομήλι","φασκόμηλο"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ts-16"},
+{"id":"el-ts-17","game":"Ten Seconds","profile":"Competitive","category":"Everyday Life","prompt":"Πες τρία αντικείμενα μπάνιου από σίγμα.","validityRule":"Κοινά είδη μπάνιου με αρχικό σ","examples":["σαπούνι","σαμπουάν","σφουγγάρι","σαπουνοθήκη","σκουφάκι"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ts-17"},
+{"id":"el-ts-18","game":"Ten Seconds","profile":"Competitive","category":"Food & Drinks","prompt":"Πες τρία φρούτα με ένα μεγάλο κουκούτσι.","validityRule":"Κάθε καρπός έχει έναν πυρήνα","examples":["ροδάκινο","βερίκοκο","κεράσι","δαμάσκηνο","νεκταρίνι"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ts-18"},
+{"id":"el-ts-19","game":"Ten Seconds","profile":"Competitive","category":"Sports","prompt":"Πες τρία αθλήματα με ρακέτα και δίχτυ.","validityRule":"Η ρακέτα στέλνει μπάλα ή φτερό πάνω από δίχτυ","examples":["τένις","πινγκ πονγκ","μπάντμιντον","πάντελ","τένις παραλίας"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ts-19"},
+{"id":"el-ts-20","game":"Ten Seconds","profile":"Competitive","category":"Everyday Life","prompt":"Πες τρεις συσκευές σπιτιού που ζεσταίνουν νερό.","validityRule":"Θερμαίνουν νερό ως κανονικό μέρος λειτουργίας","examples":["βραστήρας","θερμοσίφωνας","καφετιέρα","πλυντήριο πιάτων","πλυντήριο ρούχων"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ts-20"},
+{"id":"el-ts-21","game":"Ten Seconds","profile":"Competitive","category":"Food & Drinks","prompt":"Πες τρία όσπρια που τρώμε ξερά αφού τα βράσουμε.","validityRule":"Είδη οσπρίων που μαγειρεύονται από αποξηραμένο σπόρο","examples":["φακές","ρεβίθια","φασόλια","κουκιά","λαθούρι"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ts-21"},
+{"id":"el-ts-22","game":"Ten Seconds","profile":"Competitive","category":"Sports","prompt":"Πες τρία αγωνίσματα στίβου με άλμα ή ρίψη.","validityRule":"Επίσημα αγωνίσματα άλματος ή ρίψης","examples":["μήκος","ύψος","τριπλούν","δισκοβολία","σφαιροβολία"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ts-22"},
+{"id":"el-ts-23","game":"Ten Seconds","profile":"Competitive","category":"Everyday Life","prompt":"Πες τρία μικρά μεταλλικά αντικείμενα γραφείου.","validityRule":"Αντικείμενα που χωρούν στην παλάμη και είναι κυρίως μεταλλικά","examples":["συνδετήρας","πινέζα","καρφίτσα","ανταλλακτικό σύρμα συρραπτικού","μεταλλικό κλιπ εγγράφων"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ts-23"},
+{"id":"el-ts-24","game":"Ten Seconds","profile":"Competitive","category":"Food & Drinks","prompt":"Πες τρία πράσινα φυλλώδη λαχανικά.","validityRule":"Τρώμε τα πράσινα φύλλα τους ως λαχανικό","examples":["σπανάκι","μαρούλι","ρόκα","σέσκουλο","αντίδι"],"source":"PB-original-01","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"el-ts-24"},
+{"id":"pb2-ch-1-1","game":"Charades","category":"Everyday Life","variant":"Classic","action":"Δένεις τα κορδόνια σου","accepted":["Δένεις τα κορδόνια σου","κάνω φιόγκο στα παπούτσια"],"seatedAction":"Δείξε το παπούτσι με τη μία παλάμη και σχημάτισε δύο θηλιές με τα δάχτυλα.","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-1-1"},
+{"id":"pb2-ch-1-2","game":"Charades","category":"Everyday Life","variant":"Classic","action":"Κρεμάς ρούχα για στέγνωμα","accepted":["Κρεμάς ρούχα για στέγνωμα","απλώνω μπουγάδα"],"seatedAction":"Τέντωσε ένα νοητό πανί και βάλε μανταλάκια στις άκρες.","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-1-2"},
+{"id":"pb2-ch-1-3","game":"Charades","category":"Everyday Life","variant":"Classic","action":"Τυλίγεις ένα δώρο","accepted":["Τυλίγεις ένα δώρο","πακετάρω δώρο"],"seatedAction":"Δίπλωσε το χαρτί γύρω από νοητό κουτί και δέσε κορδέλα.","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-1-3"},
+{"id":"pb2-ch-1-4","game":"Charades","category":"Everyday Life","variant":"Plot Twist","action":"Φουσκώνεις ένα μπαλόνι","accepted":["Φουσκώνεις ένα μπαλόνι","βάζω αέρα σε μπαλόνι"],"seatedAction":"Φούσκωσε τα μάγουλα και άνοιγε τις παλάμες με κάθε φύσημα.","twist":"Το μπαλόνι σκάει στο πρόσωπό σου","twistAccepted":["Το μπαλόνι σκάει στο πρόσωπό σου","σκάει το μπαλόνι"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-1-4"},
+{"id":"pb2-ch-1-5","game":"Charades","category":"Everyday Life","variant":"Plot Twist","action":"Ξεφυλλίζεις εφημερίδα","accepted":["Ξεφυλλίζεις εφημερίδα","διαβάζω εφημερίδα"],"seatedAction":"Άπλωσε τα χέρια σαν να κρατάς μεγάλες σελίδες και γύρνα τες μία μία.","twist":"Μια μύγα προσγειώνεται στη μύτη σου","twistAccepted":["Μια μύγα προσγειώνεται στη μύτη σου","κάθεται έντομο στη μύτη"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-1-5"},
+{"id":"pb2-ch-1-6","game":"Charades","category":"Everyday Life","variant":"Modifier","action":"Ράβεις ένα κουμπί","accepted":["Ράβεις ένα κουμπί","στερεώνω κουμπί με κλωστή"],"seatedAction":"Κράτησε το κουμπί ανάμεσα σε δύο δάχτυλα και πέρασε τη βελόνα από κάτω.","modifier":"Σαν να φοράς τεράστια γάντια","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-1-6"},
+{"id":"pb2-ch-1-7","game":"Charades","category":"Everyday Life","variant":"Modifier","action":"Χτενίζεις τα μαλλιά σου","accepted":["Χτενίζεις τα μαλλιά σου","περνάω χτένα στα μαλλιά"],"seatedAction":"Τράβηξε μια νοητή χτένα από τη χωρίστρα προς τα αυτιά.","modifier":"Με την επισημότητα ενός μαέστρου","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-1-7"},
+{"id":"pb2-ch-2-1","game":"Charades","category":"Food & Drinks","variant":"Classic","action":"Ζυμώνεις ψωμί","accepted":["Ζυμώνεις ψωμί","δουλεύω το ζυμάρι"],"seatedAction":"Πίεσε με τις παλάμες, δίπλωσε τη ζύμη και ξαναπίεσε.","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-2-1"},
+{"id":"pb2-ch-2-2","game":"Charades","category":"Food & Drinks","variant":"Classic","action":"Τρίβεις τυρί","accepted":["Τρίβεις τυρί","περνάω τυρί στον τρίφτη"],"seatedAction":"Κράτησε τον τρίφτη όρθιο και τρίψε ένα κομμάτι πάνω του.","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-2-2"},
+{"id":"pb2-ch-2-3","game":"Charades","category":"Food & Drinks","variant":"Classic","action":"Καθαρίζεις μια μπανάνα","accepted":["Καθαρίζεις μια μπανάνα","ξεφλουδίζω μπανάνα"],"seatedAction":"Τράβηξε τις λωρίδες της φλούδας προς τα κάτω και δάγκωσε την άκρη.","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-2-3"},
+{"id":"pb2-ch-2-4","game":"Charades","category":"Food & Drinks","variant":"Plot Twist","action":"Γυρίζεις κρέπα στον αέρα","accepted":["Γυρίζεις κρέπα στον αέρα","πετάω κρέπα με το τηγάνι"],"seatedAction":"Κούνησε το νοητό τηγάνι και τίναξε τον καρπό προς τα πάνω.","twist":"Η κρέπα κολλάει στο ταβάνι","twistAccepted":["Η κρέπα κολλάει στο ταβάνι","μένει η κρέπα στην οροφή"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-2-4"},
+{"id":"pb2-ch-2-5","game":"Charades","category":"Food & Drinks","variant":"Plot Twist","action":"Ανοίγεις μπουκάλι με τιρμπουσόν","accepted":["Ανοίγεις μπουκάλι με τιρμπουσόν","βγάζω φελλό από μπουκάλι"],"seatedAction":"Στρίψε το ανοιχτήρι πάνω σε νοητό μπουκάλι και τράβηξε.","twist":"Ο φελλός πετάγεται και σου χτυπά το μάτι","twistAccepted":["Ο φελλός πετάγεται και σου χτυπά το μάτι","τρώω τον φελλό στο μάτι"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-2-5"},
+{"id":"pb2-ch-2-6","game":"Charades","category":"Food & Drinks","variant":"Modifier","action":"Πλάθεις κεφτεδάκια","accepted":["Πλάθεις κεφτεδάκια","φτιάχνω μπαλίτσες κιμά"],"seatedAction":"Πάρε λίγο κιμά από ένα μπολ και κύλησέ τον ανάμεσα στις παλάμες.","modifier":"Σαν να μετράς πολύτιμα διαμάντια","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-2-6"},
+{"id":"pb2-ch-2-7","game":"Charades","category":"Food & Drinks","variant":"Modifier","action":"Ρίχνεις μέλι με κουτάλι","accepted":["Ρίχνεις μέλι με κουτάλι","περιχύνω με μέλι"],"seatedAction":"Σήκωσε το κουτάλι από το βάζο και στρίψε το για να κόψεις την κλωστή του μελιού.","modifier":"Σαν να σε παρακολουθεί μια πεινασμένη αρκούδα","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-2-7"},
+{"id":"pb2-ch-3-1","game":"Charades","category":"Animals & Nature","variant":"Classic","action":"Είσαι ελέφαντας που πίνει νερό","accepted":["Είσαι ελέφαντας που πίνει νερό","ρουφάω νερό με προβοσκίδα"],"seatedAction":"Κάνε το χέρι προβοσκίδα και φέρνε την άκρη του στο στόμα.","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-3-1"},
+{"id":"pb2-ch-3-2","game":"Charades","category":"Animals & Nature","variant":"Classic","action":"Είσαι σκίουρος που κρύβει καρύδια","accepted":["Είσαι σκίουρος που κρύβει καρύδια","θάβω καρύδια σαν σκίουρος"],"seatedAction":"Ροκάνισε ένα καρύδι, σκάψε με τα δάχτυλα και σκέπασέ το.","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-3-2"},
+{"id":"pb2-ch-3-3","game":"Charades","category":"Animals & Nature","variant":"Classic","action":"Είσαι πουλί που χτίζει φωλιά","accepted":["Είσαι πουλί που χτίζει φωλιά","πλέκω φωλιά με κλαδάκια"],"seatedAction":"Σχημάτισε ράμφος με τα δάχτυλα και βάλε κλαδάκια σε κύκλο.","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-3-3"},
+{"id":"pb2-ch-3-4","game":"Charades","category":"Animals & Nature","variant":"Plot Twist","action":"Ποτίζεις μια γλάστρα","accepted":["Ποτίζεις μια γλάστρα","ρίχνω νερό σε φυτό"],"seatedAction":"Γείρε το ποτιστήρι πάνω από την άλλη παλάμη.","twist":"Το φυτό ψηλώνει μέχρι το ταβάνι","twistAccepted":["Το φυτό ψηλώνει μέχρι το ταβάνι","το φυτό γίνεται γιγάντιο"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-3-4"},
+{"id":"pb2-ch-3-5","game":"Charades","category":"Animals & Nature","variant":"Plot Twist","action":"Ψαρεύεις με καλάμι","accepted":["Ψαρεύεις με καλάμι","ρίχνω πετονιά"],"seatedAction":"Τίναξε το καλάμι μπροστά και τύλιγε την πετονιά με τον καρπό.","twist":"Αντί για ψάρι βγάζεις μια μπότα","twistAccepted":["Αντί για ψάρι βγάζεις μια μπότα","πιάνω παπούτσι"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-3-5"},
+{"id":"pb2-ch-3-6","game":"Charades","category":"Animals & Nature","variant":"Modifier","action":"Είσαι γάτα που πλένει το πρόσωπό της","accepted":["Είσαι γάτα που πλένει το πρόσωπό της","καθαρίζομαι με την πατούσα σαν γάτα"],"seatedAction":"Μιμήσου το γλείψιμο της πατούσας και πέρασέ την πάνω από τα μουστάκια.","modifier":"Σαν να νυστάζεις αφόρητα","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-3-6"},
+{"id":"pb2-ch-3-7","game":"Charades","category":"Animals & Nature","variant":"Modifier","action":"Είσαι καβούρι που ανοίγει τις δαγκάνες του","accepted":["Είσαι καβούρι που ανοίγει τις δαγκάνες του","κάνω δαγκάνες κάβουρα"],"seatedAction":"Μετακίνησε και τα δύο χέρια στο πλάι ανοιγοκλείνοντας τους αντίχειρες.","modifier":"Στον ρυθμό μιας στρατιωτικής παρέλασης","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-3-7"},
+{"id":"pb2-ch-4-1","game":"Charades","category":"Sports","variant":"Classic","action":"Ρίχνεις βέλος με τόξο","accepted":["Ρίχνεις βέλος με τόξο","κάνω τοξοβολία"],"seatedAction":"Κράτησε το τόξο μπροστά και τράβηξε τη χορδή ως το μάγουλο.","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-4-1"},
+{"id":"pb2-ch-4-2","game":"Charades","category":"Sports","variant":"Classic","action":"Κάνεις κωπηλασία","accepted":["Κάνεις κωπηλασία","τραβάω κουπί"],"seatedAction":"Τέντωσε τα χέρια μπροστά και τράβηξε τις λαβές προς το στήθος.","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-4-2"},
+{"id":"pb2-ch-4-3","game":"Charades","category":"Sports","variant":"Classic","action":"Παίζεις μπιλιάρδο","accepted":["Παίζεις μπιλιάρδο","χτυπάω μπάλα με στέκα"],"seatedAction":"Φτιάξε γέφυρα με τον αντίχειρα και οδήγησε τη στέκα με το άλλο χέρι.","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-4-3"},
+{"id":"pb2-ch-4-4","game":"Charades","category":"Sports","variant":"Plot Twist","action":"Κάνεις άρση βαρών","accepted":["Κάνεις άρση βαρών","σηκώνω μπάρα με βάρη"],"seatedAction":"Σήκωσε τη νοητή μπάρα με τις γροθιές στο ύψος του στήθους.","twist":"Τα βάρη πέφτουν από τη μία άκρη","twistAccepted":["Τα βάρη πέφτουν από τη μία άκρη","φεύγουν οι δίσκοι από τη μία πλευρά"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-4-4"},
+{"id":"pb2-ch-4-5","game":"Charades","category":"Sports","variant":"Plot Twist","action":"Παίζεις βόλεϊ","accepted":["Παίζεις βόλεϊ","κάνω πάσες στο βόλεϊ"],"seatedAction":"Ένωσε τους πήχεις για μανσέτα και ύστερα σήκωσε τα δάχτυλα για πάσα.","twist":"Η μπάλα ξεφουσκώνει στα χέρια σου","twistAccepted":["Η μπάλα ξεφουσκώνει στα χέρια σου","η μπάλα χάνει τον αέρα της"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-4-5"},
+{"id":"pb2-ch-4-6","game":"Charades","category":"Sports","variant":"Modifier","action":"Κάνεις πυγμαχία","accepted":["Κάνεις πυγμαχία","ρίχνω μπουνιές στο ρινγκ"],"seatedAction":"Φέρε τις γροθιές στο σαγόνι και κάνε κοντές γροθιές στον αέρα.","modifier":"Σαν να βρίσκεσαι κάτω από το νερό","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-4-6"},
+{"id":"pb2-ch-4-7","game":"Charades","category":"Sports","variant":"Modifier","action":"Ρίχνεις βελάκια σε στόχο","accepted":["Ρίχνεις βελάκια σε στόχο","παίζω βελάκια"],"seatedAction":"Σημάδεψε με το ένα μάτι κλειστό και άφησε το βελάκι με τον καρπό.","modifier":"Με υπερβολική αυτοπεποίθηση πριν από κάθε βολή","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-4-7"},
+{"id":"pb2-ch-5-1","game":"Charades","category":"Professions","variant":"Classic","action":"Κουρεύεις έναν πελάτη","accepted":["Κουρεύεις έναν πελάτη","κόβω μαλλιά στο κομμωτήριο"],"seatedAction":"Σήκωνε τούφες με το ένα χέρι και ψαλίδιζε με τα δάχτυλα του άλλου.","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-5-1"},
+{"id":"pb2-ch-5-2","game":"Charades","category":"Professions","variant":"Classic","action":"Διευθύνεις ορχήστρα","accepted":["Διευθύνεις ορχήστρα","κάνω τον μαέστρο"],"seatedAction":"Δώσε ρυθμό με μπαγκέτα και δείξε πότε μπαίνουν τα όργανα.","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-5-2"},
+{"id":"pb2-ch-5-3","game":"Charades","category":"Professions","variant":"Classic","action":"Χτίζεις τοίχο με τούβλα","accepted":["Χτίζεις τοίχο με τούβλα","βάζω τούβλα με μυστρί"],"seatedAction":"Άπλωσε κονίαμα με τη μία παλάμη και στοίβαξε τα τούβλα με την άλλη.","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-5-3"},
+{"id":"pb2-ch-5-4","game":"Charades","category":"Professions","variant":"Plot Twist","action":"Εξετάζεις δόντια ασθενή","accepted":["Εξετάζεις δόντια ασθενή","κάνω τον οδοντίατρο"],"seatedAction":"Χειρίσου μικρό καθρεφτάκι και δείξε στον ασθενή να ανοίξει το στόμα.","twist":"Ο ασθενής δαγκώνει το δάχτυλό σου","twistAccepted":["Ο ασθενής δαγκώνει το δάχτυλό σου","μου δαγκώνουν το δάχτυλο"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-5-4"},
+{"id":"pb2-ch-5-5","game":"Charades","category":"Professions","variant":"Plot Twist","action":"Σερβίρεις ποτά σε δίσκο","accepted":["Σερβίρεις ποτά σε δίσκο","μεταφέρω ποτήρια σαν σερβιτόρος"],"seatedAction":"Κράτησε τη μία παλάμη επίπεδη και μοίρασε τα ποτήρια με την άλλη.","twist":"Ο δίσκος αναποδογυρίζει πάνω σου","twistAccepted":["Ο δίσκος αναποδογυρίζει πάνω σου","λούζομαι με τα ποτά του δίσκου"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-5-5"},
+{"id":"pb2-ch-5-6","game":"Charades","category":"Professions","variant":"Modifier","action":"Βάφεις τοίχο με ρολό","accepted":["Βάφεις τοίχο με ρολό","κάνω τον ελαιοχρωματιστή"],"seatedAction":"Βούτηξε το ρολό στη σκάφη και πέρασέ το πάνω κάτω μπροστά σου.","modifier":"Σαν να ζωγραφίζεις μια μικροσκοπική λεπτομέρεια","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-5-6"},
+{"id":"pb2-ch-5-7","game":"Charades","category":"Professions","variant":"Modifier","action":"Ρυθμίζεις την κυκλοφορία","accepted":["Ρυθμίζεις την κυκλοφορία","κάνω τον τροχονόμο"],"seatedAction":"Δείξε απαγόρευση με την παλάμη και κάνε νόημα στην άλλη λωρίδα να περάσει.","modifier":"Με κινήσεις χορευτή μπαλέτου","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-5-7"},
+{"id":"pb2-ch-6-1","game":"Charades","category":"Technology","variant":"Classic","action":"Βγάζεις φωτογραφία τον εαυτό σου","accepted":["Βγάζεις φωτογραφία τον εαυτό σου","τραβάω σέλφι"],"seatedAction":"Κράτησε το κινητό σε απόσταση, πόζαρε και πάτησε με τον αντίχειρα.","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-6-1"},
+{"id":"pb2-ch-6-2","game":"Charades","category":"Technology","variant":"Classic","action":"Πληκτρολογείς κωδικό","accepted":["Πληκτρολογείς κωδικό","γράφω το συνθηματικό μου"],"seatedAction":"Σκέπασε με την παλάμη ένα νοητό πληκτρολόγιο και πάτησε προσεκτικά τα πλήκτρα.","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-6-2"},
+{"id":"pb2-ch-6-3","game":"Charades","category":"Technology","variant":"Classic","action":"Πετάς τηλεκατευθυνόμενο ελικόπτερο","accepted":["Πετάς τηλεκατευθυνόμενο ελικόπτερο","χειρίζομαι ιπτάμενο τηλεκατευθυνόμενο"],"seatedAction":"Κούνησε δύο μοχλούς με τους αντίχειρες και ακολούθησε την πτήση με τα μάτια.","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-6-3"},
+{"id":"pb2-ch-6-4","game":"Charades","category":"Technology","variant":"Plot Twist","action":"Τυπώνεις μια σελίδα","accepted":["Τυπώνεις μια σελίδα","βγάζω εκτύπωση"],"seatedAction":"Βάλε χαρτί στη θήκη και πάτησε το κουμπί του εκτυπωτή.","twist":"Ο εκτυπωτής βγάζει ατελείωτες σελίδες","twistAccepted":["Ο εκτυπωτής βγάζει ατελείωτες σελίδες","δεν σταματάει η εκτύπωση"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-6-4"},
+{"id":"pb2-ch-6-5","game":"Charades","category":"Technology","variant":"Plot Twist","action":"Μιλάς σε βιντεοκλήση","accepted":["Μιλάς σε βιντεοκλήση","κάνω κλήση με κάμερα"],"seatedAction":"Χαιρέτησε την κάμερα και δείξε κάτι κοντά στον φακό.","twist":"Η εικόνα σου παγώνει με ανοιχτό στόμα","twistAccepted":["Η εικόνα σου παγώνει με ανοιχτό στόμα","κολλάει η εικόνα ενώ μιλάω"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-6-5"},
+{"id":"pb2-ch-6-6","game":"Charades","category":"Technology","variant":"Modifier","action":"Ξεμπερδεύεις καλώδια ακουστικών","accepted":["Ξεμπερδεύεις καλώδια ακουστικών","λύνω κόμπους στα ακουστικά"],"seatedAction":"Βγάλε τα ακουστικά από τα αυτιά και πέρασε τις άκρες μέσα από θηλιές.","modifier":"Σαν να εξουδετερώνεις βόμβα","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-6-6"},
+{"id":"pb2-ch-6-7","game":"Charades","category":"Technology","variant":"Modifier","action":"Μεγεθύνεις χάρτη στην οθόνη","accepted":["Μεγεθύνεις χάρτη στην οθόνη","κάνω ζουμ σε ψηφιακό χάρτη"],"seatedAction":"Άνοιγε δύο δάχτυλα πάνω στην παλάμη και ακολούθησε μια διαδρομή.","modifier":"Σαν να τρέμεις από το κρύο","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-6-7"},
+{"id":"pb2-ch-7-1","game":"Charades","category":"Gaming","variant":"Classic","action":"Μοιράζεις τραπουλόχαρτα","accepted":["Μοιράζεις τραπουλόχαρτα","μοιράζω φύλλα στους παίκτες"],"seatedAction":"Κράτησε την τράπουλα και σπρώξε φύλλα κυκλικά στους συμπαίκτες.","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-7-1"},
+{"id":"pb2-ch-7-2","game":"Charades","category":"Gaming","variant":"Classic","action":"Ρίχνεις ζάρια","accepted":["Ρίχνεις ζάρια","παίζω με ζάρια"],"seatedAction":"Κούνησε τις κλειστές παλάμες και μέτρησε τις κουκκίδες μετά τη ρίψη.","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-7-2"},
+{"id":"pb2-ch-7-3","game":"Charades","category":"Gaming","variant":"Classic","action":"Στήνεις κομμάτια στη σκακιέρα","accepted":["Στήνεις κομμάτια στη σκακιέρα","ετοιμάζω παρτίδα σκάκι"],"seatedAction":"Βάλε στη σειρά μικρά πιόνια και μετά τοποθέτησε τον βασιλιά και τη βασίλισσα.","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-7-3"},
+{"id":"pb2-ch-7-4","game":"Charades","category":"Gaming","variant":"Plot Twist","action":"Χτίζεις πύργο από τουβλάκια","accepted":["Χτίζεις πύργο από τουβλάκια","στοιβάζω κύβους σε πύργο"],"seatedAction":"Βάλε τους κύβους τον έναν πάνω στον άλλο με τις άκρες των δαχτύλων.","twist":"Ο πύργος πέφτει σαν ντόμινο πάνω στους διπλανούς πύργους","twistAccepted":["Ο πύργος πέφτει σαν ντόμινο πάνω στους διπλανούς πύργους","ο ένας πύργος ρίχνει τον άλλο"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-7-4"},
+{"id":"pb2-ch-7-5","game":"Charades","category":"Gaming","variant":"Plot Twist","action":"Παίζεις με χειριστήριο κονσόλας","accepted":["Παίζεις με χειριστήριο κονσόλας","παίζω βιντεοπαιχνίδι με χειριστήριο"],"seatedAction":"Κράτησε τη λαβή και με τα δύο χέρια και πάτησε γρήγορα τα κουμπιά.","twist":"Το χειριστήριο κολλάει στα χέρια σου","twistAccepted":["Το χειριστήριο κολλάει στα χέρια σου","δεν μπορώ να αφήσω το χειριστήριο"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-7-5"},
+{"id":"pb2-ch-7-6","game":"Charades","category":"Gaming","variant":"Modifier","action":"Ενώνεις κομμάτια παζλ","accepted":["Ενώνεις κομμάτια παζλ","συναρμολογώ παζλ"],"seatedAction":"Στρίψε ένα κομμάτι και ταίριαξε την προεξοχή του στην εσοχή του άλλου.","modifier":"Με τη βιασύνη παίκτη που του μένει ένα δευτερόλεπτο","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-7-6"},
+{"id":"pb2-ch-7-7","game":"Charades","category":"Gaming","variant":"Modifier","action":"Κρύβεις τα χαρτιά σου από τον αντίπαλο","accepted":["Κρύβεις τα χαρτιά σου από τον αντίπαλο","προστατεύω τα φύλλα μου από αδιάκριτα βλέμματα"],"seatedAction":"Άνοιξε τα φύλλα σε βεντάλια και κλείσε τη μόλις κοιτάξεις στο πλάι.","modifier":"Σαν κατάσκοπος σε μυστική αποστολή","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-7-7"},
+{"id":"pb2-ch-8-1","game":"Charades","category":"Science","variant":"Classic","action":"Κοιτάζεις δείγμα στο μικροσκόπιο","accepted":["Κοιτάζεις δείγμα στο μικροσκόπιο","εξετάζω κάτι με μικροσκόπιο"],"seatedAction":"Σύρε το πλακάκι κάτω από τον φακό και στρίψε τη ροδέλα εστίασης.","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-8-1"},
+{"id":"pb2-ch-8-2","game":"Charades","category":"Science","variant":"Classic","action":"Παρατηρείς αστέρια με τηλεσκόπιο","accepted":["Παρατηρείς αστέρια με τηλεσκόπιο","κοιτάω τον ουρανό με τηλεσκόπιο"],"seatedAction":"Κάνε σωλήνα με τις παλάμες και στόχευσε ψηλά με το ένα μάτι.","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-8-2"},
+{"id":"pb2-ch-8-3","game":"Charades","category":"Science","variant":"Classic","action":"Ξεσκονίζεις ένα απολίθωμα","accepted":["Ξεσκονίζεις ένα απολίθωμα","καθαρίζω απολιθωμένο κόκαλο με πινέλο"],"seatedAction":"Πέρνα απαλά ένα πινέλο πάνω από το περίγραμμα ενός μεγάλου οστού.","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-8-3"},
+{"id":"pb2-ch-8-4","game":"Charades","category":"Science","variant":"Plot Twist","action":"Αναμειγνύεις υγρά σε δοκιμαστικό σωλήνα","accepted":["Αναμειγνύεις υγρά σε δοκιμαστικό σωλήνα","κάνω χημικό πείραμα με υγρά"],"seatedAction":"Στάξε υγρό από ένα σταγονόμετρο σε λεπτό σωλήνα και ανακίνησε.","twist":"Αφρός πλημμυρίζει τον πάγκο","twistAccepted":["Αφρός πλημμυρίζει τον πάγκο","ξεχειλίζει αφρός από τον σωλήνα"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-8-4"},
+{"id":"pb2-ch-8-5","game":"Charades","category":"Science","variant":"Plot Twist","action":"Δοκιμάζεις έναν μαγνήτη","accepted":["Δοκιμάζεις έναν μαγνήτη","τραβάω μέταλλα με μαγνήτη"],"seatedAction":"Πλησίασε έναν μαγνήτη σε μικρούς συνδετήρες και σήκωσέ τους.","twist":"Ο μαγνήτης τραβάει τα σιδεράκια σου","twistAccepted":["Ο μαγνήτης τραβάει τα σιδεράκια σου","κολλάει στα σιδεράκια των δοντιών"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-8-5"},
+{"id":"pb2-ch-8-6","game":"Charades","category":"Science","variant":"Modifier","action":"Μετράς τον σφυγμό σου","accepted":["Μετράς τον σφυγμό σου","μετράω παλμούς στον καρπό"],"seatedAction":"Άγγιξε τον καρπό με δύο δάχτυλα και κοίτα ένα νοητό ρολόι.","modifier":"Σαν ρομπότ που κινείται με διακοπές","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-8-6"},
+{"id":"pb2-ch-8-7","game":"Charades","category":"Science","variant":"Modifier","action":"Συναρμολογείς έναν σκελετό","accepted":["Συναρμολογείς έναν σκελετό","ενώνω τα οστά ενός σκελετού"],"seatedAction":"Ταίριαξε το κρανίο στη σπονδυλική στήλη και πρόσθεσε πλευρά.","modifier":"Σαν να φοβάσαι ότι θα ζωντανέψει","source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ch-8-7"},
+{"id":"pb2-ten-1-1","game":"Ten Seconds","category":"Everyday Life","prompt":"Πες τρία πράγματα που παίρνεις στην παραλία.","validityRule":"Μετρούν αντικείμενα για μπάνιο, προστασία από τον ήλιο ή χαλάρωση στην άμμο.","examples":["πετσέτα","αντηλιακό","ομπρέλα","ψάθα","καπέλο"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-1-1"},
+{"id":"pb2-ten-1-2","game":"Ten Seconds","category":"Everyday Life","prompt":"Πες τρεις δουλειές του σπιτιού.","validityRule":"Κάθε απάντηση περιγράφει διαφορετική εργασία καθαριότητας ή τακτοποίησης.","examples":["σκούπισμα","σφουγγάρισμα","ξεσκόνισμα","σιδέρωμα","πλύσιμο"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-1-2"},
+{"id":"pb2-ten-1-3","game":"Ten Seconds","category":"Everyday Life","prompt":"Πες τρία πράγματα που ανοίγεις με κλειδί.","validityRule":"Δέξου αντικείμενα με κλειδαριά για φυσικό κλειδί.","examples":["λουκέτο","πόρτα","βαλίτσα","συρτάρι","χρηματοκιβώτιο"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-1-3"},
+{"id":"pb2-ten-1-4","game":"Ten Seconds","category":"Everyday Life","prompt":"Πες τρεις χώρους μιας πολυκατοικίας που μοιράζονται οι ένοικοι.","validityRule":"Μετρούν κοινόχρηστοι χώροι μέσα ή γύρω από το κτίριο.","examples":["είσοδος","κλιμακοστάσιο","αυλή","ταράτσα","πυλωτή"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-1-4"},
+{"id":"pb2-ten-2-1","game":"Ten Seconds","category":"Food & Drinks","prompt":"Πες τρεις γεμίσεις για πίτα.","validityRule":"Δέξου κύρια υλικά γλυκιάς ή αλμυρής γέμισης.","examples":["τυρί","σπανάκι","κοτόπουλο","μήλο","κολοκύθα"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-2-1"},
+{"id":"pb2-ten-2-2","game":"Ten Seconds","category":"Food & Drinks","prompt":"Πες τρία φαγητά που τρως με κουτάλι.","validityRule":"Το κουτάλι πρέπει να είναι συνηθισμένος τρόπος κατανάλωσης.","examples":["σούπα","γιαούρτι","ρυζόγαλο","κρέμα","φασολάδα"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-2-2"},
+{"id":"pb2-ten-2-3","game":"Ten Seconds","category":"Food & Drinks","prompt":"Πες τρεις τρόπους να μαγειρέψεις πατάτες.","validityRule":"Ζήτησε διαφορετικές τεχνικές μαγειρέματος, ανεξάρτητα από το σχήμα κοπής.","examples":["βράσιμο","τηγάνισμα","ψήσιμο","άχνισμα","σοτάρισμα"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-2-3"},
+{"id":"pb2-ten-2-4","game":"Ten Seconds","category":"Food & Drinks","prompt":"Πες τρία υλικά που βάζεις στη ζύμη για κέικ.","validityRule":"Μέτρα υλικά του μείγματος πριν από το ψήσιμο, χωρίς γαρνιτούρες.","examples":["αλεύρι","βούτυρο","αυγά","ζάχαρη","γάλα"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-2-4"},
+{"id":"pb2-ten-3-1","game":"Ten Seconds","category":"Animals & Nature","prompt":"Πες τρία ζώα που γεννούν αυγά.","validityRule":"Μετρούν διαφορετικά ζώα που αποθέτουν αυγά έξω από το σώμα τους.","examples":["κότα","χελώνα","πάπια","στρουθοκάμηλος","πιγκουίνος"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-3-1"},
+{"id":"pb2-ten-3-2","game":"Ten Seconds","category":"Animals & Nature","prompt":"Πες τρία δέντρα που δίνουν βρώσιμους καρπούς.","validityRule":"Ζήτησε ονόματα δέντρων με καρπούς που τρώνε οι άνθρωποι.","examples":["μηλιά","συκιά","κερασιά","καρυδιά","λεμονιά"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-3-2"},
+{"id":"pb2-ten-3-3","game":"Ten Seconds","category":"Animals & Nature","prompt":"Πες τρία ζώα που ζουν στη θάλασσα και αναπνέουν αέρα.","validityRule":"Δέξου θαλάσσια ζώα που ανεβαίνουν στην επιφάνεια για ανάσα.","examples":["δελφίνι","φάλαινα","φώκια","θαλασσοχελώνα","θαλάσσιος ίππος"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-3-3"},
+{"id":"pb2-ten-3-4","game":"Ten Seconds","category":"Animals & Nature","prompt":"Πες τρία μέρη ενός λουλουδιού.","validityRule":"Μέτρα διακριτά μέρη του άνθους και απόρριψε μέρη της ρίζας ή του βλαστού.","examples":["πέταλο","σέπαλο","στήμονας","ύπερος","ανθήρας"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-3-4"},
+{"id":"pb2-ten-4-1","game":"Ten Seconds","category":"Sports","prompt":"Πες τρία αθλήματα όπου φοράς κράνος.","validityRule":"Το κράνος πρέπει να χρησιμοποιείται συνήθως ως προστατευτικός εξοπλισμός.","examples":["ποδηλασία","ιππασία","κατάβαση με σκι","αναρρίχηση","μοτοκρός"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-4-1"},
+{"id":"pb2-ten-4-2","game":"Ten Seconds","category":"Sports","prompt":"Πες τρία πράγματα που κάνει ένας διαιτητής ποδοσφαίρου.","validityRule":"Κάθε απάντηση να περιγράφει διαφορετική ενέργεια του διαιτητή στον αγώνα.","examples":["σφυρίζει","αποβάλλει παίκτη","δείχνει κίτρινη κάρτα","μετράει τις καθυστερήσεις","καταλογίζει πέναλτι"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-4-2"},
+{"id":"pb2-ten-4-3","game":"Ten Seconds","category":"Sports","prompt":"Πες τρία αθλήματα που γίνονται σε πάγο.","validityRule":"Δέξου αγωνίσματα που διεξάγονται σε παγοδρόμιο ή παγωμένη πίστα.","examples":["κέρλινγκ","χόκεϊ επί πάγου","καλλιτεχνικό πατινάζ","πατινάζ ταχύτητας","μπόμπσλεϊ"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-4-3"},
+{"id":"pb2-ten-4-4","game":"Ten Seconds","category":"Sports","prompt":"Πες τρία στυλ κολύμβησης.","validityRule":"Μέτρα διακριτές τεχνικές κολύμβησης, ανεξάρτητα από την απόσταση.","examples":["πρόσθιο","ύπτιο","πεταλούδα","κρόουλ"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-4-4"},
+{"id":"pb2-ten-5-1","game":"Ten Seconds","category":"Professions","prompt":"Πες τρία επαγγέλματα σε νοσοκομείο.","validityRule":"Μετρούν ειδικότητες περίθαλψης και προσωπικό υποστήριξης.","examples":["γιατρός","νοσηλευτής","τραυματιοφορέας","φυσικοθεραπευτής","καθαριστής"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-5-1"},
+{"id":"pb2-ten-5-2","game":"Ten Seconds","category":"Professions","prompt":"Πες τρία εργαλεία ενός ξυλουργού.","validityRule":"Μετρούν εργαλεία μέτρησης, κοπής ή επεξεργασίας ξύλου.","examples":["πριόνι","πλάνη","σκαρπέλο","μέτρο","τριβείο"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-5-2"},
+{"id":"pb2-ten-5-3","game":"Ten Seconds","category":"Professions","prompt":"Πες τρία επαγγέλματα που χρειάζεται μια θεατρική παράσταση.","validityRule":"Δέξου διαφορετικούς ρόλους στη σκηνή ή στα παρασκήνια.","examples":["ηθοποιός","σκηνοθέτης","φωτιστής","σκηνογράφος","ενδυματολόγος"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-5-3"},
+{"id":"pb2-ten-5-4","game":"Ten Seconds","category":"Professions","prompt":"Πες τρεις επαγγελματίες που επισκευάζουν βλάβες σε σπίτι.","validityRule":"Ζήτησε διαφορετικές τεχνικές ειδικότητες για επισκευές στην κατοικία.","examples":["υδραυλικός","ηλεκτρολόγος","ψυκτικός","τζαμάς","κλειδαράς"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-5-4"},
+{"id":"pb2-ten-6-1","game":"Ten Seconds","category":"Technology","prompt":"Πες τρεις συσκευές που φορτίζεις με καλώδιο.","validityRule":"Δέξου φορητές συσκευές με επαναφορτιζόμενη μπαταρία και ενσύρματη φόρτιση.","examples":["κινητό","τάμπλετ","λάπτοπ","ηχείο","φακός"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-6-1"},
+{"id":"pb2-ten-6-2","game":"Ten Seconds","category":"Technology","prompt":"Πες τρία πράγματα που συνδέεις σε υπολογιστή.","validityRule":"Κάθε περιφερειακό μπορεί να συνδέεται ενσύρματα ή ασύρματα.","examples":["ποντίκι","πληκτρολόγιο","εκτυπωτής","οθόνη","μικρόφωνο"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-6-2"},
+{"id":"pb2-ten-6-3","game":"Ten Seconds","category":"Technology","prompt":"Πες τρεις ενέργειες που κάνεις σε μια ψηφιακή φωτογραφία.","validityRule":"Ζήτησε αλλαγές στην ίδια την εικόνα και απόρριψε τρόπους αποστολής.","examples":["περικοπή","περιστροφή","μεγέθυνση","θόλωση","αντιστροφή"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-6-3"},
+{"id":"pb2-ten-6-4","game":"Ten Seconds","category":"Technology","prompt":"Πες τρία είδη αρχείων που στέλνεις με ηλεκτρονικό ταχυδρομείο.","validityRule":"Μέτρα αρχεία με διαφορετικό είδος περιεχομένου, ανεξάρτητα από την κατάληξη.","examples":["φωτογραφία","βίντεο","ηχογράφηση","έγγραφο","παρουσίαση"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-6-4"},
+{"id":"pb2-ten-7-1","game":"Ten Seconds","category":"Gaming","prompt":"Πες τρία κομμάτια στο σκάκι.","validityRule":"Μέτρα διαφορετικά είδη κομματιών, ανεξάρτητα από το χρώμα.","examples":["πύργος","βασιλιάς","βασίλισσα","ίππος","αξιωματικός"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-7-1"},
+{"id":"pb2-ten-7-2","game":"Ten Seconds","category":"Gaming","prompt":"Πες τρία πράγματα που βρίσκεις σε κουτί επιτραπέζιου παιχνιδιού.","validityRule":"Δέξου εξαρτήματα ή έντυπα που συνοδεύουν το παιχνίδι.","examples":["ζάρια","πιόνια","κάρτες","ταμπλό","οδηγίες"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-7-2"},
+{"id":"pb2-ten-7-3","game":"Ten Seconds","category":"Gaming","prompt":"Πες τρεις κινήσεις ενός ήρωα σε παιχνίδι με εμπόδια.","validityRule":"Μετρούν διαφορετικοί τρόποι να περάσει ο ήρωας ένα εμπόδιο.","examples":["άλμα","σκύψιμο","κύλιση","αναρρίχηση","ολίσθηση"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-7-3"},
+{"id":"pb2-ten-7-4","game":"Ten Seconds","category":"Gaming","prompt":"Πες τρία αντικείμενα που μαζεύεις σε παιχνίδι εξερεύνησης.","validityRule":"Ζήτησε αντικείμενα που μπορεί να πάρει μαζί του ο χαρακτήρας.","examples":["κλειδί","νόμισμα","χάρτης","φίλτρο","πυξίδα"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-7-4"},
+{"id":"pb2-ten-8-1","game":"Ten Seconds","category":"Science","prompt":"Πες τρεις αισθήσεις του ανθρώπου.","validityRule":"Κάθε απάντηση να ονομάζει διαφορετική αίσθηση και όχι όργανο.","examples":["όραση","ακοή","αφή","γεύση","όσφρηση"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-8-1"},
+{"id":"pb2-ten-8-2","game":"Ten Seconds","category":"Science","prompt":"Πες τρία όργανα μέτρησης.","validityRule":"Δέξου όργανα που μετρούν φυσικά μεγέθη.","examples":["θερμόμετρο","βαρόμετρο","χρονόμετρο","χάρακας","ζυγαριά"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-8-2"},
+{"id":"pb2-ten-8-3","game":"Ten Seconds","category":"Science","prompt":"Πες τρία μέταλλα.","validityRule":"Μέτρα χημικά στοιχεία με μεταλλικές ιδιότητες και απόρριψε κράματα.","examples":["σίδηρος","χαλκός","χρυσός","άργυρος","αλουμίνιο"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-8-3"},
+{"id":"pb2-ten-8-4","game":"Ten Seconds","category":"Science","prompt":"Πες τρία οστά του ανθρώπινου σώματος.","validityRule":"Ζήτησε ονομασίες διαφορετικών οστών, χωρίς διάκριση αριστερού και δεξιού.","examples":["μηριαίο","κνήμη","περόνη","ωμοπλάτη","κλείδα"],"source":"PB-original-02","version":2,"status":"draft","origin":"Universal","period":"Timeless","repeatKey":"pb2-ten-8-4"}
+]}

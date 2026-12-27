@@ -39,7 +39,7 @@ void main() {
 
       expect(catalog.count(game, nextProfile), next.length);
       expect(catalog.fresh(game, nextProfile), unseenKeys.length);
-      expect(catalog.ready(game, nextProfile, freshOnly: true), isFalse);
+      expect(catalog.ready(game, nextProfile, freshOnly: true), isTrue);
       expect(catalog.ready(game, nextProfile), isTrue);
 
       final drawn = catalog.draw(game, nextProfile);
@@ -62,6 +62,11 @@ void main() {
         catalog.draw(unrelated, nextProfile).map(repeatKey),
         unorderedEquals(unrelatedBefore.map(repeatKey)),
       );
+      for (final row in next) {
+        catalog.mark(row);
+      }
+      expect(catalog.ready(game, nextProfile, freshOnly: true), isFalse);
+      expect(catalog.ready(game, nextProfile), isTrue);
     });
   }
 
