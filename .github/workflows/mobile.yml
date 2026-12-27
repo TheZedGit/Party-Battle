@@ -37,7 +37,7 @@ jobs:
   ios:
     if: github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Install Flutter
@@ -46,8 +46,9 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: flutter pub get --enforce-lockfile
       - run: flutter build ios --release --no-codesign
-      - name: Verify native SQLite recovery on an iPhone simulator
-        timeout-minutes: 15
+      - name: Boot iPhone simulator
+        id: simulator
+        timeout-minutes: 10
         run: |
           set -euo pipefail
           device=$(xcrun simctl list devices available --json | python3 -c '
@@ -57,4 +58,9 @@ jobs:
                      if ".iOS-" in runtime for d in items if d["name"].startswith("iPhone")))
           ')
           xcrun simctl bootstatus "$device" -b
-          flutter test -d "$device" integration_test/mobile_recovery_test.dart
+          echo "device=$device" >> "$GITHUB_OUTPUT"
+      - name: Verify native SQLite recovery on an iPhone simulator
+        timeout-minutes: 25
+        env:
+          DEVICE: ${{ steps.simulator.outputs.device }}
+        run: flutter test --verbose -d "$DEVICE" integration_test/mobile_recovery_test.dart
