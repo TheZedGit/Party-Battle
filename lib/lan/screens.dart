@@ -6,6 +6,8 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import 'bridge.dart';
+import '../judge.dart';
+import 'mic_lease.dart';
 import 'wire.dart';
 
 bool get _mobile =>
@@ -338,6 +340,8 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
   final _name = TextEditingController();
   final _address = TextEditingController();
   final _freshness = Stopwatch();
+  final _time = Stopwatch()..start();
+  late final _mic = MicLease(() => _time.elapsed);
   PhoneClient? _client;
   Timer? _watchdog;
   Map<String, dynamic>? _state;
@@ -354,6 +358,7 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
       if (_state == null || _freshness.elapsed <= const Duration(seconds: 4))
         return;
       setState(() {
+        _mic.clear();
         _state = null;
         _notice = 'Χάθηκε το σήμα. Αναμονή ενημέρωσης από τον Host…';
       });
@@ -366,6 +371,7 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
     if (_foreground == foreground) return;
     setState(() {
       _foreground = foreground;
+      _mic.clear();
       _state = null;
     });
   }
@@ -472,6 +478,12 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
         fingerprint,
         (message) {
           if (!mounted || !_foreground || _client != client) return;
+          if (message.containsKey('micGrant')) {
+            if (_mic.accept(message)) setState(() {});
+            return;
+          }
+          final probe = _mic.probe(message);
+          if (probe != null) client.send(probe);
           _freshness
             ..reset()
             ..start();
@@ -482,6 +494,7 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
         },
         () {
           if (!mounted || _client != client) return;
+          _mic.clear();
           setState(() {
             _state = null;
             _client = null;
@@ -507,6 +520,7 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
   }
 
   void _leave() {
+    _mic.clear();
     final client = _client;
     setState(() {
       _client = null;
@@ -658,6 +672,17 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
               padding: const EdgeInsets.all(16),
               child: Text(secret, style: text.headlineSmall),
             ),
+          ),
+        if (state['judgeWords'] case final List words
+            when _mic.valid &&
+                words.isNotEmpty &&
+                words.every((w) => w is String) &&
+                state['seconds'] is int)
+          JudgePanel(
+            card: words.first as String,
+            words: words.cast<String>(),
+            seconds: state['seconds'] as int,
+            leaseRemaining: _mic.remaining,
           ),
         if (actions.isNotEmpty)
           Wrap(

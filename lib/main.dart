@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'catalog.dart';
 import 'lan/screens.dart';
+import 'judge.dart';
 import 'hub.dart';
 import 'lan/bridge.dart';
 import 'session.dart';
@@ -584,6 +585,12 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
               ),
             ),
           ),
+          if (lan.localJudgeAllowed)
+            JudgePanel(
+              card: c.target,
+              words: [c.target, ...c.forbidden],
+              seconds: g.remaining,
+            ),
           action('Σωστό', () => syncTime(Outcome.correct, c)),
           const SizedBox(height: 6),
           Row(
@@ -637,6 +644,7 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
       },
       secret: secret,
       judgeSecret: secret,
+      judgeWords: card == null ? null : [card.target, ...card.forbidden],
       paused: hidden,
       onDisconnect: pause,
       actions: {

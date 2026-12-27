@@ -1,0 +1,170 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:party_battle/judge.dart';
+
+void main() {
+  const channel = MethodChannel('party_battle/judge');
+  final messenger =
+      TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
+  final calls = <MethodCall>[];
+  Future<Object?> Function(MethodCall)? intercept;
+
+  setUp(() {
+    TestWidgetsFlutterBinding.instance.handleAppLifecycleStateChanged(
+      AppLifecycleState.resumed,
+    );
+    calls.clear();
+    intercept = null;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call);
+      return intercept == null ? true : await intercept!(call);
+    });
+  });
+
+  tearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+  Future<void> event(String method, String id, [String? text]) {
+    final complete = Completer<void>();
+    messenger.handlePlatformMessage(
+      channel.name,
+      const StandardMethodCodec().encodeMethodCall(
+        MethodCall(method, {'id': id, if (text != null) 'text': text}),
+      ),
+      (ByteData? _) => complete.complete(),
+    );
+    return complete.future;
+  }
+
+  Widget app(String card, {int seconds = 10, Duration Function()? lease}) =>
+      MaterialApp(
+        home: Scaffold(
+          body: JudgePanel(
+            card: card,
+            words: const ['Θάλασσα', 'Άγιος Νικόλαος'],
+            seconds: seconds,
+            leaseRemaining: lease,
+          ),
+        ),
+      );
+
+  Future<void> start(WidgetTester tester) async {
+    await tester.tap(find.text('Έναρξη μικροφώνου'));
+    await tester.pump();
+  }
+
+  testWidgets('explicit start and only whole Greek words or phrases', (
+    tester,
+  ) async {
+    await tester.pumpWidget(app('a'));
+    expect(calls, isEmpty);
+    await start(tester);
+    final id = calls.single.arguments['id'] as String;
+    expect(calls.single.arguments['ms'], 10000);
+    await event('text', id, 'θαλασσοπούλι και Άγιος ΝικολαοςΧ');
+    await tester.pump();
+    expect(find.textContaining('Εντοπίστηκε'), findsNothing);
+    await event('text', id, 'άγιοσ, νικόλαοσ μυστική πρόταση');
+    await tester.pump();
+    expect(find.text('Εντοπίστηκε: Άγιος Νικόλαος'), findsOneWidget);
+    expect(find.textContaining('μυστική'), findsNothing);
+    await event('ended', id);
+    await tester.pump();
+    expect(find.text('Έναρξη μικροφώνου'), findsOneWidget);
+  });
+
+  testWidgets('card changes invalidate text and wait for teardown', (
+    tester,
+  ) async {
+    await tester.pumpWidget(app('a'));
+    await start(tester);
+    final id = calls.single.arguments['id'] as String;
+    final teardown = Completer<bool>();
+    intercept = (call) async => call.method == 'stop' ? teardown.future : true;
+    await tester.pumpWidget(app('b'));
+    await event('text', id, 'Θάλασσα');
+    await tester.pump();
+    expect(find.textContaining('Εντοπίστηκε'), findsNothing);
+    await start(tester);
+    expect(calls.map((call) => call.method), ['start', 'stop']);
+    teardown.complete(true);
+    await tester.pump();
+    expect(calls.map((call) => call.method), ['start', 'stop', 'start']);
+    expect(calls.last.arguments['id'], isNot(id));
+    await tester.pumpWidget(const SizedBox());
+    expect(calls.last.method, 'stop');
+  });
+
+  testWidgets('denied start displays manual fallback', (tester) async {
+    intercept = (_) async => false;
+    await tester.pumpWidget(app('a'));
+    await start(tester);
+    expect(find.textContaining('Χειροκίνητος έλεγχος'), findsOneWidget);
+  });
+
+  testWidgets('manual stop cancels a pending microphone start', (tester) async {
+    final pending = Completer<bool>();
+    intercept = (call) async => call.method == 'start' ? pending.future : true;
+    await tester.pumpWidget(app('a'));
+    await start(tester);
+    expect(find.text('Ενεργοποίηση μικροφώνου…'), findsOneWidget);
+    await tester.tap(find.text('Διακοπή μικροφώνου'));
+    await tester.pump();
+    expect(calls.map((call) => call.method), ['start', 'stop']);
+    pending.complete(true);
+    await tester.pump();
+    expect(find.text('Το μικρόφωνο ακούει'), findsNothing);
+    expect(find.text('Έναρξη μικροφώνου'), findsOneWidget);
+  });
+
+  testWidgets('lifecycle and deadline stop the microphone', (tester) async {
+    await tester.pumpWidget(app('a', seconds: 1));
+    await start(tester);
+    await tester.pump(const Duration(seconds: 1));
+    expect(calls.last.method, 'stop');
+    await start(tester);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+    expect(calls.map((call) => call.method), [
+      'start',
+      'stop',
+      'start',
+      'stop',
+    ]);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+  });
+
+  testWidgets('remote lease caps start and renews until expired', (
+    tester,
+  ) async {
+    var remaining = Duration.zero;
+    Duration lease() => remaining;
+    await tester.pumpWidget(app('a', lease: lease));
+    await start(tester);
+    expect(calls, isEmpty);
+    remaining = const Duration(milliseconds: 1500);
+    await start(tester);
+    expect(calls.single.arguments['ms'], 1500);
+    remaining = const Duration(milliseconds: 2000);
+    await tester.pumpWidget(app('a', lease: lease));
+    expect(calls.last.method, 'renew');
+    expect(calls.last.arguments['ms'], 2000);
+    await tester.pump(const Duration(milliseconds: 2000));
+    expect(calls.last.method, 'stop');
+  });
+
+  testWidgets('a rejected native renewal stops and shows manual fallback', (
+    tester,
+  ) async {
+    intercept = (call) async => call.method != 'renew';
+    const remaining = Duration(seconds: 2);
+    await tester.pumpWidget(app('a', lease: () => remaining));
+    await start(tester);
+    await tester.pumpWidget(app('a', lease: () => remaining));
+    await tester.pump();
+    expect(calls.map((call) => call.method), ['start', 'renew', 'stop']);
+    expect(find.textContaining('Χειροκίνητος έλεγχος'), findsOneWidget);
+  });
+}

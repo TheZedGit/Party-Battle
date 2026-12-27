@@ -4,6 +4,10 @@
 <dict>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Σύνδεση με τα κινητά και την TV της παρέας στο ίδιο Wi-Fi για τοπικό παιχνίδι.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Το μικρόφωνο ενεργοποιείται όταν πατήσεις για να πεις τη λέξη σου στον Κριτή.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Ο Κριτής αναγνωρίζει τη λέξη σου στα ελληνικά στη συσκευή.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Σάρωση του QR του Host για σύνδεση στο παιχνίδι.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

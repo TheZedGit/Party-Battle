@@ -22,6 +22,7 @@ class LanFrame extends StatefulWidget {
     this.prompt,
     this.secret,
     this.judgeSecret,
+    this.judgeWords,
     this.actions = const {},
     this.judgeActions = const {},
     this.buzz,
@@ -35,6 +36,7 @@ class LanFrame extends StatefulWidget {
   final List<int> scores;
   final int? seconds, active, judge;
   final String? player, prompt, secret, judgeSecret;
+  final List<String>? judgeWords;
   final Map<String, VoidCallback> actions, judgeActions;
   final void Function(int)? buzz;
   final bool paused;
@@ -112,6 +114,28 @@ class LanController extends ChangeNotifier {
   Object? _owner;
   LanFrame? _frame;
   bool _locked = false;
+  // Keep the reservation through disconnect, stop and role changes. The
+  // client counts 3s from sending the probe, the host 4s from receiving it.
+  final _leaseAge = Stopwatch();
+  Peer? _leaseOwner;
+  bool get _reserved =>
+      _leaseAge.isRunning && _leaseAge.elapsedMilliseconds < 4000;
+  bool get localJudgeAllowed => !hosting && !_reserved;
+
+  bool _eligible(Peer p) {
+    final f = _frame;
+    final role = _role(p);
+    return f != null &&
+        f.game == 'Wordplay' &&
+        f.phase == 'playing' &&
+        (f.seconds ?? 0) > 0 &&
+        f.judgeWords != null &&
+        f.judgeSecret != null &&
+        role != null &&
+        role.startsWith('judge:') &&
+        p.accepted == role;
+  }
+
   Future<void> start(String ip) async {
     if (hosting) return;
     final server = PhoneServer();
@@ -250,6 +274,7 @@ class LanController extends ChangeNotifier {
       frame.prompt,
       frame.secret,
       frame.judgeSecret,
+      frame.judgeWords,
       frame.actions.keys.toList(),
       frame.judgeActions.keys.toList(),
       frame.buzz != null,
@@ -350,6 +375,21 @@ class LanController extends ChangeNotifier {
     }
     if (!p.ready || msg['session'] != _session || msg['epoch'] != _epoch)
       return;
+    if (msg['type'] == 'mic') {
+      final nonce = msg['nonce'];
+      if (nonce is! int || !_eligible(p) || (_reserved && _leaseOwner != p))
+        return;
+      _leaseOwner = p;
+      _leaseAge
+        ..reset()
+        ..start();
+      _server?.send(id, {
+        'micGrant': nonce,
+        'session': _session,
+        'epoch': _epoch,
+      });
+      return;
+    }
     if (msg['type'] == 'accept' && p.shared && _role(p) != null) {
       p.accepted = _role(p);
       _changed();
@@ -404,6 +444,7 @@ class LanController extends ChangeNotifier {
         'ready': p.ready,
         'hybrid': hybrid,
         'handoff': handoff,
+        if (_eligible(p)) 'judgeWords': f!.judgeWords,
         'role': role == null
             ? null
             : _actor(p)

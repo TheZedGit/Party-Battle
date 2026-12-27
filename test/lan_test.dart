@@ -16,7 +16,9 @@ void main() {
       final frame = LanFrame(
         child: const SizedBox(),
         game: 'Wordplay',
-        phase: 'Αρχή',
+        phase: 'playing',
+        seconds: 30,
+        judgeWords: const ['στόχος', 'λέξη'],
         teams: const ['Α', 'Β'],
         scores: const [0, 0],
         active: 0,
@@ -52,6 +54,7 @@ void main() {
         'epoch': hand['epoch'],
       });
       final live = await next((s) => s['secret'] == 'κρυφό');
+      expect(live.containsKey('judgeWords'), isFalse);
       final act = {
         'type': 'act',
         'session': live['session'],
@@ -79,6 +82,7 @@ void main() {
       );
       expect(request['role'], 'judge');
       expect(request['secret'], isNull);
+      expect(request.containsKey('judgeWords'), isFalse);
       second.send({
         'type': 'accept',
         'session': request['session'],
@@ -88,6 +92,20 @@ void main() {
         (s) => s['secret'] != null,
       );
       expect(accepted['secret'], 'κριτής');
+      expect(accepted['judgeWords'], ['στόχος', 'λέξη']);
+      Map<String, dynamic> requestMic(Map<String, dynamic> state, int token) =>
+          {
+            'type': 'mic',
+            'session': state['session'],
+            'epoch': state['epoch'],
+            'nonce': token,
+          };
+      client.send(requestMic(accepted, 1));
+      second.send(requestMic(accepted, 2));
+      final grant = await other.stream.firstWhere((s) => s['micGrant'] == 2);
+      expect(grant['epoch'], accepted['epoch']);
+      expect(grant.containsKey('secret'), isFalse);
+      expect(host.localJudgeAllowed, isFalse);
       expect((await next((s) => s['role'] == 'actor'))['secret'], 'κρυφό');
       host.kick(host.peers.keys.last);
       host.publish(owner, frame);
@@ -96,6 +114,8 @@ void main() {
       final judge = await next((s) => s['team'] == 1 && s['ready'] == true);
       expect(judge['secret'], 'κριτής');
       expect(judge['actions'], isEmpty);
+      client.send(requestMic(judge, 3));
+      expect((await next((s) => s['team'] == 1))['micGrant'], isNull);
       host.clear(owner);
       expect((await next((s) => s['phase'] == 'Αναμονή'))['secret'], isNull);
     },

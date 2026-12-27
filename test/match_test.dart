@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'dart:async';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:party_battle/main.dart';
@@ -17,6 +19,13 @@ void main() {
       );
       final game = MatchGame(deck, deck.categories.take(3).toSet(), 'Standard');
       bool done = false;
+      const channel = MethodChannel('party_battle/judge');
+      final messenger = t.binding.defaultBinaryMessenger;
+      final calls = <MethodCall>[];
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        calls.add(call);
+        return true;
+      });
       await t.pumpWidget(
         MaterialApp(
           home: TableGame(
@@ -48,12 +57,41 @@ void main() {
         await t.pump();
         await t.pump(const Duration(seconds: 2));
         expect(game.current, isNull);
+        expect(find.text('Smart Judge'), findsNothing);
         await t.pump(const Duration(seconds: 1));
         expect(find.text(game.current!.target), findsOneWidget);
+        expect(find.text('Smart Judge'), findsOneWidget);
+        if (i == 0) {
+          expect(calls, isEmpty);
+          final card = game.current!;
+          await tap('Έναρξη μικροφώνου');
+          expect(calls.single.method, 'start');
+          final done = Completer<void>();
+          messenger.handlePlatformMessage(
+            channel.name,
+            const StandardMethodCodec().encodeMethodCall(
+              MethodCall('text', {
+                'id': calls.single.arguments['id'],
+                'text': card.forbidden.first,
+              }),
+            ),
+            (_) => done.complete(),
+          );
+          await done.future;
+          await t.pump();
+          expect(
+            find.text('Εντοπίστηκε: ${card.forbidden.first}'),
+            findsOneWidget,
+          );
+          expect(game.current, same(card));
+          expect(game.points, 0);
+          expect(game.entries, isEmpty);
+        }
         await t.tap(find.text('Σωστό'));
         await t.tap(find.text('Σωστό'));
         await t.pump();
         expect(game.points, 2);
+        expect(calls.last.method, 'stop');
         for (int j = 0; j < 3; j++) {
           await t.tap(find.text(j < 2 ? 'Πάσο' : 'Πάσο −3″'));
           await t.pump();
@@ -62,6 +100,7 @@ void main() {
         await t.pump(const Duration(seconds: 57));
         await t.pumpAndSettle();
         expect(find.text('Ανασκόπηση'), findsOneWidget);
+        expect(find.text('Smart Judge'), findsNothing);
         await tap('Κλείδωμα σκορ');
         await t.pumpAndSettle();
       }
