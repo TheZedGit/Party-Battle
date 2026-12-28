@@ -83,22 +83,53 @@ jobs:
           set -euo pipefail
           image='system-images;android-35;google_apis;x86_64'
           sdk_tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          emulator="$ANDROID_HOME/emulator/emulator"
+          avd='party-battle-upgrade'
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           "$sdk_tools/sdkmanager" emulator platform-tools "$image"
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          printf 'no\n' | "$sdk_tools/avdmanager" create avd --name party-battle-upgrade --package "$image"
+          "$sdk_tools/avdmanager" create avd --force --name "$avd" --package "$image" \
+            --device pixel_5 --path "$ANDROID_AVD_HOME/$avd.avd" <<<no
+          for directory in "$ANDROID_AVD_HOME" "${ANDROID_USER_HOME:-$HOME/.android}/avd" \
+            "${ANDROID_EMULATOR_HOME:-$HOME/.android}/avd" "${ANDROID_SDK_HOME:-$HOME}/.android/avd" "$HOME/.android/avd"; do
+            if [[ -s "$directory/$avd.ini" ]]; then
+              export ANDROID_AVD_HOME="$directory"
+              break
+            fi
+          done
+          if [[ ! -s "$ANDROID_AVD_HOME/$avd.ini" ]] || ! "$emulator" -list-avds | grep -Fx -- "$avd"; then
+            echo "Android virtual device $avd is unavailable." >&2
+            exit 1
+          fi
           if command -v setfacl >/dev/null; then
             sudo setfacl -m "u:$(id -un):rw" /dev/kvm
           else
             sudo chown "$(id -u)" /dev/kvm
             sudo chmod u+rw /dev/kvm
           fi
-          nohup "$ANDROID_HOME/emulator/emulator" -avd party-battle-upgrade -accel on \
-            -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect \
+          nohup "$emulator" -avd "$avd" -accel on \
+            -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader \
             </dev/null >"$RUNNER_TEMP/emulator.log" 2>&1 &
+          emulator_pid=$!
           trap 'cat "$RUNNER_TEMP/emulator.log"' ERR
-          timeout 300 adb wait-for-device
-          timeout 300 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
-          adb shell input keyevent 82
+          boot_deadline=$((SECONDS + 300))
+          while (( SECONDS < boot_deadline )); do
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then
+              echo 'Android emulator exited during boot.' >&2
+              cat "$RUNNER_TEMP/emulator.log" >&2
+              exit 1
+            fi
+            if boot_status=$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') &&
+              [[ "$boot_status" == 1 ]]; then
+              adb shell input keyevent 82
+              exit 0
+            fi
+            sleep 2
+          done
+          echo 'Android emulator did not finish booting within five minutes.' >&2
+          cat "$RUNNER_TEMP/emulator.log" >&2
+          exit 1
 
       - name: Test the Android upgrade
         run: |

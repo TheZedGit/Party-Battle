@@ -92,7 +92,12 @@ test('requires both APKs to carry the pinned signer, package and expected versio
 test('emulator boot installs platform-tools and makes the SDK adb available', () => {
   const script = stepScript('Boot the Android 35 emulator');
   assert.match(script, /sdkmanager" emulator platform-tools "\$image"/);
-  assert.match(script, /export PATH="\$ANDROID_HOME\/platform-tools:\$PATH"[\s\S]*adb wait-for-device/);
+  assert.match(script, /export PATH="\$ANDROID_HOME\/platform-tools:\$PATH"[\s\S]*adb shell getprop sys.boot_completed/);
+  assert.match(script, /export ANDROID_AVD_HOME="\$RUNNER_TEMP\/avd"\s+mkdir -p "\$ANDROID_AVD_HOME"/);
+  assert.match(script, /create avd --force[\s\S]*--device pixel_5 --path "\$ANDROID_AVD_HOME\/\$avd\.avd" <<<no/);
+  assert.match(script, /\[\[ -s "\$directory\/\$avd\.ini" \]\]; then\s+export ANDROID_AVD_HOME="\$directory"/);
+  assert.match(script, /"\$emulator" -list-avds[\s\S]*nohup "\$emulator" -avd "\$avd"[\s\S]*-gpu swiftshader\s/);
+  assert.match(script, /kill -0 "\$emulator_pid"[\s\S]*exit 1[\s\S]*getprop sys.boot_completed/);
   const result = spawnSync(bash, ['--noprofile', '--norc', '-n'], {
     input: script,
     encoding: 'utf8',
