@@ -86,3 +86,16 @@ credentials.json
 service-account*.json
 *.sqlite
 *.sqlite-*
+/.cursor/
+/.local/
+*.kdbx
+*.keychain*
+*.backup
+*.bak
+*.log
+*.docx
+*.xlsx
+*.pptx
+*.pages
+*.rtf
+*.pdf
