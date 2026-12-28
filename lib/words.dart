@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'hub.dart' show SessionTable;
+import 'judge.dart';
 import 'lan/bridge.dart';
 import 'session.dart';
 import 'settings.dart';
@@ -97,6 +98,8 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
   String player(int team) =>
       s.players[team][(rush ? round : round ~/ 2) % s.players[team].length];
   final marks = <String>[];
+  final previousWords = <String>{};
+  String? heardWord;
   final awarded = <bool>[];
   final approvals = <int>{};
   final revealed = <int, int>{};
@@ -173,6 +176,8 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
 
   void mark(String result) {
     stopClock();
+    if (heardWord case final word?) previousWords.add(word);
+    heardWord = null;
     marks.add(result);
     awarded.add(result == 'Σωστό');
     final cue = switch (result) {
@@ -194,8 +199,9 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
     accept(() => phase = stealing ? _Phase.review : _Phase.steal);
   }
 
-  void openInput() {
+  void openInput([String? candidate]) {
     if (phase != _Phase.live) return;
+    if (candidate != null) input.text = candidate;
     stopClock();
     accept(() => phase = _Phase.type);
   }
@@ -272,6 +278,8 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
       phase = _Phase.ready;
       approvals.clear();
       marks.clear();
+      previousWords.clear();
+      heardWord = null;
       awarded.clear();
       revealed.clear();
       feedback = '';
@@ -493,7 +501,9 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
                 .every((c) => eligibleSurvey(c, s.profile)))) {
       return Center(child: note('Δεν υπάρχουν τέσσερις κατάλληλες κάρτες.'));
     }
-    final paused = !TickerMode.valuesOf(context).enabled;
+    final paused =
+        !TickerMode.valuesOf(context).enabled ||
+        ModalRoute.isCurrentOf(context) == false;
     final live = !paused && phase == _Phase.live;
     final steal = !paused && phase == _Phase.steal;
     final reviewing = !paused && phase == _Phase.review;
@@ -505,6 +515,35 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
       _ => active,
     };
     final word = marks.length;
+    final duel = round;
+    final judgePanel = live && lan.hostJudgeAllowed
+        ? JudgePanel(
+            game: s.game,
+            card: '$round:$word:${revealed.length}:$stealing',
+            words: rush
+                ? [
+                    switch (s.profile) {
+                      'Standard' => '5',
+                      'Competitive' => '7',
+                      _ => '0',
+                    },
+                    ...?(card['examples'] as List?)?.cast<String>(),
+                  ]
+                : const [],
+            seconds: seconds,
+            previous: Set.of(previousWords),
+            onWord: rush
+                ? (candidate) {
+                    if (round == duel &&
+                        marks.length == word &&
+                        phase == _Phase.live) {
+                      heardWord = candidate;
+                    }
+                  }
+                : null,
+            onCandidate: rush ? null : openInput,
+          )
+        : null;
     return LanFrame(
       game: s.game,
       phase: phase.name,
@@ -548,11 +587,11 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
         if (reviewing && (!edited || approvals.length == 2))
           'Κλείδωμα σκορ': lock,
       },
-      child: buildBoard(),
+      child: buildBoard(judgePanel),
     );
   }
 
-  Widget buildBoard() => Center(
+  Widget buildBoard(Widget? judgePanel) => Center(
     child: SingleChildScrollView(
       key: ValueKey((round, phase)),
       padding: const EdgeInsets.all(16),
@@ -565,6 +604,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: child,
             ),
+          if (judgePanel != null) judgePanel,
         ],
       ),
     ),

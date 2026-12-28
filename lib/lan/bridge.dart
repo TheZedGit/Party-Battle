@@ -89,7 +89,14 @@ class _FrameState extends State<LanFrame> with WidgetsBindingObserver {
 }
 
 class Peer {
-  Peer(this.name, this.code, this.heartbeat, this.lastSeen);
+  Peer(
+    this.name,
+    this.code,
+    this.heartbeat,
+    this.lastSeen, {
+    this.judgeV2 = false,
+  });
+  final bool judgeV2;
   final String name, code;
   final bool heartbeat;
   int lastSeen, lastPing = 0, ping = 0;
@@ -153,13 +160,21 @@ class LanController extends ChangeNotifier {
   bool get _reserved =>
       _leaseAge.isRunning && _leaseAge.elapsedMilliseconds < 4000;
   bool get localJudgeAllowed => !hosting && !_reserved;
+  // Host-only modes keep concealed answers and ephemeral word history local.
+  // Wait for any previous remote grant to expire, including on disconnect.
+  bool get hostJudgeAllowed => !_reserved;
 
   bool _eligible(Peer p) {
     final f = _frame;
     final role = _role(p);
-    return f != null &&
-        f.game == 'Wordplay' &&
-        f.phase == 'playing' &&
+    if (f == null) return false;
+    final supported = switch ((f.game, f.phase)) {
+      ('Wordplay', 'playing') => true,
+      ('Head Guess' || 'Ten Seconds' || 'Charades', 'live') ||
+      ('Rapid Quiz', 'answer') => p.judgeV2,
+      _ => false,
+    };
+    return supported &&
         (f.seconds ?? 0) > 0 &&
         f.judgeWords != null &&
         f.judgeSecret != null &&
@@ -448,6 +463,7 @@ class LanController extends ChangeNotifier {
         _random.nextInt(1000000).toString().padLeft(6, '0'),
         msg['heartbeat'] == true,
         _clock.elapsedMilliseconds,
+        judgeV2: msg['judgeVersion'] == 2,
       );
       _changed();
       return;

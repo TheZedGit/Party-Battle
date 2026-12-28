@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'hub.dart' show SessionTable;
+import 'judge.dart';
 import 'lan/bridge.dart';
 import 'session.dart';
 import 'settings.dart';
@@ -353,7 +354,9 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
 
   @override
   Widget build(BuildContext context) {
-    final paused = !TickerMode.valuesOf(context).enabled;
+    final paused =
+        !TickerMode.valuesOf(context).enabled ||
+        ModalRoute.isCurrentOf(context) == false;
     final live = !paused && phase == _Stage.live;
     final reading = !paused && phase == _Stage.reading;
     final offer = !paused && phase == _Stage.rebound;
@@ -369,6 +372,17 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
         : null;
     final publicPrompt = ten && (live || offer)
         ? card['prompt'] as String
+        : null;
+    final judgeWords = live
+        ? switch (s.game) {
+            'Head Guess' => <String>[
+              card['target'] as String,
+              ...?((card['aliases'] as List?)?.cast<String>()),
+            ],
+            'Ten Seconds' =>
+              (card['examples'] as List?)?.cast<String>() ?? const <String>[],
+            _ => const <String>[],
+          }
         : null;
     final drawVersion = draw;
     void choose(String result) {
@@ -402,6 +416,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
         _ when head && live => card['target'] as String,
         _ => action,
       },
+      judgeWords: judgeWords,
       paused: paused,
       onDisconnect: () => SessionTable.pauseOf(context),
       actions: {
@@ -426,11 +441,20 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
         if (review && (changes.isEmpty || approved.length == 2))
           'Κλείδωμα σκορ': lock,
       },
-      child: buildBoard(),
+      child: buildBoard(
+        judgeWords != null && lan.localJudgeAllowed
+            ? JudgePanel(
+                game: s.game,
+                card: '$turn:$draw:$rebound',
+                words: judgeWords,
+                seconds: seconds,
+              )
+            : null,
+      ),
     );
   }
 
-  Widget buildBoard() => Center(
+  Widget buildBoard(Widget? judgePanel) => Center(
     child: SingleChildScrollView(
       key: ValueKey(phase),
       padding: const EdgeInsets.all(16),
@@ -442,6 +466,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: child,
             ),
+          if (judgePanel != null) judgePanel,
         ],
       ),
     ),

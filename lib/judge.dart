@@ -4,6 +4,8 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'judge_rules.dart';
+
 enum _MicState { idle, starting, listening, unavailable }
 
 class JudgePanel extends StatefulWidget {
@@ -13,12 +15,20 @@ class JudgePanel extends StatefulWidget {
     required this.words,
     required this.seconds,
     this.leaseRemaining,
+    this.game = 'Wordplay',
+    this.onCandidate,
+    this.previous,
+    this.onWord,
   });
 
   final String card;
   final List<String> words;
   final int seconds;
   final Duration Function()? leaseRemaining;
+  final String game;
+  final ValueChanged<String>? onCandidate;
+  final Set<String>? previous;
+  final ValueChanged<String>? onWord;
 
   @override
   State<JudgePanel> createState() => _JudgePanelState();
@@ -30,39 +40,19 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
   static Future<bool>? _teardown;
   static String? _stoppingId;
   static _JudgePanelState? _owner;
+  static final _letter = RegExp(r'\p{L}', unicode: true);
 
   _MicState _mic = _MicState.idle;
   String? _id;
   String? _match;
+  bool _speechDetected = false;
+  String? _candidate;
+  String? _confirmedCandidate;
+  final _previousExamples = <String>{};
+  Set<String> _activeExamples = {};
   Timer? _deadline;
   Timer? _leaseDeadline;
   bool _requestedNativeStart = false;
-
-  static final _greekAccents = <String, String>{
-    'ά': 'α',
-    'έ': 'ε',
-    'ή': 'η',
-    'ί': 'ι',
-    'ϊ': 'ι',
-    'ΐ': 'ι',
-    'ό': 'ο',
-    'ύ': 'υ',
-    'ϋ': 'υ',
-    'ΰ': 'υ',
-    'ώ': 'ω',
-    'ς': 'σ',
-  };
-  static final _marks = RegExp(r'\p{M}+', unicode: true);
-  static final _delimiters = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
-
-  static String _normalize(String input) => input
-      .toLowerCase()
-      .replaceAll(_marks, '')
-      .split('')
-      .map((letter) => _greekAccents[letter] ?? letter)
-      .join()
-      .replaceAll(_delimiters, ' ')
-      .trim();
 
   @override
   void initState() {
@@ -73,23 +63,77 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
   static Future<dynamic> _onNativeCall(MethodCall call) async {
     final owner = _owner;
     final args = call.arguments;
-    if (owner == null || args is! Map || args['id'] != owner._id) return;
+    if (owner == null ||
+        owner._id == null ||
+        args is! Map ||
+        args['id'] != owner._id) {
+      return;
+    }
     if (call.method == 'ended') {
       owner._stop(unavailable: owner._mic == _MicState.starting);
       return;
     }
     final text = args['text'];
-    if (call.method != 'text' || text is! String || owner._match != null) {
-      return;
+    if (call.method == 'text' &&
+        text is String &&
+        owner._availableMillis() > 0) {
+      owner._acceptText(text);
     }
-    final normalized = ' ${_normalize(text)} ';
-    for (final word in owner.widget.words) {
-      final candidate = _normalize(word);
-      if (candidate.isNotEmpty && normalized.contains(' $candidate ')) {
-        owner.setState(() => owner._match = word);
-        break;
-      }
+  }
+
+  void _acceptText(String text) {
+    final normalized = normalizeSpeech(text);
+    switch (widget.game) {
+      case 'Wordplay':
+        if (_match != null) return;
+        final matches = matchingSpeechExamples(text, widget.words);
+        for (final word in widget.words) {
+          if (matches.contains(normalizeSpeech(word))) {
+            setState(() => _match = word);
+            return;
+          }
+        }
+      case 'Head Guess':
+        _updateDetected(matchingSpeechExamples(text, widget.words).isNotEmpty);
+      case 'Rapid Quiz':
+        _updateDetected(matchesQuizAnswer(text, widget.words));
+      case 'Ten Seconds':
+        // Partial results replace one another within each native session.
+        // Keep only its latest hypothesis when the microphone stops.
+        setState(
+          () => _activeExamples = countableSpeechExamples(text, widget.words),
+        );
+      case 'Charades':
+        if (!_speechDetected && normalized.isNotEmpty) {
+          setState(() => _speechDetected = true);
+        }
+      case 'Word Rush':
+        if (normalized.isEmpty) return;
+        final word = latestRushCandidate(normalized, widget.words.skip(1));
+        if (word == _candidate) return;
+        setState(() => _candidate = word);
+        widget.onWord?.call(word);
+      case 'Popular Answer':
+        if (normalized.isEmpty || normalized == _confirmedCandidate) {
+          if (_candidate != null) setState(() => _candidate = null);
+          return;
+        }
+        setState(() => _candidate = text.trim());
     }
+  }
+
+  void _updateDetected(bool detected) {
+    if (_speechDetected != detected) setState(() => _speechDetected = detected);
+  }
+
+  void _confirmCandidate() {
+    final candidate = _candidate;
+    if (candidate == null || widget.onCandidate == null) return;
+    setState(() {
+      _confirmedCandidate = normalizeSpeech(candidate);
+      _candidate = null;
+    });
+    widget.onCandidate!(candidate);
   }
 
   Future<bool> _invoke(String method, String id, [int? ms]) async {
@@ -134,6 +178,9 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
     _channel.setMethodCallHandler(_onNativeCall);
     setState(() {
       _match = null;
+      _speechDetected = false;
+      _candidate = null;
+      _confirmedCandidate = null;
       _mic = _MicState.starting;
     });
     final pendingTeardown = _teardown;
@@ -191,6 +238,8 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
     if (_owner == this) _owner = null;
     _deadline?.cancel();
     _leaseDeadline?.cancel();
+    _previousExamples.addAll(_activeExamples);
+    _activeExamples = {};
     if (id != null && _requestedNativeStart && !nativeAlreadyStopped) {
       unawaited(_stopNative(id));
     }
@@ -205,8 +254,13 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
   @override
   void didUpdateWidget(covariant JudgePanel oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.card != widget.card) {
+    if (oldWidget.card != widget.card || oldWidget.game != widget.game) {
       _match = null;
+      _speechDetected = false;
+      _candidate = null;
+      _confirmedCandidate = null;
+      _previousExamples.clear();
+      _activeExamples = {};
       _stop();
       return;
     }
@@ -228,7 +282,11 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed && _id != null) _stop();
+    if (state == AppLifecycleState.resumed) return;
+    if (widget.game == 'Popular Answer' && _candidate != null) {
+      setState(() => _candidate = null);
+    }
+    if (_id != null) _stop();
   }
 
   @override
@@ -236,6 +294,56 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _stop(disposing: true);
     super.dispose();
+  }
+
+  List<Widget> _hints() {
+    switch (widget.game) {
+      case 'Head Guess':
+        return [if (_speechDetected) const Text('Αναγνωρίστηκε η λέξη.')];
+      case 'Rapid Quiz':
+        return [
+          if (_speechDetected) const Text('Αναγνωρίστηκε αποδεκτή απάντηση.'),
+        ];
+      case 'Ten Seconds':
+        final count = _previousExamples.union(_activeExamples).length;
+        return [
+          Text('Γνωστά παραδείγματα: $count'),
+          const Text('Η αναγνώριση καλύπτει μόνο τα παραδείγματα της κάρτας.'),
+        ];
+      case 'Charades':
+        return [if (_speechDetected) const Text('Ανιχνεύτηκε ομιλία.')];
+      case 'Word Rush':
+        final minimum = int.tryParse(widget.words.firstOrNull ?? '');
+        final word = _candidate;
+        final length = word == null ? 0 : _letter.allMatches(word).length;
+        final isExample =
+            word != null &&
+            widget.words.skip(1).map(normalizeSpeech).contains(word);
+        return [
+          if (minimum != null && minimum > 0)
+            Text('Ελάχιστο μήκος: $minimum γράμματα'),
+          if (word != null)
+            Text(
+              [
+                if (minimum != null && length < minimum) 'Μικρό μήκος',
+                if (widget.previous?.contains(word) ?? false) 'Επανάληψη',
+                isExample ? 'Γνωστό παράδειγμα' : 'Εκτός γνωστών παραδειγμάτων',
+              ].join(' · '),
+            ),
+        ];
+      case 'Popular Answer':
+        return [
+          if (_candidate case final candidate?) ...[
+            Text(candidate, maxLines: 2, overflow: TextOverflow.ellipsis),
+            TextButton(
+              onPressed: widget.onCandidate == null ? null : _confirmCandidate,
+              child: const Text('Χρήση πρότασης'),
+            ),
+          ],
+        ];
+      default:
+        return [if (_match case final word?) Text('Εντοπίστηκε: $word')];
+    }
   }
 
   @override
@@ -267,7 +375,7 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
       ),
       if (_mic == _MicState.unavailable)
         const Text('Χειροκίνητος έλεγχος: το μικρόφωνο δεν είναι διαθέσιμο.'),
-      if (_match case final word?) Text('Εντοπίστηκε: $word'),
+      ..._hints(),
     ],
   );
 }

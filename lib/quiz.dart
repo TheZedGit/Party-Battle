@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'hub.dart' show SessionTable;
+import 'judge.dart';
 import 'lan/bridge.dart';
 import 'session.dart';
 import 'settings.dart';
@@ -275,7 +276,9 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
   );
   @override
   Widget build(BuildContext context) {
-    final paused = !TickerMode.valuesOf(context).enabled;
+    final paused =
+        !TickerMode.valuesOf(context).enabled ||
+        ModalRoute.isCurrentOf(context) == false;
     final answering = !paused && phase == _Step.answer;
     final reading = !paused && phase == _Step.read;
     final buzzing = !paused && phase == _Step.buzz;
@@ -285,6 +288,12 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
     final active = phase == _Step.done || phase == _Step.buzz
         ? null
         : fastest ?? team;
+    final judgeWords = answering && !rank
+        ? <String>[
+            card['answer'] as String,
+            ...?((card['aliases'] as List?)?.cast<String>()),
+          ]
+        : null;
     final version = orderVersion;
     void reorder(int from, int to) {
       if (version == orderVersion) move(from, to);
@@ -329,6 +338,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
           "${card['prompt']}\nΑπάντηση • $acceptedAnswer",
         _ => null,
       },
+      judgeWords: buzzer ? null : judgeWords,
       paused: paused,
       onDisconnect: () => SessionTable.pauseOf(context),
       buzz: buzzing ? answer : null,
@@ -360,11 +370,21 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
           'Αλλαγή απόφασης': () => accept(() => phase = _Step.judge),
         if (reviewing && canLock) 'Κλείδωμα': lock,
       },
-      child: buildBoard(),
+      child: buildBoard(
+        judgeWords != null &&
+                (buzzer ? lan.hostJudgeAllowed : lan.localJudgeAllowed)
+            ? JudgePanel(
+                game: s.game,
+                card: '$index:$fastest',
+                words: judgeWords,
+                seconds: seconds,
+              )
+            : null,
+      ),
     );
   }
 
-  Widget buildBoard() {
+  Widget buildBoard(Widget? judgePanel) {
     if (phase == _Step.countdown)
       return Center(
         child: Text(
@@ -501,6 +521,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
                 button(rank ? 'Υποβολή' : 'Απάντησαν', () => submit()),
                 if (!rank)
                   TextButton(onPressed: pass, child: const Text('Πάσο')),
+                if (judgePanel != null) judgePanel,
               ],
             ),
           ),

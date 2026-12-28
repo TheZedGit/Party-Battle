@@ -512,7 +512,12 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
       );
       if (mounted && _client == client) {
         _expectSignal();
-        client.send({'type': 'join', 'name': name, 'heartbeat': true});
+        client.send({
+          'type': 'join',
+          'name': name,
+          'heartbeat': true,
+          'judgeVersion': 2,
+        });
       }
     } catch (_) {
       if (mounted && _client == client) {
@@ -701,11 +706,12 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
           ),
         if (state['judgeWords'] case final List words
             when _mic.valid &&
-                words.isNotEmpty &&
+                state['game'] is String &&
                 words.every((w) => w is String) &&
                 state['seconds'] is int)
           JudgePanel(
-            card: words.first as String,
+            game: state['game'] as String,
+            card: "${state['session']}:${state['epoch']}",
             words: words.cast<String>(),
             seconds: state['seconds'] as int,
             leaseRemaining: _mic.remaining,
