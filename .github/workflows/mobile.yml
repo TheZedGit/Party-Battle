@@ -202,13 +202,22 @@ jobs:
           device=$(xcrun simctl list devices available --json | python3 -c '
           import json, sys
           devices = json.load(sys.stdin)["devices"]
-          print(next(d["udid"] for runtime, items in devices.items()
-                     if ".iOS-" in runtime for d in items if d["name"].startswith("iPhone")))
+          runtimes = sorted((r for r in devices if ".iOS-" in r),
+                            key=lambda r: tuple(map(int, r.split(".iOS-")[1].split("-"))),
+                            reverse=True)
+          print(next(d["udid"] for runtime in runtimes for d in devices[runtime]
+                     if d["name"].startswith("iPhone")))
           ')
           xcrun simctl bootstatus "$device" -b
           echo "device=$device" >> "$GITHUB_OUTPUT"
-      - name: Verify native SQLite recovery on an iPhone simulator
+      - name: Verify recovery, preferences and native effects on iPhone
         timeout-minutes: 25
         env:
           DEVICE: ${{ steps.simulator.outputs.device }}
-        run: flutter test -d "$DEVICE" integration_test/mobile_recovery_test.dart
+        run: |
+          set -euo pipefail
+          xcrun simctl getenv "$DEVICE" SIMULATOR_RUNTIME_VERSION
+          flutter test -d "$DEVICE" integration_test/mobile_recovery_test.dart --reporter expanded -v 2>&1 |
+            awk '/Xcode build|[Ss]ervice protocol|VM [Ss]ervice|simctl launch|[Ff]ailed|[Ee]rror:|Exception|Native private|Native feedback|tests passed|test passed|[Ww]aiting for|Lost connection|[Cc]rash|[Tt]imed out/ {
+              if (length($0) < 500) { print; fflush() }
+            }'

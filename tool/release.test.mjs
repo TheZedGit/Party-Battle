@@ -86,6 +86,9 @@ test('iOS remains a manually dispatched unsigned build with simulator recovery c
   assert.match(ios, /if: github\.event_name == 'workflow_dispatch'/);
   assert.match(ios, /flutter build ios --release --no-codesign/);
   assert.match(ios, /integration_test\/mobile_recovery_test\.dart/);
+  assert.match(ios, /reverse=True/);
+  assert.match(ios, /set -euo pipefail\s+xcrun simctl getenv/);
+  assert.match(ios, /--reporter expanded -v/);
 });
 
 function findBash() {
