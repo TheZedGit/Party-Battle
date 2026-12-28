@@ -83,7 +83,8 @@ jobs:
           set -euo pipefail
           image='system-images;android-35;google_apis;x86_64'
           sdk_tools="$ANDROID_HOME/cmdline-tools/latest/bin"
-          "$sdk_tools/sdkmanager" emulator "$image"
+          "$sdk_tools/sdkmanager" emulator platform-tools "$image"
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
           printf 'no\n' | "$sdk_tools/avdmanager" create avd --name party-battle-upgrade --package "$image"
           if command -v setfacl >/dev/null; then
             sudo setfacl -m "u:$(id -un):rw" /dev/kvm
@@ -102,6 +103,7 @@ jobs:
       - name: Test the Android upgrade
         run: |
           set -euo pipefail
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
           installed_uid() {
             adb shell pm list packages -U "$APP_ID" | tr -d '\r' |
               awk -v package="package:$APP_ID" '$1 == package && $2 ~ /^uid:[0-9]+$/ { sub(/^uid:/, "", $2); print $2 }'
@@ -117,10 +119,15 @@ jobs:
           }
           verify_launch() {
             adb shell am force-stop "$APP_ID"
-            adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1
+            if ! adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1; then
+              echo "Could not launch $APP_ID." >&2
+              report_visible_app_text
+              exit 1
+            fi
             sleep 3
             if ! adb shell pidof "$APP_ID"; then
               echo "Could not keep $APP_ID running after launch." >&2
+              report_visible_app_text
               exit 1
             fi
           }
@@ -161,6 +168,21 @@ jobs:
               return False
 
           nodes = [node for node in root.iter("node") if node.get("package") == package]
+          if action == "visible":
+              labels = {}
+              for node in nodes:
+                  if (not bounds(node) or node.get("password") == "true"
+                          or node.get("class", "").endswith("EditText")):
+                      continue
+                  for key in ("text", "content-desc"):
+                      label = " ".join("".join(
+                          char if char.isprintable() else " " for char in node.get(key, "")
+                      ).split())[:120]
+                      if label:
+                          labels[label] = None
+              for label in list(labels)[:20]:
+                  print("  " + label)
+              sys.exit(0)
           for node in nodes:
               area = bounds(node)
               if not area or not matches(node):
@@ -189,6 +211,11 @@ jobs:
           sys.exit(1)
           ' "$APP_ID" "$@"
           }
+          report_visible_app_text() {
+            echo 'Visible app labels at failure, if available:' >&2
+            timeout 10 adb exec-out uiautomator dump /dev/tty 2>/dev/null |
+              find_ui_node visible '' '' >&2 || true
+          }
           ui() {
             local action="$1" label="$2" attempt result command x y end_x end_y scroll
             for attempt in {1..12}; do
@@ -208,6 +235,7 @@ jobs:
               sleep 1
             done
             echo "Could not $action '$label' in $APP_ID." >&2
+            report_visible_app_text
             exit 1
           }
           adb install "$RUNNER_TEMP/older.apk"

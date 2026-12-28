@@ -89,9 +89,12 @@ test('requires both APKs to carry the pinned signer, package and expected versio
   }
 });
 
-test('emulator boot step parses as Bash', () => {
+test('emulator boot installs platform-tools and makes the SDK adb available', () => {
+  const script = stepScript('Boot the Android 35 emulator');
+  assert.match(script, /sdkmanager" emulator platform-tools "\$image"/);
+  assert.match(script, /export PATH="\$ANDROID_HOME\/platform-tools:\$PATH"[\s\S]*adb wait-for-device/);
   const result = spawnSync(bash, ['--noprofile', '--norc', '-n'], {
-    input: stepScript('Boot the Android 35 emulator'),
+    input: script,
     encoding: 'utf8',
   });
   assert.ifError(result.error);
@@ -109,6 +112,7 @@ ui_button() {
   printf '<node package="gr.partybattle.app" clickable="true" enabled="true" bounds="[0,%s][100,%s]"><node package="gr.partybattle.app" content-desc="%s" bounds="[0,%s][100,%s]" /></node>' "$1" "$(($1 + 20))" "$2" "$1" "$(($1 + 20))"
 }
 adb() {
+  [[ $PATH == "$ANDROID_HOME/platform-tools:"* ]] || return 98
   case "$*" in
     "install /tmp/older.apk") version=42; saved=0; scrolled=0; retry_waited=0; printf 'installed older\\n' ;;
     "install -r /tmp/newer.apk")
@@ -149,7 +153,7 @@ adb() {
         handoff)
           title='Rapid Quiz'
           if [[ $version == 43 && \${WRONG_GAME:-0} == 1 ]]; then title='Rank It'; fi
-          ui_xml "<node package=\\"gr.partybattle.app\\" text=\\"$title\\" bounds=\\"[0,0][100,30]\\" />$(ui_button 100 'Έτοιμοι')" ;;
+          ui_xml "<node package=\\"gr.partybattle.app\\" text=\\"$title\\" bounds=\\"[0,0][100,30]\\" />$(ui_button 100 'Έτοιμοι')<node package=\\"other.app\\" text=\\"outside app\\" bounds=\\"[0,0][100,30]\\" /><node package=\\"gr.partybattle.app\\" class=\\"android.widget.EditText\\" text=\\"editable text\\" bounds=\\"[0,0][100,30]\\" /><node package=\\"gr.partybattle.app\\" password=\\"true\\" text=\\"password text\\" bounds=\\"[0,0][100,30]\\" />" ;;
         ready) ui_xml "$(ui_button 120 'Έναρξη')" ;;
         *) return 99 ;;
       esac ;;
@@ -179,6 +183,10 @@ test('fails when either APK loses the save or the upgrade resumes a different ga
     const result = run('Test the Android upgrade', env, emulatorFixture);
     assert.equal(result.status, 1, `Accepted ${JSON.stringify(env)}: ${result.stderr}`);
     assert.match(result.stderr, message);
+    if (env.WRONG_GAME) {
+      assert.match(result.stderr, /^  Rank It$/m);
+      assert.doesNotMatch(result.stderr, /outside app|editable text|password text|<hierarchy/);
+    }
   }
 });
 
