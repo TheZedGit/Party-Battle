@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { createHash, X509Certificate } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -51,7 +51,7 @@ test('only the isolated main-push signing job can read the Android signing secre
   assert.match(sign, /--ks-key-alias partybattle/);
   assert.match(sign, /--ks-pass env:KS_PASSWORD/);
   assert.match(sign, /--key-pass env:KS_PASSWORD/);
-  assert.match(sign, /apksigner" verify --print-certs/);
+  assert.match(sign, /apksigner" verify --print-certs-pem/);
   assert.match(sign, /CERT_PIN/);
   assert.match(sign, /gr\.partybattle\.app/);
   assert.match(sign, /versionCode/);
@@ -88,10 +88,64 @@ test('iOS remains a manually dispatched unsigned build with simulator recovery c
   assert.match(ios, /integration_test\/mobile_recovery_test\.dart/);
 });
 
-test('publication validates the assets and skips an already published higher run', (context) => {
+function findBash() {
   const bashCandidates = process.platform === 'win32'
     ? ['C:/Program Files/Git/bin/bash.exe', 'bash'] : ['bash'];
-  const bash = bashCandidates.find((candidate) => spawnSync(candidate, ['--version']).status === 0);
+  return bashCandidates.find((candidate) => spawnSync(candidate, ['--version']).status === 0);
+}
+
+test('signing verifies the DER fingerprint and rejects ambiguous or invalid signatures', (context) => {
+  const bash = findBash();
+  if (!bash && process.platform === 'win32') {
+    context.skip('Git Bash is unavailable');
+    return;
+  }
+  assert.ok(bash);
+  const shell = ['--noprofile', '--norc', '-e', '-o', 'pipefail', '-s'];
+  const generated = spawnSync(bash, shell, {
+    encoding: 'utf8',
+    input: 'openssl req -x509 -newkey rsa:2048 -nodes -subj /CN=PartyBattleFixture -days 1 -keyout /dev/null\n',
+    env: { ...process.env, MSYS2_ARG_CONV_EXCL: '/CN=' },
+  });
+  assert.equal(generated.status, 0, generated.stderr);
+  const pem = new X509Certificate(generated.stdout).toString();
+  const pin = createHash('sha256').update(new X509Certificate(pem).raw).digest('hex');
+  const verify = job('sign_android').match(/^ {10}(signer_pem=[\s\S]+?)^ {10}badging=/m)?.[1];
+  assert.ok(verify);
+  const fixture = `
+build_tools=.
+function ./apksigner {
+  [[ "$*" == "verify --print-certs-pem Party-Battle.apk" ]] || return 9
+  printf 'Informational output in any locale\\n%s' "$FIXTURE_PEM"
+  return "$FIXTURE_EXIT"
+}
+`;
+  const execute = (certificate, expectedPin, exitCode = '0') => {
+    const result = spawnSync(bash, shell, {
+      input: fixture + 'signer_pem=' + verify.replace(/^ {10}/gm, '').replaceAll('\r\n', '\n'),
+      encoding: 'utf8',
+      env: {
+        ...process.env, FIXTURE_PEM: certificate, FIXTURE_EXIT: exitCode,
+        CERT_PIN: expectedPin, KS_PASSWORD: 'fixture-secret-must-stay-private',
+      },
+    });
+    assert.doesNotMatch(result.stdout + result.stderr, /fixture-secret-must-stay-private/);
+    return result;
+  };
+  const valid = execute(pem, pin);
+  assert.equal(valid.status, 0, valid.stderr);
+  const duplicate = execute(pem + pem, pin);
+  assert.equal(duplicate.status, 1, duplicate.stderr);
+  assert.match(duplicate.stdout, /Expected exactly one APK signing certificate/);
+  const mismatch = execute(pem, '0'.repeat(64));
+  assert.equal(mismatch.status, 1, mismatch.stderr);
+  assert.ok(mismatch.stdout.includes(`Actual SHA-256: ${pin}`));
+  const invalid = execute(pem, pin, '7');
+  assert.equal(invalid.status, 7, invalid.stderr);
+});
+
+test('publication validates the assets and skips an already published higher run', (context) => {
+  const bash = findBash();
   if (!bash && process.platform === 'win32') {
     context.skip('Git Bash is unavailable');
     return;

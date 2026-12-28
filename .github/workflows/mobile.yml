@@ -95,10 +95,15 @@ jobs:
           unset KS_PASSWORD
 
           cd signed
-          signature=$("$build_tools/apksigner" verify --print-certs Party-Battle.apk)
-          certificate=$(sed -nE 's/^Signer #[0-9]+ certificate SHA-256 digest: ([[:xdigit:]]+)$/\1/p' <<< "$signature")
-          if [[ "${certificate,,}" != "$CERT_PIN" ]]; then
-            echo "::error::The APK signing certificate does not match the pinned SHA-256."
+          signer_pem=$("$build_tools/apksigner" verify --print-certs-pem Party-Battle.apk)
+          if [[ "$(grep -c '^-----BEGIN CERTIFICATE-----$' <<< "$signer_pem")" != 1 \
+            || "$(grep -c '^-----END CERTIFICATE-----$' <<< "$signer_pem")" != 1 ]]; then
+            echo "::error::Expected exactly one APK signing certificate."
+            exit 1
+          fi
+          certificate=$(openssl x509 -outform DER <<< "$signer_pem" | sha256sum | cut -d ' ' -f 1)
+          if [[ "$certificate" != "$CERT_PIN" ]]; then
+            printf '::error::The APK signing certificate does not match the pinned SHA-256. Actual SHA-256: %s\n' "$certificate"
             exit 1
           fi
           badging=$("$build_tools/aapt" dump badging Party-Battle.apk)
