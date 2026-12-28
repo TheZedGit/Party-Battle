@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'hub.dart' show SessionTable;
 import 'lan/bridge.dart';
 import 'session.dart';
+import 'settings.dart';
 import 'tournament.dart';
 
 String _key(String s) {
@@ -163,9 +164,10 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
       if (rush) {
         mark('Λήξη');
       } else {
+        playCue(context, GameCue.timeout);
         miss('Έληξε ο χρόνος.');
       }
-    });
+    }, warn: true);
     checkpoint();
   }
 
@@ -173,6 +175,13 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
     stopClock();
     marks.add(result);
     awarded.add(result == 'Σωστό');
+    final cue = switch (result) {
+      'Σωστό' => GameCue.correct,
+      'Λάθος' => GameCue.wrong,
+      'Λήξη' => GameCue.timeout,
+      _ => null,
+    };
+    if (cue != null) playCue(context, cue);
     if (marks.length == 10) {
       accept(() => phase = _Phase.review);
     } else {
@@ -211,10 +220,12 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
       ];
       if (!names.any((label) => _key(label) == answer)) continue;
       if (revealed.containsKey(i)) {
+        playCue(context, GameCue.wrong);
         miss('Έχει ήδη ανοίξει.');
         return;
       }
       revealed[i] = active;
+      playCue(context, GameCue.correct);
       feedback = 'Σωστό! +${5 - i}';
       if (stealing || revealed.length == 5) {
         accept(() => phase = _Phase.review);
@@ -223,6 +234,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
       }
       return;
     }
+    playCue(context, GameCue.wrong);
     miss('Εκτός πεντάδας.');
   }
 

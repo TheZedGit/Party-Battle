@@ -35,6 +35,7 @@ class MainActivity : FlutterActivity() {
     }
 
     private val handler = Handler(Looper.getMainLooper())
+    private var feedback: GameFeedback? = null
     private var channel: MethodChannel? = null
     private var saveChannel: MethodChannel? = null
     private var listening: Listening? = null
@@ -43,6 +44,8 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        feedback = GameFeedback(this, flutterEngine.dartExecutor.binaryMessenger)
+        if (resumed) feedback?.resume()
         saveChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "party_battle/save").apply {
             setMethodCallHandler { call, result ->
                 if (call.method == "directory") {
@@ -78,6 +81,8 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        feedback?.close()
+        feedback = null
         listening?.let(::finish)
         channel?.setMethodCallHandler(null)
         channel = null
@@ -147,6 +152,7 @@ class MainActivity : FlutterActivity() {
     override fun onResume() {
         super.onResume()
         resumed = true
+        feedback?.resume()
         listening?.takeIf { it.waitingForResume }?.let {
             it.waitingForResume = false
             prepareRecognizer(it)
@@ -155,6 +161,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onPause() {
         resumed = false
+        feedback?.pause()
         // The system permission prompt itself can pause a visible activity.
         listening?.takeUnless { it === permissionSession }?.let(::finish)
         super.onPause()

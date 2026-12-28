@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'settings.dart';
+
 class Tournament {
   Tournament({
     required List<String> games,
@@ -132,10 +134,11 @@ class Tournament {
         !_settled.contains(key);
   }
 
-  void commit(int attempt, int team, bool use) {
-    if (!_canChoose(attempt, team)) return;
+  bool commit(int attempt, int team, bool use) {
+    if (!_canChoose(attempt, team)) return false;
     _choices[(attempt, team)] = use;
     if (use) _cards[team] = false;
+    return true;
   }
 
   void cancel(int attempt) {
@@ -281,12 +284,10 @@ class PowerStartState extends State<PowerStart> {
         choices[team] = use;
       }
 
-      for (final choice in choices.entries) {
-        match.commit(attempt, choice.key, choice.value);
-      }
       final usingCard = [
         for (final choice in choices.entries)
-          if (choice.value) match.teams[choice.key],
+          if (match.commit(attempt, choice.key, choice.value) && choice.value)
+            match.teams[choice.key],
       ];
       if (usingCard.isNotEmpty) {
         final confirmed = await _continue(
@@ -298,6 +299,7 @@ class PowerStartState extends State<PowerStart> {
           match.cancel(attempt);
           return;
         }
+        playCue(context, GameCue.power);
       }
       _startedAttempt = attempt;
       widget.onStart();

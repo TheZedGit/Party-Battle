@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 
 import 'game.dart';
 import 'recovery.dart';
+import 'settings.dart';
 import 'lobby.dart';
 import 'tournament.dart';
 import 'tournament_flow.dart';
@@ -27,6 +28,7 @@ Future<void> main() async {
       deck: deck,
       catalog: catalog,
       recovery: await Recovery.load(deck, catalog),
+      settings: await SettingsController.load(SqliteSettingsStore.open),
     ),
   );
 }
@@ -37,8 +39,10 @@ class PartyBattle extends StatefulWidget {
     required this.deck,
     required this.catalog,
     this.recovery,
+    this.settings,
   });
   final Recovery? recovery;
+  final SettingsController? settings;
   final Catalog catalog;
   final Deck deck;
   @override
@@ -48,6 +52,8 @@ class PartyBattle extends StatefulWidget {
 class _PartyBattleState extends State<PartyBattle> {
   late bool offer = widget.recovery?.pending != null;
   bool invalid = false;
+  final _localSettings = SettingsController();
+  SettingsController get settings => widget.settings ?? _localSettings;
   Recovery? get journal => widget.recovery;
   void _hold() => lan.holdForSave(journal!.saving.value);
 
@@ -61,6 +67,7 @@ class _PartyBattleState extends State<PartyBattle> {
   void dispose() {
     journal?.saving.removeListener(_hold);
     lan.holdForSave(false);
+    _localSettings.dispose();
     super.dispose();
   }
 
@@ -280,7 +287,15 @@ class _PartyBattleState extends State<PartyBattle> {
   }
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => SettingsScope(
+    controller: settings,
+    child: ListenableBuilder(
+      listenable: settings,
+      builder: (context, _) => _buildApp(),
+    ),
+  );
+
+  Widget _buildApp() => MaterialApp(
     title: 'Party Battle',
     debugShowCheckedModeBanner: false,
     locale: const Locale('el'),
@@ -288,6 +303,7 @@ class _PartyBattleState extends State<PartyBattle> {
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     theme: theme(Brightness.light),
     darkTheme: theme(Brightness.dark),
+    themeMode: settings.value.theme,
     builder: (context, child) => journal == null
         ? child!
         : ListenableBuilder(
@@ -442,7 +458,20 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
       phase = _Stage.playing;
     }
     g.tick(sec - 3);
-    if (g.playing && action != null) g.mark(action);
+    if (g.playing && action != null) {
+      g.mark(action);
+      final cue = switch (action) {
+        Outcome.correct => GameCue.correct,
+        Outcome.violation => GameCue.wrong,
+        _ => null,
+      };
+      if (cue != null) playCue(context, cue);
+    }
+    if (!g.playing) {
+      playCue(context, GameCue.timeout);
+    } else if (before > 5 && g.remaining <= 5) {
+      playCue(context, GameCue.warning);
+    }
     if (started || action != null || !g.playing)
       widget.checkpoint?.call(g.checkpoint());
     if (!g.playing) {

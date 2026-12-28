@@ -6,6 +6,7 @@ import 'lan/bridge.dart';
 import 'lan/screens.dart';
 import 'quiz.dart';
 import 'session.dart';
+import 'settings.dart';
 import 'tournament.dart';
 import 'words.dart';
 
@@ -111,21 +112,47 @@ class GameGallery extends StatelessWidget {
                         colors: [Color(0xff6331c6), Color(0xff45168e)],
                       ),
                     ),
-                    child: const Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Stack(
                       children: [
-                        Text(
-                          'Party Battle',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 36,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -1.6,
+                        const Padding(
+                          padding: EdgeInsetsDirectional.only(end: 48),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Party Battle',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 36,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: -1.6,
+                                ),
+                              ),
+                              Text(
+                                'Διάλεξε παιχνίδι για την παρέα',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 15,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        Text(
-                          'Διάλεξε παιχνίδι για την παρέα',
-                          style: TextStyle(color: Colors.white, fontSize: 15),
+                        PositionedDirectional(
+                          top: 0,
+                          end: 0,
+                          child: IconButton(
+                            tooltip: 'Ρυθμίσεις',
+                            style: IconButton.styleFrom(
+                              foregroundColor: Colors.white,
+                            ),
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const SettingsPage(),
+                              ),
+                            ),
+                            icon: const Icon(Icons.settings_outlined),
+                          ),
                         ),
                       ],
                     ),

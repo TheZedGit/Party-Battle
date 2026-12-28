@@ -33,3 +33,8 @@ flutter:
     - content/el/rank.json
     - content/el/rush.json
     - content/el/survey.json
+    - assets/sfx/correct.wav
+    - assets/sfx/wrong.wav
+    - assets/sfx/timeout.wav
+    - assets/sfx/power.wav
+    - assets/sfx/reward.wav

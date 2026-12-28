@@ -11,6 +11,7 @@ import 'hub.dart';
 import 'lobby.dart' show ContentFilterControls;
 import 'main.dart' show TableGame;
 import 'session.dart';
+import 'settings.dart';
 import 'tournament.dart';
 
 enum _Page { games, content, roster, briefing, table, recap, finalScore }
@@ -330,6 +331,7 @@ class _TournamentFlowState extends State<TournamentFlow> {
     final current = tournament!;
     final prior = List<int>.of(current.standings);
     current.complete(localScores);
+    if (current.cards.contains(true)) playCue(context, GameCue.reward);
     results.add((
       game: current.game,
       scores: List.of(localScores),

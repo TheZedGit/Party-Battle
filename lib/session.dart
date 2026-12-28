@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'settings.dart';
+
 typedef RowData = Map<String, dynamic>;
 
 class Session {
@@ -35,6 +37,7 @@ mixin RoundClock<T extends StatefulWidget> on State<T> {
   final _watch = clock.stopwatch();
   Timer? _timer;
   VoidCallback? _expired;
+  bool _warningPending = false;
 
   @override
   void didChangeDependencies() {
@@ -50,10 +53,12 @@ mixin RoundClock<T extends StatefulWidget> on State<T> {
 
   void _run() {
     _watch.start();
+    _warnIfDue();
     _timer = Timer.periodic(const Duration(milliseconds: 50), (_) {
       final left = (_duration - _watch.elapsed.inSeconds).clamp(0, _duration);
       if (left == seconds) return;
       setState(() => seconds = left);
+      _warnIfDue();
       if (left == 0) {
         final callback = _expired;
         stopClock();
@@ -62,12 +67,19 @@ mixin RoundClock<T extends StatefulWidget> on State<T> {
     });
   }
 
-  void startClock(int duration, VoidCallback onTimeout) {
+  void _warnIfDue() {
+    if (!_warningPending || seconds <= 0 || seconds > 5) return;
+    _warningPending = false;
+    playCue(context, GameCue.warning);
+  }
+
+  void startClock(int duration, VoidCallback onTimeout, {bool warn = false}) {
     assert(duration > 0);
     stopClock();
     _watch.reset();
     _duration = duration;
     _expired = onTimeout;
+    _warningPending = warn;
     setState(() => seconds = duration);
     if (_active) _run();
   }

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'hub.dart' show SessionTable;
 import 'lan/bridge.dart';
 import 'session.dart';
+import 'settings.dart';
 import 'tournament.dart';
 
 enum _Step {
@@ -107,11 +108,11 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
       order = List.of(solution)..shuffle();
       if (solved) order.add(order.removeAt(0));
       phase = _Step.answer;
-      startClock(30, () => submit(timeout: true));
+      startClock(30, () => submit(timeout: true), warn: true);
       checkpoint();
     } else if (buzzer) {
       phase = _Step.buzz;
-      startClock(10, () => submit(timeout: true));
+      startClock(10, () => submit(timeout: true), warn: true);
       checkpoint();
     } else {
       accept(() => phase = _Step.read);
@@ -122,7 +123,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
     if (phase != _Step.buzz && phase != _Step.read) return;
     fastest = who;
     phase = _Step.answer;
-    startClock(buzzer ? 5 : 10, () => submit(timeout: true));
+    startClock(buzzer ? 5 : 10, () => submit(timeout: true), warn: true);
     checkpoint();
   }
 
@@ -134,10 +135,24 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
       success = rank && solved;
       phase = rank || timeout ? _Step.review : _Step.judge;
     });
+    if (timeout) {
+      playCue(context, GameCue.timeout);
+    } else if (rank) {
+      playCue(context, success ? GameCue.correct : GameCue.wrong);
+    }
   }
 
-  void judge(bool correct) {
+  void pass() {
+    if (phase != _Step.answer || rank) return;
+    submit();
+    judge(false, skipped: true);
+  }
+
+  void judge(bool correct, {bool skipped = false}) {
     if (phase != _Step.judge) return;
+    if (!skipped && initialDecision == null) {
+      playCue(context, correct ? GameCue.correct : GameCue.wrong);
+    }
     accept(() {
       initialDecision ??= correct;
       approvals.clear();
@@ -336,11 +351,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
       },
       judgeActions: {
         if (reading) 'Χρόνος 10″': answer,
-        if (answering && !rank)
-          'Πάσο': () {
-            submit();
-            judge(false);
-          },
+        if (answering && !rank) 'Πάσο': pass,
         if (judging) ...{
           'Σωστό': () => judge(true),
           'Λάθος': () => judge(false),
@@ -489,13 +500,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
               children: [
                 button(rank ? 'Υποβολή' : 'Απάντησαν', () => submit()),
                 if (!rank)
-                  TextButton(
-                    onPressed: () {
-                      submit();
-                      judge(false);
-                    },
-                    child: const Text('Πάσο'),
-                  ),
+                  TextButton(onPressed: pass, child: const Text('Πάσο')),
               ],
             ),
           ),

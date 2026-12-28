@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'hub.dart' show SessionTable;
 import 'lan/bridge.dart';
 import 'session.dart';
+import 'settings.dart';
 import 'tournament.dart';
 
 class ActionGame extends StatefulWidget {
@@ -104,7 +105,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
 
   void play(int duration) {
     phase = _Stage.live;
-    startClock(duration, () => mark('Λήξη'));
+    startClock(duration, () => mark('Λήξη'), warn: true);
     checkpoint();
   }
 
@@ -118,6 +119,13 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
                 : card['action'])
             as String;
     log.add((term: term, call: call));
+    final cue = switch (call) {
+      'Σωστό' => GameCue.correct,
+      'Παράβαση' => GameCue.wrong,
+      'Λήξη' => GameCue.timeout,
+      _ => null,
+    };
+    if (cue != null) playCue(context, cue);
     if (head && call != 'Λήξη') {
       accept(reveal);
       return;

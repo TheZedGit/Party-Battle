@@ -2,6 +2,9 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:party_battle/settings.dart';
+import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart';
 import '../test/integration/sqlite_flow.dart';
 
@@ -20,4 +23,53 @@ void main() {
       await dir.delete(recursive: true);
     }
   });
+
+  testWidgets(
+    'Native feedback channel and isolated private settings database',
+    (tester) async {
+      const feedback = MethodChannel('party_battle/feedback');
+      Future<bool?> play(String cue) => feedback.invokeMethod<bool>('play', {
+        'cue': cue,
+        'sound': true,
+        'haptic': false,
+      });
+      expect(await play('unknown'), isFalse);
+      for (final cue in GameCue.values) {
+        expect(await play(cue.name), isTrue, reason: cue.name);
+      }
+
+      const save = MethodChannel('party_battle/save');
+      final root = await save.invokeMethod<String>('directory');
+      expect(root, isNotEmpty);
+      final dir = await Directory(root!).createTemp('pb-settings-integration-');
+      try {
+        final filename = path.join(dir.path, 'settings.sqlite');
+        var store = await SqliteSettingsStore.openAt(databaseFactory, filename);
+        try {
+          final controller = await SettingsController.load(() async => store);
+          expect(controller.value.theme, ThemeMode.system);
+          await controller.setTheme(ThemeMode.dark);
+          await controller.setSound(false);
+          await controller.setFinalVibration(true);
+          expect(controller.storageFailed, isFalse);
+          controller.dispose();
+        } finally {
+          await store.close();
+        }
+        store = await SqliteSettingsStore.openAt(databaseFactory, filename);
+        try {
+          final controller = await SettingsController.load(() async => store);
+          expect(controller.value.theme, ThemeMode.dark);
+          expect(controller.value.sound, isFalse);
+          expect(controller.value.haptic, isTrue);
+          expect(controller.value.finalVibration, isTrue);
+          controller.dispose();
+        } finally {
+          await store.close();
+        }
+      } finally {
+        await dir.delete(recursive: true);
+      }
+    },
+  );
 }

@@ -1,3 +1,5 @@
+import AudioToolbox
+import CoreFoundation
 import AVFoundation
 import Flutter
 import Speech
@@ -5,6 +7,7 @@ import UIKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  private var feedback: GameFeedback?
   private var judgeSpeech: JudgeSpeech?
   private var saveChannel: FlutterMethodChannel?
 
@@ -17,6 +20,7 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    feedback = GameFeedback(messenger: engineBridge.applicationRegistrar.messenger())
     judgeSpeech = JudgeSpeech(messenger: engineBridge.applicationRegistrar.messenger())
     let channel = FlutterMethodChannel(
       name: "party_battle/save", binaryMessenger: engineBridge.applicationRegistrar.messenger()
@@ -293,5 +297,101 @@ private final class JudgeSpeech {
       reply(false)
     }
     channel.invokeMethod("ended", arguments: ["id": current.id])
+  }
+}
+
+private final class GameFeedback {
+  private enum Cue: String {
+    case correct = "correct"
+    case wrong = "wrong"
+    case timeout = "timeout"
+    case power = "power"
+    case reward = "reward"
+    case warning = "warning"
+  }
+
+  private let channel: FlutterMethodChannel
+  private let notificationFeedback = UINotificationFeedbackGenerator()
+  private let warningFeedback = UIImpactFeedbackGenerator(style: .soft)
+  private let powerFeedback = UIImpactFeedbackGenerator(style: .medium)
+  private var soundIDs: [Cue: SystemSoundID] = [:]
+  private var observers: [NSObjectProtocol] = []
+
+  init(messenger: FlutterBinaryMessenger) {
+    channel = FlutterMethodChannel(name: "party_battle/feedback", binaryMessenger: messenger)
+    channel.setMethodCallHandler { [weak self] call, reply in
+      guard call.method == "play" else {
+        reply(FlutterMethodNotImplemented)
+        return
+      }
+      guard let self = self,
+            let arguments = call.arguments as? [String: Any],
+            let name = arguments["cue"] as? String,
+            let cue = Cue(rawValue: name),
+            let sound = arguments["sound"] as? NSNumber,
+            let haptic = arguments["haptic"] as? NSNumber,
+            CFGetTypeID(sound) == CFBooleanGetTypeID(),
+            CFGetTypeID(haptic) == CFBooleanGetTypeID(),
+            UIApplication.shared.applicationState == .active else {
+        reply(false)
+        return
+      }
+      self.play(cue, sound: sound.boolValue, haptic: haptic.boolValue)
+      reply(!sound.boolValue || cue == .warning || self.soundIDs[cue] != nil)
+    }
+
+    for name in [UIApplication.willResignActiveNotification, UIScene.willDeactivateNotification] {
+      observers.append(NotificationCenter.default.addObserver(
+        forName: name, object: nil, queue: .main
+      ) { [weak self] _ in
+        self?.disposeSounds()
+      })
+    }
+  }
+
+  deinit {
+    for observer in observers {
+      NotificationCenter.default.removeObserver(observer)
+    }
+    disposeSounds()
+  }
+
+  private func play(_ cue: Cue, sound: Bool, haptic: Bool) {
+    if sound && cue != .warning, let id = soundID(for: cue) {
+      // UI sound effects use the system sound service independently of speech.
+      AudioServicesPlaySystemSound(id)
+    }
+    guard haptic else { return }
+    switch cue {
+    case .correct, .reward:
+      notificationFeedback.notificationOccurred(.success)
+    case .wrong:
+      notificationFeedback.notificationOccurred(.error)
+    case .timeout:
+      notificationFeedback.notificationOccurred(.warning)
+    case .power:
+      powerFeedback.impactOccurred()
+    case .warning:
+      warningFeedback.impactOccurred()
+    }
+  }
+
+  private func soundID(for cue: Cue) -> SystemSoundID? {
+    if let id = soundIDs[cue] { return id }
+    let key = FlutterDartProject.lookupKey(forAsset: "assets/sfx/\(cue.rawValue).wav")
+    guard let path = Bundle.main.path(forResource: key, ofType: nil) else { return nil }
+    var id: SystemSoundID = 0
+    guard AudioServicesCreateSystemSoundID(URL(fileURLWithPath: path) as CFURL, &id) == 0 else {
+      return nil
+    }
+    soundIDs[cue] = id
+    return id
+  }
+
+  private func disposeSounds() {
+    for id in soundIDs.values {
+      AudioServicesDisposeSystemSoundID(id)
+    }
+    soundIDs.removeAll()
   }
 }

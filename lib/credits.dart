@@ -73,6 +73,11 @@ class _CreditsPageState extends State<CreditsPage> {
                     ),
                   ),
                   const SizedBox(height: 20),
+                  const Text(
+                    'Τα πρωτότυπα ηχητικά εφέ του Party Battle συντίθενται '
+                    'στη συσκευή χωρίς μουσική ή ηχογραφημένα δείγματα.',
+                  ),
+                  const SizedBox(height: 20),
                   const _Heading('Popular Answer'),
                   const SizedBox(height: 8),
                   const Text(

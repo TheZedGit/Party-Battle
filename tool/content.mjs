@@ -601,13 +601,19 @@ function run() {
     'Unexpected asset in content/el',
   )
   if (mode === '--check') assert.deepEqual(actual, assets)
+  const sounds = ['correct', 'power', 'reward', 'timeout', 'wrong'].map((cue) => cue + '.wav')
+  assert.deepEqual(readdirSync(file('assets/sfx')).sort(), sounds, 'Unexpected sound-effect asset')
+  const expected = [
+    ...assets.map((asset) => 'content/el/' + asset),
+    ...sounds.map((sound) => 'assets/sfx/' + sound),
+  ].sort()
   const listed = read('pubspec.yaml')
     .split('  assets:\n')[1]
     .trim()
     .split('\n')
-    .map((s) => s.trim().replace(/^- content\/el\//, ''))
+    .map((s) => s.trim().replace(/^- /, ''))
     .sort()
-  assert.deepEqual(listed, assets, 'Unexpected Flutter asset')
+  assert.deepEqual(listed, expected, 'Unexpected Flutter asset')
   const sources = Object.fromEntries(
     [...inputs, surveyInput, surveyRegistry].map((path) => [path, hash(read(path))]),
   )
