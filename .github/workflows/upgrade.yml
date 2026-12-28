@@ -57,9 +57,13 @@ jobs:
             exit 1
           fi
           verify_apk() {
-            local apk="$1" expected_version="$2" signer manifest
-            signer=$(apksigner verify --print-certs "$apk" |
-              sed -nE 's/^Signer #[0-9]+ certificate SHA-256 digest: ([[:xdigit:]]+)$/\1/p')
+            local apk="$1" expected_version="$2" certificates count signer manifest
+            certificates=$(apksigner verify --print-certs-pem "$apk")
+            if ! count=$(grep -cx -- '-----BEGIN CERTIFICATE-----' <<<"$certificates") || [[ "$count" != 1 ]]; then
+              echo "Expected exactly one signing certificate for $apk." >&2
+              exit 1
+            fi
+            signer=$(openssl x509 -outform DER <<<"$certificates" | sha256sum | cut -d ' ' -f 1)
             if [[ "$signer" != "$CERT_PIN" ]]; then
               echo "Unexpected signer for $apk." >&2
               exit 1
@@ -81,7 +85,12 @@ jobs:
           sdk_tools="$ANDROID_HOME/cmdline-tools/latest/bin"
           "$sdk_tools/sdkmanager" emulator "$image"
           printf 'no\n' | "$sdk_tools/avdmanager" create avd --name party-battle-upgrade --package "$image"
-          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          if command -v setfacl >/dev/null; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          else
+            sudo chown "$(id -u)" /dev/kvm
+            sudo chmod u+rw /dev/kvm
+          fi
           nohup "$ANDROID_HOME/emulator/emulator" -avd party-battle-upgrade -accel on \
             -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect \
             </dev/null >"$RUNNER_TEMP/emulator.log" 2>&1 &
@@ -115,10 +124,103 @@ jobs:
               exit 1
             fi
           }
+          find_ui_node() {
+            # uiautomator can append a status line after its XML.
+            python3 -c '
+          import re
+          import sys
+          import xml.etree.ElementTree as ET
+
+          package, action, label, allow_scroll = sys.argv[1:]
+          document = sys.stdin.buffer.read()
+          start = document.find(b"<hierarchy")
+          end = document.find(b"</hierarchy>")
+          if start == -1 or end == -1:
+              sys.exit(1)
+          try:
+              root = ET.fromstring(document[start:end + len(b"</hierarchy>")])
+          except ET.ParseError:
+              sys.exit(1)
+          parents = {child: parent for parent in root.iter() for child in parent}
+
+          def bounds(node):
+              match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds", ""))
+              if match:
+                  left, top, right, bottom = map(int, match.groups())
+                  if left < right and top < bottom:
+                      return left, top, right, bottom
+              return None
+
+          def matches(node):
+              for key in ("text", "content-desc"):
+                  value = node.get(key, "").strip()
+                  if label in map(str.strip, value.splitlines()):
+                      return True
+                  if action == "tap" and label == "Rapid Quiz" and value.startswith(label + " "):
+                      return True
+              return False
+
+          nodes = [node for node in root.iter("node") if node.get("package") == package]
+          for node in nodes:
+              area = bounds(node)
+              if not area or not matches(node):
+                  continue
+              if action == "see":
+                  print("seen")
+                  sys.exit(0)
+              # Flutter may expose a label on a child of the clickable control.
+              target = node
+              while target is not None and target.get("package") == package:
+                  if target.get("clickable") == "true" and target.get("enabled") == "true":
+                      left, top, right, bottom = area
+                      print("tap", (left + right) // 2, (top + bottom) // 2)
+                      sys.exit(0)
+                  target = parents.get(target)
+
+          if allow_scroll == "scroll":
+              for node in nodes:
+                  area = bounds(node)
+                  if area and node.get("scrollable") == "true":
+                      left, top, right, bottom = area
+                      x = (left + right) // 2
+                      height = bottom - top
+                      print("swipe", x, top + height * 8 // 10, x, top + height * 3 // 10)
+                      sys.exit(0)
+          sys.exit(1)
+          ' "$APP_ID" "$@"
+          }
+          ui() {
+            local action="$1" label="$2" attempt result command x y end_x end_y scroll
+            for attempt in {1..12}; do
+              scroll=
+              if [[ "${3:-}" == scroll ]] && (( attempt % 3 == 0 )); then
+                scroll=scroll
+              fi
+              if result=$(timeout 10 adb exec-out uiautomator dump /dev/tty |
+                  find_ui_node "$action" "$label" "$scroll"); then
+                read -r command x y end_x end_y <<<"$result"
+                case "$command" in
+                  seen) return 0 ;;
+                  tap) adb shell input tap "$x" "$y"; return ;;
+                  swipe) adb shell input swipe "$x" "$y" "$end_x" "$end_y" 350 ;;
+                esac
+              fi
+              sleep 1
+            done
+            echo "Could not $action '$label' in $APP_ID." >&2
+            exit 1
+          }
           adb install "$RUNNER_TEMP/older.apk"
           verify_installed_version "$OLDER"
           older_uid=$(installed_uid)
           verify_launch
+          ui tap 'Rapid Quiz' scroll
+          ui tap 'Συνέχεια'
+          ui tap 'Έναρξη παρτίδας'
+          ui see 'Έτοιμοι' scroll
+          verify_launch
+          ui see 'Συνέχεια παρτίδας' scroll
+          echo 'Confirmed the older APK can reload its Rapid Quiz save.'
 
           adb install -r "$RUNNER_TEMP/newer.apk"
           verify_installed_version "$NEWER"
@@ -128,3 +230,8 @@ jobs:
             exit 1
           fi
           verify_launch
+          ui tap 'Συνέχεια παρτίδας' scroll
+          ui see 'Rapid Quiz'
+          ui tap 'Έτοιμοι' scroll
+          ui see 'Έναρξη' scroll
+          echo 'Confirmed that the newer APK can resume the saved Rapid Quiz.'
