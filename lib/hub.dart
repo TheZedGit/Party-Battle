@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'actions.dart';
+import 'battle_mark.dart';
+import 'game_art.dart';
 import 'credits.dart';
 import 'lan/bridge.dart';
 import 'lan/screens.dart';
@@ -11,12 +13,12 @@ import 'tournament.dart';
 import 'words.dart';
 
 class GameInfo {
-  const GameInfo(this.title, this.subtitle, this.rules, this.icon, this.color);
+  const GameInfo(this.title, this.subtitle, this.rules, this.color);
 
   final String title;
   final String subtitle;
   final String rules;
-  final IconData icon;
+
   final Color color;
 }
 
@@ -25,56 +27,56 @@ const games = [
     'Wordplay',
     'Περιέγραψε τη λέξη με περιορισμούς.',
     '',
-    Icons.chat_bubble_outline,
+
     Color(0xffbd9bff),
   ),
   GameInfo(
     'Rapid Quiz',
     'Γρήγορες ερωτήσεις και κοινό buzzer.',
     'Δύο σειρές ανά ομάδα με τρεις ερωτήσεις η καθεμία. Ο κριτής διαβάζει και μετά ξεκινά τα 10″. Σωστή απάντηση ανεβάζει επίπεδο και δίνει 1, 2 ή 3 πόντους. Λάθος ή πάσο επαναφέρει το Easy. Στο τέλος τρεις κοινές ερωτήσεις με 10″ για buzzer και 5″ για απάντηση.',
-    Icons.bolt_rounded,
+
     Color(0xffffca58),
   ),
   GameInfo(
     'Head Guess',
     'Μάντεψε τι γράφει η κάρτα στο μέτωπό σου.',
     'Δύο σειρές των 45″ ανά ομάδα. Βάλε την οθόνη προς την ομάδα. Οι συμπαίκτες περιγράφουν χωρίς στόχο, παράγωγα, ορθογραφία ή μετάφραση. Ο συμπαίκτης καταγράφει σωστό (+1), πάσο ή παράβαση (0).',
-    Icons.badge_outlined,
+
     Color(0xff71d6fa),
   ),
   GameInfo(
     'Ten Seconds',
     'Δώσε τρεις απαντήσεις σε δέκα δευτερόλεπτα.',
     'Τέσσερις προσπάθειες ανά ομάδα. Μετά την ανάγνωση, δώστε τρεις διαφορετικές έγκυρες απαντήσεις σε 10″ για 2 πόντους. Αν αποτύχετε και η αντίπαλη ομάδα ήταν πίσω στην αρχή της σειράς, έχει 5″ για μία νέα απάντηση και 1 πόντο.',
-    Icons.timer_outlined,
+
     Color(0xffff9277),
   ),
   GameInfo(
     'Charades',
     'Κάνε παντομίμα, με ή χωρίς ανατροπή.',
     'Τρεις σειρές των 45″ ανά ομάδα. Χρησιμοποίησε μόνο κινήσεις. Η σωστή μαντεψιά δίνει 2 πόντους. Στο Plot Twist αποκαλύπτεται δεύτερη πράξη στα 15″ και πρέπει να βρεθούν και οι δύο. Στο Modifier εκτέλεσε την πράξη με τον τρόπο της κάρτας. Υπάρχει καθιστή εκτέλεση.',
-    Icons.pan_tool_outlined,
+
     Color(0xffff9bcd),
   ),
   GameInfo(
     'Word Rush',
     'Πες μια έγκυρη λέξη πριν λήξουν τα 5″.',
     'Τέσσερις μονομαχίες με έναν παίκτη ανά ομάδα. Καθένας έχει πέντε ευκαιρίες. Παίζετε εναλλάξ με κοινό περιορισμό και 5″ για κάθε λέξη. Κάθε νέα, έγκυρη λέξη δίνει 1 πόντο. Κλίσεις και πάσο δίνουν 0.',
-    Icons.swap_horiz_rounded,
+
     Color(0xff66e5c2),
   ),
   GameInfo(
     'Popular Answer',
     'Βρες τις δημοφιλέστερες απαντήσεις.',
     'Βρείτε τις πέντε πιο δημοφιλείς απαντήσεις μέσα σε 10″ ανά υποβολή. Στο πρώτο λάθος, επανάληψη ή λήξη, η άλλη ομάδα έχει μία ευκαιρία να ανοίξει κρυφή θέση.',
-    Icons.bar_chart_rounded,
+
     Color(0xffa6db76),
   ),
   GameInfo(
     'Rank It',
     'Βάλε τα στοιχεία στη σωστή σειρά.',
     'Τέσσερις σειρές ανά ομάδα, από Easy έως Expert. Έχεις 30″ για να βάλεις τα στοιχεία στη σειρά με τα βέλη. Μόνο η πλήρως σωστή κατάταξη κερδίζει 1 έως 4 πόντους.',
-    Icons.stacked_bar_chart_rounded,
+
     Color(0xff91adff),
   ),
 ];
@@ -94,57 +96,61 @@ class GameGallery extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
     return Scaffold(
       body: SafeArea(
-        child: Center(
+        child: Align(
+          alignment: Alignment.topCenter,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 580),
+            constraints: const BoxConstraints(maxWidth: 1040),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(24),
-                      gradient: const LinearGradient(
-                        colors: [Color(0xff6331c6), Color(0xff45168e)],
-                      ),
-                    ),
-                    child: Stack(
-                      children: [
-                        const Padding(
-                          padding: EdgeInsetsDirectional.only(end: 48),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Party Battle',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 36,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: -1.6,
-                                ),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+                  final columns = (box.maxWidth / (162 * scale.clamp(1.0, 2.0)))
+                      .floor()
+                      .clamp(1, 4);
+                  final wide = box.maxWidth > 680 && scale < 1.3;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          const BattleMark(size: 56),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text.rich(
+                              TextSpan(
+                                children: [
+                                  const TextSpan(text: 'Party '),
+                                  TextSpan(
+                                    text: 'Battle',
+                                    style: TextStyle(
+                                      color: dark
+                                          ? const Color(0xffc6adff)
+                                          : const Color(0xff6331c6),
+                                    ),
+                                  ),
+                                ],
                               ),
-                              Text(
-                                'Διάλεξε παιχνίδι για την παρέα',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 15,
-                                ),
+                              style: TextStyle(
+                                fontSize: wide ? 34 : 27,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: -1.25,
+                                height: 1.04,
+                                fontStyle: FontStyle.italic,
                               ),
-                            ],
+                            ),
                           ),
-                        ),
-                        PositionedDirectional(
-                          top: 0,
-                          end: 0,
-                          child: IconButton(
+                          if (wide) const LanMenu(),
+                          const SizedBox(width: 8),
+                          IconButton.filledTonal(
                             tooltip: 'Ρυθμίσεις',
                             style: IconButton.styleFrom(
-                              foregroundColor: Colors.white,
+                              backgroundColor: theme.colorScheme.surface,
+                              foregroundColor: theme.colorScheme.onSurface,
+                              minimumSize: const Size.square(48),
                             ),
                             onPressed: () => Navigator.of(context).push(
                               MaterialPageRoute<void>(
@@ -153,101 +159,294 @@ class GameGallery extends StatelessWidget {
                             ),
                             icon: const Icon(Icons.settings_outlined),
                           ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      _TournamentBanner(onTap: () => tournament(context)),
+                      if (!wide) const LanMenu(stretch: true),
+                      const SizedBox(height: 22),
+                      Text(
+                        'Παιχνίδια',
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -0.65,
                         ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  const LanMenu(),
-                  FilledButton.icon(
-                    key: const Key('tournament'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xff6331c6),
-                      foregroundColor: Colors.white,
-                    ),
-                    onPressed: () => tournament(context),
-                    icon: const Icon(Icons.emoji_events_outlined),
-                    label: const Text('Tournament'),
-                  ),
-                  const SizedBox(height: 12),
-                  for (final game in games)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Material(
-                        color: theme.brightness == Brightness.dark
-                            ? const Color(0xff241e36)
-                            : Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                          side: BorderSide(color: game.color, width: 1.2),
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          key: Key(game.title),
-                          onTap: available(game.title)
-                              ? () => select(context, game)
-                              : null,
-                          child: Padding(
-                            padding: const EdgeInsets.all(9),
+                      ),
+                      const SizedBox(height: 12),
+                      for (int i = 0; i < games.length; i += columns)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: IntrinsicHeight(
                             child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                Container(
-                                  width: 48,
-                                  height: 48,
-                                  decoration: BoxDecoration(
-                                    color: game.color,
-                                    borderRadius: BorderRadius.circular(13),
+                                for (int n = 0; n < columns; n++) ...[
+                                  if (n != 0) const SizedBox(width: 12),
+                                  Expanded(
+                                    child: i + n < games.length
+                                        ? _GameTile(
+                                            game: games[i + n],
+                                            onTap: available(games[i + n].title)
+                                                ? () => select(
+                                                    context,
+                                                    games[i + n],
+                                                  )
+                                                : null,
+                                          )
+                                        : const SizedBox.shrink(),
                                   ),
-                                  child: Icon(
-                                    game.icon,
-                                    color: const Color(0xff241e36),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        game.title,
-                                        style: const TextStyle(
-                                          fontSize: 17,
-                                          fontWeight: FontWeight.w900,
-                                        ),
-                                      ),
-                                      Text(
-                                        game.subtitle,
-                                        style: const TextStyle(fontSize: 13),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Icon(
-                                  available(game.title)
-                                      ? Icons.chevron_right_rounded
-                                      : Icons.lock_outline,
-                                  size: 20,
-                                ),
+                                ],
                               ],
                             ),
                           ),
                         ),
+                      TextButton(
+                        key: const Key('credits'),
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const CreditsPage(),
+                          ),
+                        ),
+                        child: const Text('Πηγές και Άδειες'),
                       ),
-                    ),
-                  TextButton(
-                    key: const Key('credits'),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const CreditsPage(),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TournamentBanner extends StatelessWidget {
+  const _TournamentBanner({required this.onTap});
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final compact =
+          box.maxWidth < 316 || MediaQuery.textScalerOf(context).scale(16) > 20;
+      final wide = box.maxWidth >= 680;
+      final size = wide
+          ? 186.0
+          : compact
+          ? 100.0
+          : (box.maxWidth * 0.39).clamp(112.0, 142.0);
+      final reduce = MediaQuery.disableAnimationsOf(context);
+      final art = TweenAnimationBuilder<double>(
+        duration: reduce ? Duration.zero : const Duration(milliseconds: 450),
+        curve: Curves.easeOutBack,
+        tween: Tween(begin: reduce ? 1.0 : 0.76, end: 1),
+        builder: (_, v, child) => Transform.scale(scale: v, child: child),
+        child: TournamentArt(size: size),
+      );
+      return Material(
+        borderRadius: BorderRadius.circular(24),
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.bottomLeft,
+              end: Alignment.topRight,
+              colors: [Color(0xff49219e), Color(0xff6730cf), Color(0xff8a50ef)],
+            ),
+          ),
+          child: InkWell(
+            key: const Key('tournament'),
+            onTap: onTap,
+            child: Stack(
+              alignment: Alignment.centerRight,
+              children: [
+                const Positioned.fill(
+                  child: IgnorePointer(child: CustomPaint(painter: _Rays())),
+                ),
+                if (!compact) Positioned(right: wide ? 36 : 4, child: art),
+                Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.fromLTRB(
+                    wide ? 32 : 18,
+                    wide ? 26 : 18,
+                    compact ? 16 : size + 8,
+                    wide ? 26 : 18,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (compact) Center(child: art),
+                      Text(
+                        'Tournament',
+                        style: TextStyle(
+                          fontSize: wide
+                              ? 40
+                              : box.maxWidth < 350
+                              ? 25
+                              : 28,
+                          color: Colors.white,
+                          letterSpacing: -1.05,
+                          height: 1.12,
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
+                      const SizedBox(height: 5),
+                      const Text(
+                        '3–5 παιχνίδια • 2 ομάδες',
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: Color(0xffefe7ff),
+                          height: 1.3,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: const Color(0xffffd260),
+                          borderRadius: BorderRadius.circular(32),
+                        ),
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 10,
+                          ),
+                          child: Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 9,
+                            children: [
+                              Text(
+                                'Έναρξη',
+                                style: TextStyle(
+                                  color: Color(0xff281340),
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              Icon(
+                                Icons.arrow_forward_rounded,
+                                size: 20,
+                                color: Color(0xff281340),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+class _Rays extends CustomPainter {
+  const _Rays();
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.translate(
+      size.width - (size.width >= 680 ? 128 : 74),
+      size.height / 2,
+    );
+    final ink = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0x2bffffff), Color(0x00ffffff)],
+      ).createShader(const Rect.fromLTWH(-210, -210, 420, 420));
+    for (int n = 0; n < 14; n++) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(0, 0)
+          ..lineTo(0, -230)
+          ..lineTo(44, -224)
+          ..close(),
+        ink,
+      );
+      canvas.rotate(3.141592653589793 / 7);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_Rays old) => false;
+}
+
+class _GameTile extends StatelessWidget {
+  const _GameTile({required this.game, required this.onTap});
+  final GameInfo game;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final dark = scheme.brightness == Brightness.dark;
+    return Material(
+      color: Color.alphaBlend(
+        game.color.withValues(alpha: dark ? 0.07 : .105),
+        scheme.surface,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(
+          color: game.color.withValues(alpha: dark ? 0.45 : .74),
+          width: 1.4,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: Key(game.title),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: game.color,
+                      borderRadius: BorderRadius.circular(15),
                     ),
-                    child: const Text('Πηγές και Άδειες'),
+                    child: Padding(
+                      padding: const EdgeInsets.all(9),
+                      child: GameGlyph(game.title),
+                    ),
+                  ),
+                  Icon(
+                    onTap == null
+                        ? Icons.lock_outline
+                        : Icons.arrow_forward_rounded,
+                    color: scheme.onSurfaceVariant,
+                    size: 21,
                   ),
                 ],
               ),
-            ),
+              const SizedBox(height: 12),
+              Text(
+                game.title,
+                style: TextStyle(
+                  color: scheme.onSurface,
+                  fontSize: 19,
+                  letterSpacing: -.55,
+                  fontWeight: FontWeight.w900,
+                  height: 1.15,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                onTap == null ? 'Μη διαθέσιμο' : game.subtitle,
+                style: TextStyle(
+                  fontSize: 14,
+                  height: 1.32,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ],
           ),
         ),
       ),

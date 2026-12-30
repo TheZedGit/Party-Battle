@@ -5,7 +5,7 @@
     "display": "standalone",
     "background_color": "#6331C6",
     "theme_color": "#6331C6",
-    "description": "Wordplay • Ελληνικό παιχνίδι παρέας",
+    "description": "Οκτώ παιχνίδια παρέας για δύο ομάδες",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

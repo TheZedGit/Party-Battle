@@ -8,7 +8,7 @@ const tvPage = r'''
 <title>Party Battle · Προβολή TV</title>
 <style nonce="__NONCE__">
   :root { font-family: system-ui, sans-serif; color: #faf8ff; background: #120e21;
-    --accent: #bd9bff; --muted: #d3cae5; }
+    --violet: #bd9bff; --accent: var(--violet); --muted: #d3cae5; }
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; padding: 5vh 5vw;
     background: radial-gradient(ellipse at 50% 0%, #31234c, #120e21 68%); }
@@ -33,24 +33,29 @@ const tvPage = r'''
   .teams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2vw; }
   .team { border: .4vh solid #483963; border-radius: 2vh; background: #241e36;
     padding: 2.3vh 2vw; min-width: 0; }
-  .team[data-active] { border-color: var(--accent); background: #322547; }
+  #team-0 { --team-color: #ffca58; grid-column: 1; }
+  #team-1 { --team-color: #66e5c2; grid-column: 2; }
+  .team[data-active] { border-color: var(--team-color); background: #322547; }
   .team-name { font-size: clamp(1.2rem, 4vh, 3.5rem); font-weight: 750;
     overflow-wrap: anywhere; }
-  .symbol { color: var(--accent); margin-right: .4em; }
+  .symbol { color: var(--team-color); margin-right: .4em; }
   .score { margin: .5vh 0 0; font-size: clamp(2.4rem, 9.5vh, 8rem);
-    font-weight: 850; line-height: 1; font-variant-numeric: tabular-nums; }
+    color: var(--team-color); font-weight: 850; line-height: 1;
+    font-variant-numeric: tabular-nums; }
   .center { text-align: center; padding-top: 2.5vh; }
-  #time { display: inline-block; border: .55vh solid transparent; border-radius: 2vh;
-    font-size: 19vh; line-height: 1; padding: .25vh 2vw;
+  #time { display: inline-flex; align-items: center; gap: .16em;
+    border: .55vh solid var(--violet); border-radius: 8vh; background: #241e36;
+    font-size: min(19vh, 18vw); line-height: 1; padding: .6vh 3vw;
     font-weight: 850; font-variant-numeric: tabular-nums; letter-spacing: -.05em; }
-  #time[data-urgent] { border-color: #ff9277; color: #ffb09f; }
+  #time[data-urgent] { border-color: #ffca58; color: #ffca58; }
+  #time[data-urgent]::before { content: ''; width: .22em; height: .22em;
+    background: currentColor; transform: rotate(45deg); }
   #turn, #prompt, #paused { margin: 1vh 0 0; font-size: clamp(1.2rem, 4vh, 3.5rem);
     overflow-wrap: anywhere; }
   #turn { color: var(--muted); }
   #prompt { font-weight: 750; }
   #paused { color: #ffca58; font-weight: 750; }
   @media (max-width: 540px) and (orientation: portrait) {
-    #time { font-size: min(19vh, 24vw); }
     .team-name { font-size: clamp(1rem, 3vh, 1.7rem); }
   }
 </style>

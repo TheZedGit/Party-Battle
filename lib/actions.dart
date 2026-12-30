@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'game_art.dart';
 import 'hub.dart' show SessionTable;
 import 'judge.dart';
 import 'lan/bridge.dart';
+import 'round_ui.dart';
 import 'session.dart';
 import 'settings.dart';
 import 'tournament.dart';
@@ -206,16 +208,18 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
     ),
     child: DefaultTextStyle(
       style: const TextStyle(color: Color(0xff171328), fontSize: 16),
-      child: Column(mainAxisSize: MainAxisSize.min, children: children),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [GameGlyph(s.game), const SizedBox(height: 8), ...children],
+      ),
     ),
   );
-  Widget get timer => title('$seconds″');
+  Widget get timer => RoundTimer(seconds: seconds);
 
-  List<Widget> live() {
+  List<Widget> livePrompt() {
     final showTwist = twist && seconds <= 30;
     if (head)
       return [
-        timer,
         panel([
           Text(
             card['target'],
@@ -223,24 +227,17 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
             style: const TextStyle(fontSize: 35, fontWeight: FontWeight.w900),
           ),
         ]),
-        button('Σωστό', () => mark('Σωστό')),
-        button('Πάσο', () => mark('Πάσο'), secondary: true),
-        button('Παράβαση', () => mark('Παράβαση'), secondary: true),
       ];
     if (ten)
       return [
-        timer,
         panel([title(card['prompt'])]),
         note(
           rebound
               ? 'Μία νέα απάντηση που δεν ακούστηκε.'
               : 'Τρεις διαφορετικές απαντήσεις. Διορθώσεις μέχρι τη λήξη.',
         ),
-        button(rebound ? 'Σωστό' : 'Τρεις σωστές', () => mark('Σωστό')),
-        button('Πάσο', () => mark('Πάσο'), secondary: true),
       ];
     return [
-      timer,
       panel([
         note(variant),
         title(card['action']),
@@ -249,9 +246,6 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
         if (showTwist) title(card['twist']),
         if (!twist || showTwist) note('Καθιστά • ${card['seatedAction']}'),
       ]),
-      button('Σωστό', twist && !showTwist ? null : () => mark('Σωστό')),
-      button('Εγκατάλειψη', () => mark('Εγκατάλειψη'), secondary: true),
-      button('Παράβαση', () => mark('Παράβαση'), secondary: true),
     ];
   }
 
@@ -334,7 +328,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
       ),
       PowerStart(key: powerStart, attempt: turn, teams: [team], onStart: begin),
     ],
-    _Stage.countdown => [title('$seconds')],
+    _Stage.countdown => [RoundTimer(seconds: seconds, showSecondsMark: false)],
     _Stage.reading => [
       panel([title(card['prompt'])]),
       note('Διάβασε δυνατά και ξεκίνα τον χρόνο.'),
@@ -347,7 +341,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
       note('Μία νέα έγκυρη απάντηση σε 5″ για +1.'),
       button('Έναρξη 5″', () => play(5)),
     ],
-    _Stage.live => live(),
+    _Stage.live => livePrompt(),
     _Stage.review => review(),
     _Stage.done => [],
   };
@@ -454,21 +448,39 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
     );
   }
 
-  Widget buildBoard(Widget? judgePanel) => Center(
-    child: SingleChildScrollView(
-      key: ValueKey(phase),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final child in content())
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: child,
+  Widget buildBoard(Widget? judgePanel) => phase == _Stage.live
+      ? TimedBoard(
+          timer: timer,
+          content: livePrompt(),
+          judge: judgePanel,
+          actions: [
+            button(
+              ten && !rebound ? 'Τρεις σωστές' : 'Σωστό',
+              twist && seconds > 30 ? null : () => mark('Σωστό'),
             ),
-          if (judgePanel != null) judgePanel,
-        ],
-      ),
-    ),
-  );
+            if (head || ten)
+              button('Πάσο', () => mark('Πάσο'), secondary: true)
+            else
+              button('Εγκατάλειψη', () => mark('Εγκατάλειψη'), secondary: true),
+            if (!ten)
+              button('Παράβαση', () => mark('Παράβαση'), secondary: true),
+          ],
+        )
+      : Center(
+          child: SingleChildScrollView(
+            key: ValueKey(phase),
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final child in content())
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: child,
+                  ),
+                if (judgePanel != null) judgePanel,
+              ],
+            ),
+          ),
+        );
 }

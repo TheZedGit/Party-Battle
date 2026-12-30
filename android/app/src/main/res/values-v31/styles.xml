@@ -1,0 +1,7 @@
+<resources>
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowSplashScreenBackground">@color/battle_violet</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/party_mark</item>
+        <item name="android:windowBackground">@color/battle_violet</item>
+    </style>
+</resources>

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'hub.dart' show SessionTable;
 import 'judge.dart';
 import 'lan/bridge.dart';
+import 'round_ui.dart';
 import 'session.dart';
 import 'settings.dart';
 import 'tournament.dart';
@@ -218,15 +219,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
   );
   Widget button(String text, VoidCallback? onPressed) =>
       FilledButton(onPressed: onPressed, child: Text(text));
-  Widget get time => Text(
-    '$seconds″',
-    textAlign: TextAlign.center,
-    style: TextStyle(
-      fontSize: 34,
-      fontWeight: FontWeight.w900,
-      color: seconds <= 3 ? Colors.deepOrange : null,
-    ),
-  );
+  Widget get time => RoundTimer(seconds: seconds);
   Widget ranking() => Column(
     children: [
       for (int i = 0; i < order.length; i++)
@@ -386,27 +379,19 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
 
   Widget buildBoard(Widget? judgePanel) {
     if (phase == _Step.countdown)
-      return Center(
-        child: Text(
-          '$seconds',
-          style: const TextStyle(fontSize: 104, fontWeight: FontWeight.w900),
-        ),
-      );
+      return RoundTimer(seconds: seconds, showSecondsMark: false);
     if (phase == _Step.done) return const SizedBox.shrink();
     final content = <Widget>[
       if (phase != _Step.buzz)
         hint('${s.teams[0]}  ${scores[0]}   •   ${scores[1]}  ${s.teams[1]}'),
       hint(title),
-      if (phase == _Step.handoff || phase == _Step.ready) ...[
-        Icon(
-          rank
-              ? Icons.swap_vert_rounded
-              : buzzer
-              ? Icons.touch_app_rounded
-              : Icons.bolt_rounded,
-          size: 64,
-          color: rank ? const Color(0xff4bbf9d) : const Color(0xffffb320),
+      Center(
+        child: RoundGameBadge(
+          game: s.game,
+          tint: Color(rank ? 0xff91adff : 0xffffca58),
         ),
+      ),
+      if (phase == _Step.handoff || phase == _Step.ready) ...[
         heading(buzzer ? 'Και οι δύο ομάδες' : '${s.teams[team]} • $player'),
         hint('$level  ·  +$points'),
         hint(
@@ -428,11 +413,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
         else
           button('Έναρξη', begin),
       ],
-      if (phase == _Step.buzz) ...[
-        time,
-        heading(card['prompt']),
-        Row(children: [zone(0), const SizedBox(width: 8), zone(1)]),
-      ],
+      if (phase == _Step.buzz) ...[heading(card['prompt'])],
       if (phase == _Step.read) ...[
         heading(card['prompt']),
         button('Χρόνος 10″', () => answer()),
@@ -493,7 +474,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
     ];
     return Column(
       children: [
-        if (phase == _Step.answer) time,
+        if (phase == _Step.answer || phase == _Step.buzz) time,
         Expanded(
           child: Center(
             child: SingleChildScrollView(
@@ -512,6 +493,11 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
             ),
           ),
         ),
+        if (phase == _Step.buzz)
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(children: [zone(0), const SizedBox(width: 8), zone(1)]),
+          ),
         if (phase == _Step.answer)
           Padding(
             padding: const EdgeInsets.all(12),

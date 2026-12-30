@@ -4,6 +4,29 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:party_battle/lan/screens.dart';
 
 void main() {
+  testWidgets('LAN recovery controls fit at double text size', (t) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    await t.binding.setSurfaceSize(const Size(320, 568));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    await t.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(2)),
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: LanMenu(stretch: true),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(t.takeException(), isNull);
+    for (final s in ['Φιλοξενία LAN', 'Σύνδεση']) {
+      expect(find.text(s).hitTestable(), findsOneWidget);
+    }
+  });
   testWidgets('desktop gallery hides native mobile LAN controls', (
     tester,
   ) async {

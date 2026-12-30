@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'game.dart';
+import 'round_ui.dart';
 import 'recovery.dart';
 import 'settings.dart';
 import 'lobby.dart';
@@ -194,7 +195,7 @@ class _PartyBattleState extends State<PartyBattle> {
                     textAlign: TextAlign.center,
                   ),
                 ),
-                const LanMenu(),
+                const LanMenu(stretch: true),
                 const SizedBox(height: 12),
                 FilledButton.icon(
                   key: const Key('resume-match'),
@@ -270,7 +271,42 @@ class _PartyBattleState extends State<PartyBattle> {
     final dark = b == Brightness.dark;
     return ThemeData(
       brightness: b,
-      colorSchemeSeed: const Color(0xff6331c6),
+      colorScheme:
+          ColorScheme.fromSeed(
+            seedColor: const Color(0xff6331c6),
+            brightness: b,
+          ).copyWith(
+            primary: Color(dark ? 0xffcbb3ff : 0xff6331c6),
+            onPrimary: Color(dark ? 0xff2e145c : 0xffffffff),
+            surface: Color(dark ? 0xff241e36 : 0xffffffff),
+            onSurface: Color(dark ? 0xfffaf8ff : 0xff1c152b),
+            onSurfaceVariant: Color(dark ? 0xffd0c8e3 : 0xff524960),
+          ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: Color(dark ? 0xff120e21 : 0xfff7f5fc),
+        scrolledUnderElevation: 0,
+      ),
+      cardTheme: CardThemeData(
+        color: Color(dark ? 0xff241e36 : 0xffffffff),
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: Color(dark ? 0xff302943 : 0xfff3effc),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+      ),
       scaffoldBackgroundColor: Color(dark ? 0xff120e21 : 0xfff7f5fc),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -280,7 +316,10 @@ class _PartyBattleState extends State<PartyBattle> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
           ),
-          textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+          textStyle: ThemeData(brightness: b).textTheme.labelLarge?.copyWith(
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+          ),
         ),
       ),
     );
@@ -629,16 +668,7 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
           ),
         ]);
       case _Stage.countdown:
-        return Center(
-          child: Text(
-            '$count',
-            style: const TextStyle(
-              fontWeight: FontWeight.w900,
-              fontSize: 124,
-              color: Color(0xff9865ed),
-            ),
-          ),
-        );
+        return RoundTimer(seconds: count, showSecondsMark: false);
       case _Stage.playing:
         return playing();
       case _Stage.review:
@@ -766,8 +796,19 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
                   ),
                 ),
               ),
-              title('${g.remaining}″'),
-              Expanded(child: note('+${g.points}')),
+              Flexible(
+                flex: 2,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: RoundTimer(seconds: g.remaining),
+                ),
+              ),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: note('+${g.points}'),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 10),
@@ -783,69 +824,85 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
             child: Center(
               child: SingleChildScrollView(
                 key: ValueKey(c.target),
-                child: Container(
-                  width: double.infinity,
-                  margin: const EdgeInsets.symmetric(vertical: 12),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 20,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xff241e36),
-                    borderRadius: BorderRadius.circular(28),
-                  ),
-                  child: DefaultTextStyle.merge(
-                    style: const TextStyle(color: Colors.white),
-                    child: Column(
-                      children: [
-                        Text(
-                          categoryLabels[c.category] ?? c.category,
-                          style: const TextStyle(
-                            color: Color(0xffbd9bff),
-                            fontWeight: FontWeight.bold,
-                          ),
+                child: Column(
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.symmetric(vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 20,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xff241e36),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: const Color(0xffbd9bff),
+                          width: 2,
                         ),
-                        const SizedBox(height: 10),
-                        title(c.target),
-                        if (c.sense != null) Text(c.sense!),
-                        const Divider(height: 32, color: Color(0xff534868)),
-                        const Text(
-                          'ΜΗΝ ΠΕΙΣ',
-                          style: TextStyle(
-                            color: Color(0xffff9bcd),
-                            letterSpacing: 2,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: 6,
-                          runSpacing: 6,
+                      ),
+                      child: DefaultTextStyle.merge(
+                        style: const TextStyle(color: Colors.white),
+                        child: Column(
                           children: [
-                            for (final word in c.forbidden)
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 8,
-                                ),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(14),
-                                  color: const Color(0xff403653),
-                                ),
-                                child: Text(
-                                  word,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 18,
-                                  ),
-                                ),
+                            Text(
+                              categoryLabels[c.category] ?? c.category,
+                              style: const TextStyle(
+                                color: Color(0xffbd9bff),
+                                fontWeight: FontWeight.bold,
                               ),
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              c.target,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 32,
+                                height: 1.15,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                            if (c.sense != null) Text(c.sense!),
+                            const Divider(height: 32, color: Color(0xff534868)),
+                            const Text(
+                              'ΜΗΝ ΠΕΙΣ',
+                              style: TextStyle(
+                                color: Color(0xffff9bcd),
+                                letterSpacing: 2,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                for (final word in c.forbidden)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 8,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(14),
+                                      color: const Color(0xff403653),
+                                    ),
+                                    child: Text(
+                                      word,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 20,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ],
                         ),
-                      ],
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
             ),

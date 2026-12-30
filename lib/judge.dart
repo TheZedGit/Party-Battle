@@ -351,31 +351,82 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
-      Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 8,
-        children: [
-          const Text('Smart Judge'),
-          if (_id != null) ...[
-            Text(
-              _mic == _MicState.starting
-                  ? 'Ενεργοποίηση μικροφώνου…'
-                  : 'Το μικρόφωνο ακούει',
-            ),
-            TextButton(
-              onPressed: _stop,
-              child: const Text('Διακοπή μικροφώνου'),
-            ),
-          ] else
-            TextButton(
-              onPressed: widget.seconds > 0 ? _start : null,
-              child: const Text('Έναρξη μικροφώνου'),
-            ),
-        ],
+      LayoutBuilder(
+        builder: (context, box) {
+          if (box.maxWidth < MediaQuery.textScalerOf(context).scale(296)) {
+            final listening = _id != null;
+            final label = listening
+                ? 'Διακοπή μικροφώνου'
+                : 'Έναρξη μικροφώνου';
+            return Row(
+              children: [
+                IconButton.filledTonal(
+                  tooltip: label,
+                  onPressed: listening
+                      ? _stop
+                      : widget.seconds > 0
+                      ? _start
+                      : null,
+                  icon: Icon(
+                    listening ? Icons.stop_rounded : Icons.mic_none_rounded,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    !listening
+                        ? 'Smart Judge'
+                        : _mic == _MicState.starting
+                        ? 'Ενεργοποίηση…'
+                        : 'Το μικρόφωνο ακούει',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            );
+          }
+          return Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            children: [
+              const Text('Smart Judge'),
+              if (_id != null) ...[
+                Text(
+                  _mic == _MicState.starting
+                      ? 'Ενεργοποίηση μικροφώνου…'
+                      : 'Το μικρόφωνο ακούει',
+                ),
+                TextButton(
+                  onPressed: _stop,
+                  child: const Text('Διακοπή μικροφώνου'),
+                ),
+              ] else
+                TextButton(
+                  onPressed: widget.seconds > 0 ? _start : null,
+                  child: const Text('Έναρξη μικροφώνου'),
+                ),
+            ],
+          );
+        },
       ),
-      if (_mic == _MicState.unavailable)
-        const Text('Χειροκίνητος έλεγχος: το μικρόφωνο δεν είναι διαθέσιμο.'),
-      ..._hints(),
+      ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * .16,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (_mic == _MicState.unavailable)
+                const Text(
+                  'Χειροκίνητος έλεγχος: το μικρόφωνο δεν είναι διαθέσιμο.',
+                ),
+              ..._hints(),
+            ],
+          ),
+        ),
+      ),
     ],
   );
 }

@@ -6,9 +6,11 @@ import 'lan/screens.dart';
 
 import 'catalog.dart';
 import 'game.dart';
+import 'game_art.dart';
 import 'recovery.dart';
 import 'hub.dart';
-import 'lobby.dart' show ContentFilterControls;
+import 'lobby.dart'
+    show ContentFilterControls, SetupGameBadge, SetupHero, SetupProgress;
 import 'main.dart' show TableGame;
 import 'session.dart';
 import 'settings.dart';
@@ -370,38 +372,14 @@ class _TournamentFlowState extends State<TournamentFlow> {
     go(_Page.games);
   }
 
-  Widget hero(String title, String subtitle, IconData icon) => Container(
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(26),
-      gradient: const LinearGradient(
-        colors: [Color(0xff6331c6), Color(0xff45168e)],
-      ),
-    ),
-    padding: const EdgeInsets.all(20),
-    child: Row(
-      children: [
-        Icon(icon, size: 32, color: const Color(0xffffca58)),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 28,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(subtitle, style: const TextStyle(color: Colors.white)),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
+  Widget hero(String title, String subtitle, Widget art) =>
+      SetupHero(title: title, subtitle: subtitle, art: art);
+
+  Widget heroIcon(IconData icon) =>
+      Icon(icon, size: 32, color: const Color(0xffffca58));
+
+  GameInfo gameInfo(String name) =>
+      games.firstWhere((game) => game.title == name);
 
   Widget heading(String text) => Padding(
     padding: const EdgeInsets.only(top: 16, bottom: 8),
@@ -428,11 +406,8 @@ class _TournamentFlowState extends State<TournamentFlow> {
         key: Key('tournament-select-${game.title}'),
         enabled: canSelect,
         selected: order >= 0,
-        leading: CircleAvatar(
-          backgroundColor: game.color,
-          foregroundColor: const Color(0xff241e36),
-          child: Icon(game.icon, size: 21),
-        ),
+        selectedTileColor: Theme.of(context).colorScheme.primaryContainer,
+        leading: SetupGameBadge(game: game),
         title: Text(
           game.title,
           style: const TextStyle(fontWeight: FontWeight.w800),
@@ -469,7 +444,7 @@ class _TournamentFlowState extends State<TournamentFlow> {
     hero(
       'Διάλεξε παιχνίδια',
       '3–5 διαφορετικά παιχνίδια στη σειρά επιλογής.',
-      Icons.emoji_events_outlined,
+      const TournamentArt(size: 92),
     ),
     heading('${selection.length} / 5 επιλεγμένα'),
     for (final game in games) gameTile(game),
@@ -479,7 +454,7 @@ class _TournamentFlowState extends State<TournamentFlow> {
     hero(
       'Κοινό προφίλ',
       'Ένα προφίλ για όλα τα παιχνίδια.',
-      Icons.tune_rounded,
+      heroIcon(Icons.tune_rounded),
     ),
     const SizedBox(height: 12),
     Wrap(
@@ -508,10 +483,10 @@ class _TournamentFlowState extends State<TournamentFlow> {
       onFilters: (value) => setState(() => filters = value),
     ),
     heading('Επάρκεια καρτών'),
-    for (final (index, name) in selection.indexed)
+    for (final name in selection)
       Card(
         child: ListTile(
-          leading: Text('${index + 1}'),
+          leading: SetupGameBadge(game: gameInfo(name)),
           title: Text(name),
           subtitle: Text(
             '${totals[name]!.total} κάρτες · ${totals[name]!.fresh} νέες'
@@ -598,7 +573,7 @@ class _TournamentFlowState extends State<TournamentFlow> {
     hero(
       'Οι ομάδες σας',
       '2–6 παίκτες ανά ομάδα, με τη σειρά που θα παίξουν.',
-      Icons.groups_outlined,
+      heroIcon(Icons.groups_outlined),
     ),
     const SizedBox(height: 12),
     for (var team = 0; team < 2; team++) rosterCard(team),
@@ -640,7 +615,7 @@ class _TournamentFlowState extends State<TournamentFlow> {
         current.game,
         'Παιχνίδι ${current.index + 1} / ${current.games.length}'
         '\nΞεκινά η ομάδα ${current.teams[current.first]}',
-        games.firstWhere((game) => game.title == current.game).icon,
+        SetupGameBadge(game: gameInfo(current.game)),
       ),
       ...standings(),
       const Text('Νίκη +3 · Ισοπαλία +1 · Ήττα 0'),
@@ -686,7 +661,11 @@ class _TournamentFlowState extends State<TournamentFlow> {
     final current = tournament!;
     final result = results.last;
     return [
-      hero(winner(result.scores), result.game, Icons.flag_outlined),
+      hero(
+        winner(result.scores),
+        result.game,
+        SetupGameBadge(game: gameInfo(result.game)),
+      ),
       heading('Τοπικό σκορ'),
       for (var team = 0; team < 2; team++)
         scoreCard(
@@ -722,13 +701,14 @@ class _TournamentFlowState extends State<TournamentFlow> {
       hero(
         tied ? 'Κοινή νίκη!' : winner(current.standings),
         'Τελικό αποτέλεσμα · ${current.games.length} παιχνίδια',
-        Icons.emoji_events_rounded,
+        const TournamentArt(size: 92),
       ),
       ...standings(),
       heading('Αποτελέσματα παιχνιδιών'),
       for (final result in results)
         Card(
           child: ListTile(
+            leading: SetupGameBadge(game: gameInfo(result.game)),
             title: Text(result.game),
             subtitle: Text(winner(result.scores)),
             trailing: Text(result.scores.join(' – ')),
@@ -776,6 +756,12 @@ class _TournamentFlowState extends State<TournamentFlow> {
       _Page.finalScore => ('Νέο τουρνουά', restart, finalScore()),
       _Page.table => throw StateError('The game table is already active.'),
     };
+    final setupStep = switch (page) {
+      _Page.games => 1,
+      _Page.content => 2,
+      _Page.roster => 3,
+      _ => null,
+    };
     final canPop = page == _Page.games || page == _Page.finalScore;
     final active = page == _Page.briefing || page == _Page.recap;
     return LanFrame(
@@ -812,6 +798,8 @@ class _TournamentFlowState extends State<TournamentFlow> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      if (setupStep != null)
+                        SetupProgress(step: setupStep, total: 3),
                       Expanded(
                         child: SingleChildScrollView(
                           key: ValueKey(page),
@@ -828,6 +816,9 @@ class _TournamentFlowState extends State<TournamentFlow> {
                         padding: const EdgeInsets.only(top: 6, bottom: 12),
                         child: FilledButton(
                           key: const Key('tournament-next'),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(56),
+                          ),
                           onPressed: action,
                           child: Text(label, textAlign: TextAlign.center),
                         ),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'hub.dart' show SessionTable;
 import 'judge.dart';
 import 'lan/bridge.dart';
+import 'round_ui.dart';
 import 'session.dart';
 import 'settings.dart';
 import 'tournament.dart';
@@ -323,8 +324,6 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
     }
 
     return [
-      note('Λέξη ${index + 1} / 10  ·  ${s.teams[active]}'),
-      heading(player(active)),
       primary('Σωστό', () => choose('Σωστό')),
       Row(
         children: [
@@ -448,19 +447,24 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
           ),
         ];
       case _Phase.countdown:
-        return [heading('$seconds')];
+        return [RoundTimer(seconds: seconds, showSecondsMark: false)];
       case _Phase.live:
         return [
-          heading('$seconds″'),
           LinearProgressIndicator(value: seconds / (rush ? 5 : 10)),
+          Center(
+            child: RoundGameBadge(
+              game: s.game,
+              tint: Color(rush ? 0xff66e5c2 : 0xffa6db76),
+            ),
+          ),
           heading(rush ? card['prompt'] : card['question']),
           if (rush) ...[
             note(limit),
-            ...rushButtons(),
+            note('Λέξη ${marks.length + 1} / 10  ·  ${s.teams[active]}'),
+            heading(player(active)),
           ] else ...[
             surveySample(),
             note('${s.teams[active]}  ·  ${player(active)}'),
-            primary('Δόθηκε απάντηση', openInput),
             ...surveyBoard(),
           ],
         ];
@@ -591,22 +595,34 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
     );
   }
 
-  Widget buildBoard(Widget? judgePanel) => Center(
-    child: SingleChildScrollView(
-      key: ValueKey((round, phase)),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          note("${rush ? 'Μονομαχία' : 'Πίνακας'} ${round + 1} / 4"),
-          for (final child in body())
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: child,
+  Widget buildBoard(Widget? judgePanel) => phase == _Phase.live
+      ? TimedBoard(
+          timer: RoundTimer(seconds: seconds),
+          content: [
+            note("${rush ? 'Μονομαχία' : 'Πίνακας'} ${round + 1} / 4"),
+            ...body(),
+          ],
+          actions: rush
+              ? rushButtons()
+              : [primary('Δόθηκε απάντηση', openInput)],
+          judge: judgePanel,
+        )
+      : Center(
+          child: SingleChildScrollView(
+            key: ValueKey((round, phase)),
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                note("${rush ? 'Μονομαχία' : 'Πίνακας'} ${round + 1} / 4"),
+                for (final child in body())
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: child,
+                  ),
+                if (judgePanel != null) judgePanel,
+              ],
             ),
-          if (judgePanel != null) judgePanel,
-        ],
-      ),
-    ),
-  );
+          ),
+        );
 }

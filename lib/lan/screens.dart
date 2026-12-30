@@ -7,6 +7,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import 'bridge.dart';
 import '../judge.dart';
+import '../round_ui.dart';
 import 'mic_lease.dart';
 import 'wire.dart';
 
@@ -16,29 +17,71 @@ bool get _mobile =>
         defaultTargetPlatform == TargetPlatform.iOS);
 
 class LanMenu extends StatelessWidget {
-  const LanMenu({super.key});
-
+  const LanMenu({super.key, this.stretch = false});
+  final bool stretch;
   @override
-  Widget build(BuildContext context) => !_mobile
-      ? const SizedBox.shrink()
-      : Wrap(
-          spacing: 12,
-          runSpacing: 8,
-          children: [
-            OutlinedButton.icon(
-              onPressed: () => _openHost(context),
-              icon: const Icon(Icons.wifi_tethering),
-              label: const Text('Φιλοξενία LAN'),
+  Widget build(BuildContext context) {
+    if (!_mobile) return const SizedBox.shrink();
+    final scheme = Theme.of(context).colorScheme;
+    Widget access(IconData icon, String name, VoidCallback onTap) =>
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            backgroundColor: scheme.surface,
+            foregroundColor: scheme.onSurface,
+            side: BorderSide(color: scheme.outlineVariant),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            minimumSize: const Size(48, 52),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
             ),
-            OutlinedButton.icon(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const _JoinScreen()),
-              ),
-              icon: const Icon(Icons.phonelink_ring),
-              label: const Text('Σύνδεση'),
-            ),
-          ],
+          ),
+          onPressed: onTap,
+          icon: Icon(icon, color: scheme.primary, size: 21),
+          label: Text(
+            name,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
         );
+    final host = access(
+      Icons.wifi_tethering,
+      'Φιλοξενία LAN',
+      () => _openHost(context),
+    );
+    final join = access(
+      Icons.qr_code_scanner_rounded,
+      'Σύνδεση',
+      () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => const _JoinScreen())),
+    );
+    if (!stretch)
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [host, const SizedBox(width: 12), join],
+      );
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: LayoutBuilder(
+        builder: (_, box) {
+          if (box.maxWidth < 320 ||
+              MediaQuery.textScalerOf(context).scale(16) > 20) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [host, const SizedBox(height: 8), join],
+            );
+          }
+          return Row(
+            children: [
+              Expanded(child: host),
+              const SizedBox(width: 12),
+              Expanded(child: join),
+            ],
+          );
+        },
+      ),
+    );
+  }
 }
 
 class HostButton extends StatelessWidget {
@@ -667,7 +710,10 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
               : null,
         ),
       if (state['seconds'] case final int seconds)
-        Text('$seconds″', style: text.displaySmall),
+        RoundTimer(
+          seconds: seconds,
+          showSecondsMark: state['phase'] != 'countdown',
+        ),
       if (state['paused'] == true) const Text('Σε παύση'),
       if (state['unevenLatency'] == true)
         const Text(
@@ -677,6 +723,10 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
         Text(prompt, style: text.headlineSmall),
       const SizedBox(height: 16),
       if (handoff) ...[
+        if (MediaQuery.accessibleNavigationOf(context))
+          const Text(
+            'Βάλε ακουστικά πριν την παραλαβή. Η επόμενη οθόνη μπορεί να περιέχει κρυφές πληροφορίες.',
+          ),
         Text(
           state['role'] == 'judge'
               ? 'Δώσε το κινητό στον κριτή της ομάδας σου.'

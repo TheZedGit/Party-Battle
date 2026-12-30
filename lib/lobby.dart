@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'game.dart';
+import 'game_art.dart';
 import 'catalog.dart';
-import 'hub.dart' show GameInfo;
+import 'hub.dart' show GameInfo, games;
 
 const _violet = Color(0xff6331c6);
-const _mint = Color(0xff66e5c2);
 const _lavender = Color(0xffbd9bff);
 const categoryLabels = {
   'Everyday Life': 'Καθημερινότητα',
@@ -63,11 +63,15 @@ class ContentFilterControls extends StatelessWidget {
       const SizedBox(height: 12),
       DropdownButtonFormField<ContentOrigin>(
         key: const Key('content-origin'),
+        isExpanded: true,
         initialValue: filters.origin,
         decoration: const InputDecoration(labelText: 'Προέλευση'),
         items: [
           for (final entry in _origins.entries)
-            DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+            DropdownMenuItem(
+              value: entry.key,
+              child: Text(entry.value, overflow: TextOverflow.ellipsis),
+            ),
         ],
         onChanged: (value) =>
             onFilters(ContentFilters(origin: value!, period: filters.period)),
@@ -75,11 +79,15 @@ class ContentFilterControls extends StatelessWidget {
       const SizedBox(height: 8),
       DropdownButtonFormField<ContentPeriod>(
         key: const Key('content-period'),
+        isExpanded: true,
         initialValue: filters.period,
         decoration: const InputDecoration(labelText: 'Περίοδος'),
         items: [
           for (final period in ContentPeriod.values)
-            DropdownMenuItem(value: period, child: Text(period.label)),
+            DropdownMenuItem(
+              value: period,
+              child: Text(period.label, overflow: TextOverflow.ellipsis),
+            ),
         ],
         onChanged: (value) =>
             onFilters(ContentFilters(origin: filters.origin, period: value!)),
@@ -299,7 +307,10 @@ class _LobbyState extends State<Lobby> {
         backgroundColor: _violet,
         foregroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+        textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+          fontWeight: FontWeight.w800,
+          fontSize: 17,
+        ),
       ),
       onPressed: switch (page) {
         0 => () => go(1),
@@ -322,7 +333,7 @@ class _LobbyState extends State<Lobby> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -343,7 +354,11 @@ class _LobbyState extends State<Lobby> {
                           ),
                         Expanded(
                           child: Text(
-                            widget.info?.title ?? 'Party Battle',
+                            page == 1
+                                ? 'Επιλογές'
+                                : page == 2
+                                ? 'Ομάδες'
+                                : 'Party Battle',
                             style: const TextStyle(
                               fontSize: 23,
                               letterSpacing: -1,
@@ -354,7 +369,8 @@ class _LobbyState extends State<Lobby> {
                         if (page != 0) Text('$page / 2'),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    if (page != 0) SetupProgress(step: page, total: 2),
+                    const SizedBox(height: 8),
                     Expanded(
                       child: SingleChildScrollView(
                         key: ValueKey(page),
@@ -385,44 +401,10 @@ class _LobbyState extends State<Lobby> {
   }
 
   List<Widget> intro() => [
-    DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(30),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xff7c45eb), Color(0xff40168e)],
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const AspectRatio(
-              aspectRatio: 1.9,
-              child: CustomPaint(painter: _Bubbles()),
-            ),
-            const SizedBox(height: 16),
-            const FittedBox(
-              child: Text(
-                'Wordplay',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 47,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -2,
-                ),
-              ),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Βρες τη λέξη πριν τελειώσει ο χρόνος!',
-              style: TextStyle(color: Colors.white, fontSize: 17, height: 1.3),
-            ),
-          ],
-        ),
-      ),
+    SetupHero(
+      title: 'Wordplay',
+      subtitle: 'Βρες τη λέξη πριν τελειώσει ο χρόνος!',
+      art: SetupGameBadge(game: games.first),
     ),
     const SizedBox(height: 24),
     heading('Μία συσκευή'),
@@ -454,19 +436,22 @@ class _LobbyState extends State<Lobby> {
     final fresh = freshCount;
     return [
       if (widget.info != null) ...[
-        Text(widget.info!.subtitle),
+        SetupHero(
+          title: widget.info!.title,
+          subtitle: widget.info!.subtitle,
+          art: SetupGameBadge(game: widget.info!),
+        ),
         TextButton(onPressed: rules, child: const Text('Πώς παίζεται')),
       ],
       heading('Προφίλ παιχνιδιού'),
       const SizedBox(height: 10),
       Wrap(
-        spacing: 6,
+        spacing: 8,
         children: [
           for (final p in catalogProfiles)
             ChoiceChip(
               label: Text(p),
               selected: profile == p,
-              showCheckmark: false,
               onSelected: (_) => setState(() => profile = p),
             ),
         ],
@@ -610,70 +595,128 @@ class _LobbyState extends State<Lobby> {
   ];
 }
 
-class _Bubbles extends CustomPainter {
-  const _Bubbles();
+class SetupGameBadge extends StatelessWidget {
+  const SetupGameBadge({super.key, required this.game});
+
+  final GameInfo game;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 52,
+    height: 52,
+    decoration: BoxDecoration(
+      color: game.color,
+      borderRadius: BorderRadius.circular(16),
+    ),
+    alignment: Alignment.center,
+    child: GameGlyph(game.title),
+  );
+}
+
+class SetupProgress extends StatelessWidget {
+  const SetupProgress({super.key, required this.step, required this.total});
+
+  final int step;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(4),
+      child: LinearProgressIndicator(
+        value: step / total,
+        minHeight: 4,
+        semanticsLabel: 'Βήμα $step από $total',
+      ),
+    ),
+  );
+}
+
+class SetupHero extends StatelessWidget {
+  const SetupHero({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.art,
+  });
+
+  final String title;
+  final String subtitle;
+  final Widget art;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(20),
+    child: DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xff7543e3), Color(0xff49219e)],
+        ),
+      ),
+      child: CustomPaint(
+        painter: const _HeroCurves(),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final copy = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 24,
+                      height: 1.15,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(subtitle, style: const TextStyle(color: Colors.white)),
+                ],
+              );
+              final effectiveWidth =
+                  constraints.maxWidth /
+                  MediaQuery.textScalerOf(context).scale(1);
+              if (effectiveWidth < 300) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [art, const SizedBox(height: 8), copy],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: copy),
+                  const SizedBox(width: 16),
+                  art,
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _HeroCurves extends CustomPainter {
+  const _HeroCurves();
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 300);
-    final ink = Paint();
-    void bubble(
-      double x,
-      double y,
-      double angle,
-      Color color,
-      double direction,
-    ) {
-      canvas.save();
-      canvas.translate(x, y);
-      canvas.rotate(angle);
-      canvas.scale(direction, 1);
-      ink.color = color;
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTRB(-62, -40, 62, 40),
-          const Radius.circular(28),
-        ),
-        ink,
-      );
-      canvas.drawPath(
-        Path()
-          ..moveTo(-35, 36)
-          ..lineTo(-40, 57)
-          ..lineTo(-5, 35)
-          ..close(),
-        ink,
-      );
-      ink.color = const Color(0xff34115f);
-      for (final dx in [-26.0, 0.0, 26.0]) {
-        canvas.drawCircle(Offset(dx, 0), 8, ink);
-      }
-      canvas.restore();
-    }
-
-    bubble(201, 60, .18, _mint, -1);
-    bubble(103, 87, -.16, Colors.white, 1);
-    ink.color = const Color(0xffffca58);
-    for (final point in [const Offset(48, 22), const Offset(265, 132)]) {
-      canvas.save();
-      canvas.translate(point.dx, point.dy);
-      canvas.drawPath(
-        Path()
-          ..moveTo(0, -19)
-          ..lineTo(5, -5)
-          ..lineTo(17, 0)
-          ..lineTo(5, 5)
-          ..lineTo(0, 19)
-          ..lineTo(-5, 5)
-          ..lineTo(-17, 0)
-          ..lineTo(-5, -5)
-          ..close(),
-        ink,
-      );
-      canvas.restore();
+    final ink = Paint()
+      ..color = const Color(0x24ffffff)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    final center = Offset(size.width, 0);
+    for (final radius in [64.0, 94.0, 124.0]) {
+      canvas.drawCircle(center, radius, ink);
     }
   }
 
   @override
-  bool shouldRepaint(_Bubbles oldDelegate) => false;
+  bool shouldRepaint(_HeroCurves oldDelegate) => false;
 }
