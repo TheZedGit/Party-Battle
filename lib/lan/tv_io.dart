@@ -77,8 +77,9 @@ class TvServer {
         .firstOrNull;
     if (revoked == null) return;
     _displays.remove(revoked.token);
-    for (final stream in revoked.streams.toList()) {
-      unawaited(_end(stream.response));
+    for (final stream in revoked.streams) {
+      stream.closing = true;
+      if (!stream.sending) unawaited(_end(stream.response));
     }
     revoked.streams.clear();
   }
@@ -94,6 +95,11 @@ class TvServer {
     _opening = null;
     _heartbeat?.cancel();
     _heartbeat = null;
+    for (final display in _displays.values) {
+      for (final stream in display.streams) {
+        stream.closing = true;
+      }
+    }
     _displays.clear();
     final server = _server;
     _server = null;
@@ -200,11 +206,15 @@ class TvServer {
     response.bufferOutput = false;
     final stream = _TvStream(response);
     display.streams.add(stream);
+    void detach() {
+      stream.closing = true;
+      display.streams.remove(stream);
+    }
+
     unawaited(
       response.done.then<void>(
-        (_) => display.streams.remove(stream),
-        onError: (Object error, StackTrace stack) =>
-            display.streams.remove(stream),
+        (_) => detach(),
+        onError: (Object error, StackTrace stack) => detach(),
       ),
     );
     unawaited(_send(display, stream));
@@ -250,17 +260,29 @@ class TvServer {
   }
 
   Future<void> _send(_Display display, _TvStream stream) async {
-    if (stream.sending) return;
+    if (stream.closing) return;
+    if (stream.sending) {
+      stream.pending = true;
+      return;
+    }
     stream.sending = true;
     try {
-      stream.response.write('data: $_state\n\n');
-      await stream.response.flush();
+      do {
+        stream.pending = false;
+        stream.response.write('data: $_state\n\n');
+        await stream.response.flush();
+      } while (stream.pending && !stream.closing);
     } on IOException {
-      display.streams.remove(stream);
+      stream.closing = true;
     } on StateError {
-      display.streams.remove(stream);
+      stream.closing = true;
     } finally {
       stream.sending = false;
+      if (stream.closing) {
+        display.streams.remove(stream);
+        // The flush owns the response sink until it completes.
+        await _end(stream.response);
+      }
     }
   }
 }
@@ -280,6 +302,8 @@ class _TvStream {
 
   final HttpResponse response;
   bool sending = false;
+  bool pending = false;
+  bool closing = false;
 }
 
 String _publicSnapshot(Map<String, dynamic> state) {

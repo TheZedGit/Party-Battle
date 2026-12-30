@@ -1,6 +1,7 @@
 @TestOn('vm')
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -8,6 +9,52 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:party_battle/lan/tv.dart';
 
 void main() {
+  test('TV sends the latest snapshot queued during a flush', () async {
+    final tv = TvServer();
+    final client = HttpClient();
+    addTearDown(tv.close);
+    addTearDown(() => client.close(force: true));
+    await tv.start('127.0.0.1', (id, _) => tv.approve(id));
+
+    final pair = await client.postUrl(Uri.parse('${tv.url}/pair'));
+    pair.headers.set('x-party-battle-tv', '1');
+    final pairing = await pair.close();
+    final cookie = pairing.cookies.single;
+    await pairing.drain<void>();
+    final request = await client.getUrl(Uri.parse('${tv.url}/events'));
+    request.cookies.add(cookie);
+    final events = await request.close();
+    final snapshots = StreamIterator(
+      events
+          .transform(utf8.decoder)
+          .transform(const LineSplitter())
+          .where((line) => line.startsWith('data: ')),
+    );
+    addTearDown(snapshots.cancel);
+    expect(await snapshots.moveNext(), isTrue);
+
+    // Both updates after the first publish occur in the same event-loop turn,
+    // while the first write still owns the response sink.
+    tv.publish({'phase': 'first'});
+    tv.publish({'phase': 'superseded'});
+    tv.publish({'phase': 'latest', 'paused': true});
+
+    Future<void> readLatest() async {
+      while (await snapshots.moveNext()) {
+        final snapshot = jsonDecode(snapshots.current.substring(6));
+        expect(snapshot['phase'], isNot('superseded'));
+        if (snapshot['phase'] == 'latest') {
+          expect(snapshot['paused'], isTrue);
+          return;
+        }
+      }
+      fail('TV stream ended before the latest snapshot');
+    }
+
+    // The queued state must arrive without waiting for the heartbeat.
+    await readLatest().timeout(const Duration(milliseconds: 500));
+  });
+
   test(
     'TV requires approval, projects public state and revokes access',
     () async {
@@ -100,15 +147,28 @@ void main() {
 
       final events = await request('/events', cookie: cookie);
       expect(events.headers.contentType?.mimeType, 'text/event-stream');
-      final received = events
-          .transform(utf8.decoder)
-          .transform(const LineSplitter());
-      expect(await received.first, 'data: $payload');
+      final received = StreamIterator(
+        events.transform(utf8.decoder).transform(const LineSplitter()),
+      );
+      addTearDown(received.cancel);
+      expect(await received.moveNext(), isTrue);
+      expect(received.current, 'data: $payload');
 
       final action = await request('/action', method: 'POST', cookie: cookie);
       expect(action.statusCode, HttpStatus.notFound);
       await action.drain<void>();
+      tv.publish({'phase': 'flushing'});
+      tv.publish({'phase': 'queued'});
       tv.revoke(approvals.keys.single);
+      tv.publish({'phase': 'revoked'});
+      Future<void> readUntilClosed() async {
+        while (await received.moveNext()) {
+          expect(received.current, isNot(contains('"phase":"queued"')));
+          expect(received.current, isNot(contains('"phase":"revoked"')));
+        }
+      }
+
+      await readUntilClosed().timeout(const Duration(seconds: 2));
       final revoked = await request('/state', cookie: cookie);
       expect(revoked.statusCode, HttpStatus.unauthorized);
       await revoked.drain<void>();
