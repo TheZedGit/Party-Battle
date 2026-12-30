@@ -10,6 +10,17 @@ import '../test/integration/sqlite_flow.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets('Native judge channel responds without opening the microphone', (
+    t,
+  ) async {
+    const judge = MethodChannel('party_battle/judge');
+    expect(await judge.invokeMethod<int>('uptime'), isPositive);
+    expect(
+      await judge.invokeMethod<bool>('stop', {'id': 'voice-check-idle'}),
+      isTrue,
+    );
+  });
+
   testWidgets('Native private directory and SQLite survive app tree restart', (
     t,
   ) async {

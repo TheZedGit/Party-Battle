@@ -7,6 +7,7 @@ import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart';
 
 import 'credits.dart';
+import 'voice/session.dart';
 
 enum GameCue { correct, wrong, timeout, power, reward, warning }
 
@@ -328,6 +329,19 @@ class SettingsPage extends StatelessWidget {
                           ),
                         ),
                     ],
+                  ),
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.mic_rounded),
+                      title: const Text('Δοκιμή φωνής'),
+                      subtitle: const Text('Smart Judge · Wordplay'),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const VoiceSession(),
+                        ),
+                      ),
+                    ),
                   ),
                   Card(
                     clipBehavior: Clip.antiAlias,
