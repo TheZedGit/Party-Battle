@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'hub.dart' show SessionTable;
 import 'judge.dart';
 import 'lan/bridge.dart';
+import 'round_rules.dart';
 import 'round_ui.dart';
 import 'session.dart';
 import 'settings.dart';
@@ -87,7 +88,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
   final lockedSurveyIds = <String>{};
   late final List<RowData> attemptCards;
   RowData get card => attemptCards[round - firstRound];
-  int get lead => (s.first + (rush ? round : [0, 1, 1, 0][round])) % 2;
+  int get lead => attemptLead(s.game, s.first, round);
   int get active =>
       (lead +
           (rush
@@ -263,12 +264,12 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
     final tournament = TournamentScope.maybeOf(context);
     for (int i = 0; i < 2; i++) {
       final earned = points(i);
-      final bonus = rush || i == lead
+      final bonus = sharedAttempt(s.game, round) || i == lead
           ? tournament?.settle(round, i, earned) ?? 0
           : 0;
       scores[i] += earned + bonus;
     }
-    if (round == 3) {
+    if (round + 1 == attemptCount(s.game)) {
       setState(() => phase = _Phase.done);
       s.finish(List.of(scores));
       return;
@@ -498,10 +499,11 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
 
   @override
   Widget build(BuildContext context) {
-    if (attemptCards.length < (rush ? 4 : 4 - firstRound) ||
+    final rounds = attemptCount(s.game);
+    if (attemptCards.length < (rush ? rounds : rounds - firstRound) ||
         (!rush &&
             !attemptCards
-                .take(4 - firstRound)
+                .take(rounds - firstRound)
                 .every((c) => eligibleSurvey(c, s.profile)))) {
       return Center(child: note('Δεν υπάρχουν τέσσερις κατάλληλες κάρτες.'));
     }

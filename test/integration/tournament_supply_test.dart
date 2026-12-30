@@ -1,0 +1,108 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:party_battle/catalog.dart';
+import 'package:party_battle/game.dart';
+import '../../tool/balance_report.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late Catalog catalog;
+  late Deck deck;
+  setUpAll(() async {
+    catalog = await Catalog.load();
+    deck = Deck.fromJson(
+      await rootBundle.loadString('content/el/wordplay.json'),
+    );
+  });
+
+  test(
+    'Every category selection offers a playable tournament and honest survey availability',
+    () {
+      final sets = selections(catalogCategoryOptions.toList()).toList();
+      expect(sets, hasLength(182));
+      for (final profile in catalogProfiles) {
+        for (final pick in sets) {
+          final categories = pick.toSet();
+          expect(deck.available(categories), greaterThanOrEqualTo(36));
+          for (final name in titles.where((g) => g != 'Wordplay')) {
+            final ready = catalog.ready(name, profile, categories: categories);
+            if (name == 'Popular Answer') {
+              expect(
+                ready,
+                catalog.count(name, profile, categories: categories) >= 4,
+              );
+              if (!categories.contains('Food & Drinks') &&
+                  !categories.contains('Everyday Life'))
+                expect(ready, isFalse);
+            } else {
+              expect(ready, isTrue, reason: '$profile $name $categories');
+            }
+          }
+        }
+      }
+    },
+  );
+
+  for (final profile in catalogProfiles) {
+    test('Exhaust every catalog pool, then replay oldest cards in $profile', () {
+      for (final name in titles.where((g) => g != 'Wordplay')) {
+        catalog.restoreHistory({});
+        final pool = catalog.draw(name, profile);
+        final length = pool.length;
+        String key(Map<String, dynamic> row) =>
+            (row['repeatKey'] ?? row['id']) as String;
+        expect(pool.map(key).toSet(), hasLength(length));
+        // Reveal a prefix, draw again as a later game, and consume all unseen keys.
+        final cut = length ~/ 2;
+        pool.take(cut).forEach(catalog.mark);
+        final next = catalog.draw(name, profile);
+        expect(
+          next.skip(length - cut).map(key),
+          orderedEquals(pool.take(cut).map(key)),
+        );
+        expect(
+          next.take(length - cut).map(key),
+          unorderedEquals(pool.skip(cut).map(key)),
+        );
+        next.take(length - cut).forEach(catalog.mark);
+        expect(catalog.fresh(name, profile), 0);
+        expect(catalog.ready(name, profile, freshOnly: true), isFalse);
+        expect(catalog.ready(name, profile), isTrue);
+        expect(
+          catalog.draw(name, profile).map(key),
+          orderedEquals([
+            ...pool.take(cut).map(key),
+            ...next.take(length - cut).map(key),
+          ]),
+        );
+      }
+    });
+
+    test(
+      'Wordplay keeps reveal history through profile and level changes from $profile',
+      () {
+        deck.restoreHistory({});
+        final ids = <String>[];
+        final count = deck.available(catalogCategories);
+        for (final difficulty in [profile, ...catalogProfiles]) {
+          final game = MatchGame(deck, catalogCategories, difficulty, first: 0);
+          for (var turn = 0; turn < 4; turn++) {
+            game.start(turn % 3 + 1);
+            for (var i = 0; i < 9; i++) {
+              ids.add(game.current!.id);
+              if (i < 8) game.mark(Outcome.correct);
+            }
+            game.tick(60);
+            game.confirm();
+          }
+          expect(game.finished, isTrue);
+        }
+        expect(ids.length, greaterThan(count));
+        expect(ids.take(count).toSet(), hasLength(count));
+        for (var i = count; i < ids.length; i++) {
+          expect(ids[i], ids[i - count]);
+        }
+      },
+    );
+  }
+}

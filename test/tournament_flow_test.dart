@@ -47,10 +47,33 @@ void main() {
       expect(confirmExit, findsOneWidget);
       await tester.tap(find.text('Συνέχεια τουρνουά'));
       await tester.pumpAndSettle();
+      final asymmetry = keyed('tournament-contract-asymmetry');
+      void expectOptInNote(int team) {
+        final toggle = tester.widget<SwitchListTile>(
+          keyed('tournament-contract-$team'),
+        );
+        final name = (toggle.title as Text).data;
+        expect(
+          tester.widget<Text>(asymmetry).data,
+          'Μόνο η ομάδα «$name» διεκδικεί Power Card για το επόμενο παιχνίδι. '
+          'Η αποτυχία στο Contract δεν έχει ποινή.',
+        );
+      }
+
+      expect(asymmetry, findsNothing);
+      await tap('tournament-contract-0');
+      expectOptInNote(0);
+      await tap('tournament-contract-1');
+      expect(asymmetry, findsNothing);
+      await tap('tournament-contract-0');
+      expectOptInNote(1);
+      await tap('tournament-contract-1');
+      expect(asymmetry, findsNothing);
       await tap('tournament-contract-0');
       for (var index = 0; index < selected.length; index++) {
         if (index == 2) {
           expect(keyed('tournament-contract-0'), findsNothing);
+          expect(asymmetry, findsNothing);
         }
         await tap('tournament-next');
         final table = tester.widget<SessionTable>(find.byType(SessionTable));

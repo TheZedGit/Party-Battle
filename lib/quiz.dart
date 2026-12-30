@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'hub.dart' show SessionTable;
 import 'judge.dart';
 import 'lan/bridge.dart';
+import 'round_rules.dart';
 import 'round_ui.dart';
 import 'session.dart';
 import 'settings.dart';
@@ -46,16 +47,12 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
   bool get rank => s.game == 'Rank It';
   String get acceptedAnswer =>
       [card['answer'], ...?card['aliases'] as List?].join(' / ');
-  bool get buzzer => !rank && index >= 12;
+  bool get buzzer => sharedAttempt(s.game, attempt);
   int get turn => rank ? index : index ~/ 3;
-  int get attempt => buzzer ? index - 8 : turn;
-  int get team => (s.first + const [0, 1, 1, 0, 1, 0, 0, 1][turn]) % 2;
+  int get attempt => rank || index < 12 ? turn : index - 8;
+  int get team => attemptLead(s.game, s.first, attempt);
   String get player => s.players[team][(turn ~/ 2) % s.players[team].length];
-  int get points => rank
-      ? turn ~/ 2 + 1
-      : buzzer
-      ? 2
-      : streak + 1;
+  int get points => quizValue(s.game, attempt, streak);
   String get level => const ['Easy', 'Medium', 'Hard', 'Expert'][points - 1];
   String get title => rank
       ? 'Rank It  •  ${index + 1}/8'
@@ -184,7 +181,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
       streak = (index % 3 == 2 || !success) ? 0 : streak + 1;
     }
     index++;
-    if (index == (rank ? 8 : 15)) {
+    if (attempt == attemptCount(s.game)) {
       phase = _Step.done;
       s.finish(List.of(scores));
       return;
@@ -299,7 +296,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
       teams: s.teams,
       scores: scores,
       active: active,
-      judge: 1 - (fastest ?? team),
+      judge: phase == _Step.done ? null : 1 - (fastest ?? team),
       player: active != null && !buzzer ? player : null,
       seconds: switch (phase) {
         _Step.countdown || _Step.buzz || _Step.answer => seconds,

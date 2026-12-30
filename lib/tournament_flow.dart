@@ -649,6 +649,13 @@ class _TournamentFlowState extends State<TournamentFlow> {
               save();
             },
           ),
+        if (optIns[0] != optIns[1])
+          Text(
+            'Μόνο η ομάδα «${current.teams[optIns[0] ? 0 : 1]}» '
+            'διεκδικεί Power Card για το επόμενο παιχνίδι. '
+            'Η αποτυχία στο Contract δεν έχει ποινή.',
+            key: const Key('tournament-contract-asymmetry'),
+          ),
       ],
     ];
   }

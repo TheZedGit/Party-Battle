@@ -3,6 +3,7 @@ import 'game_art.dart';
 import 'hub.dart' show SessionTable;
 import 'judge.dart';
 import 'lan/bridge.dart';
+import 'round_rules.dart';
 import 'round_ui.dart';
 import 'session.dart';
 import 'settings.dart';
@@ -21,22 +22,16 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
   Session get s => widget.session;
   bool get head => s.game == 'Head Guess';
   bool get ten => s.game == 'Ten Seconds';
-  int get rounds => head
-      ? 4
-      : ten
-      ? 8
-      : 6;
+  int get rounds => attemptCount(s.game);
   int turn = 0, draw = 0;
-  // Charades alternates the opening team per variant. Ten Seconds
-  // mirrors the first four attempts for its second block (ABBA BAAB).
-  int get owner => (s.first + turn + turn ~/ 2 + (ten ? turn ~/ 4 : 0)) % 2;
+  int get owner => attemptLead(s.game, s.first, turn);
   bool rebound = false;
   int get team => rebound ? 1 - owner : owner;
   String get player => s.players[team][(turn ~/ 2) % s.players[team].length];
   final scores = [0, 0];
   final log = <({String term, String call})>[];
   final changes = <int>{}, approved = <int>{};
-  int get value => head || rebound ? 1 : 2;
+  int get value => actionValue(s.game, rebound);
   bool success(int i) => (log[i].call == 'Σωστό') != changes.contains(i);
   int get points =>
       List.generate(log.length, success).where((ok) => ok).length * value;
@@ -143,8 +138,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
       return;
     }
     final earned = points;
-    final offer =
-        ten && !rebound && earned == 0 && scores[1 - owner] < scores[owner];
+    final offer = ten && !rebound && offersRebound(owner, earned, scores);
     final bonus = rebound
         ? 0
         : TournamentScope.maybeOf(context)?.settle(turn, team, earned) ?? 0;
@@ -253,7 +247,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
     title('Ανασκόπηση'),
     note('${s.teams[team]}  ·  +$points'),
     if (ten) note(card['validityRule']),
-    if (ten && (rebound || scores[1 - owner] >= scores[owner]))
+    if (ten && (rebound || !offersRebound(owner, 0, scores)))
       note("Ενδεικτικά • ${(card['examples'] as List).join(', ')}"),
     if (!ten && !head) note((card['accepted'] as List).join(' • ')),
     if (twist && creditAllowed)

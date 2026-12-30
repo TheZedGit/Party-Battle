@@ -110,6 +110,12 @@ void main() {
       }
       await tap(t, 'Κλείδωμα');
     }
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: QuizGame(session: s)),
+      ),
+    );
+    expect(t.takeException(), isNull);
     expect(s.result, [14, 12]);
     expect(s.revealed.map((c) => c['repeatKey']).toSet(), hasLength(15));
   });

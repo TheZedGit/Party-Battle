@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 
 import 'catalog.dart';
+import 'round_rules.dart';
 
 const _profiles = ['Casual', 'Standard', 'Competitive'];
 
@@ -202,11 +203,13 @@ class MatchGame {
     game._turn = data['turn'];
     game._scores.setAll(0, List<int>.from(data['scores']));
     game._counts.addAll(Map<String, int>.from(data['counts']));
-    if (game._turn < 0 || game._turn > 3 || ![0, 1].contains(game._first))
+    if (game._turn < 0 ||
+        game._turn >= attemptCount('Wordplay') ||
+        ![0, 1].contains(game._first))
       throw const FormatException('Wordplay turn');
     return game;
   }
-  int get team => _turn == 0 || _turn == 3 ? _first : 1 - _first;
+  int get team => attemptLead('Wordplay', _first, _turn);
   List<int> get scores => List.unmodifiable(_scores);
   int get passes => _passes;
   int get remaining => max(0, 60 - _elapsed - 3 * max(0, _passes - 2));
@@ -260,7 +263,7 @@ class MatchGame {
   void confirm({int bonus = 0}) {
     if (_phase != _Phase.review) return;
     _scores[team] += points + bonus;
-    if (_turn == 3) {
+    if (_turn + 1 == attemptCount('Wordplay')) {
       _phase = _Phase.finished;
       return;
     }
