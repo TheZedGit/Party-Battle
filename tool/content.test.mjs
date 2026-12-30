@@ -87,10 +87,10 @@ function surveyFixture() {
           period: '2010s', profile, question: 'Ποια επιλογή ' + i + j + ';',
           population: 'Ερωτηθέντες του δείγματος',
           date: '2017-01-30', sampleSize: 100, onePerPerson: true, verified: true,
-          evidence: 'Αθροιστικά αποτελέσματα μίας απάντησης ανά άτομο',
+          evidence: 'Αθροιστικά αποτελέσματα ' + id,
           source: source.title, repeatKey: id, status: 'draft', version: 2,
           rows: counts.map((count, k) => ({
-            label: ['Άλφα', 'Βήτα', 'Γάμμα', 'Δέλτα', 'Έψιλον'][k],
+            label: ['Άλφα', 'Βήτα', 'Γάμμα', 'Δέλτα', 'Έψιλον'][k] + ' ' + j,
             aliases: [], count,
           })),
         }
@@ -126,7 +126,7 @@ test('survey validation enforces provenance, aggregate-only schema and runtime e
     ['respondent object', (p) => (p.respondents = [])],
     ['respondent ID', (p) => (p.cards[0].rows[0].respondentId = '123')],
     ['email', (p) => (p.cards[0].rows[0].label = 'someone@example.org')],
-    ['duplicate normalized answer', (p) => p.cards[0].rows[0].aliases.push('ΒΗΤΑ')],
+    ['duplicate normalized answer', (p) => p.cards[0].rows[0].aliases.push('ΒΗΤΑ 0')],
     ['impossible date', (p) => (p.cards[0].date = '2017-02-29')],
     ['under 100', (p) => (p.cards[0].sampleSize = 99)],
     ['mismatched total', (p) => p.cards[0].rows[0].count++],
@@ -149,5 +149,59 @@ test('survey validation enforces provenance, aggregate-only schema and runtime e
     const pack = surveyFixture()
     mutate(pack)
     assert.throws(() => validateSurvey(pack), description)
+  }
+})
+
+test('survey rejects normalized evidence reused within a source', () => {
+  const pack = surveyFixture()
+  pack.cards[1].evidence = '  ΑΘΡΟΙΣΤΙΚΑ   ΑΠΟΤΕΛΕΣΜΑΤΑ SURVEY-0-0  '
+  assert.throws(() => validateSurvey(pack), /Repeated survey evidence/)
+
+  const source = { ...pack.sources[0], title: 'Second fixture', url: pack.sources[0].url + '_two' }
+  pack.sources.push(source)
+  pack.cards[1].source = source.title
+  validateSurvey(pack)
+})
+
+test('survey rejects a repeated board under another question and ID', () => {
+  const pack = surveyFixture()
+  pack.cards[1].rows = pack.cards[0].rows.map((row) => ({
+    ...row,
+    label: '  ' + row.label.toUpperCase().replace(' ', '   ') + '  ',
+    aliases: [row.label + ' εναλλακτικό'],
+  }))
+  assert.throws(() => validateSurvey(pack), /Repeated survey board/)
+})
+
+function runtimePacks() {
+  return Object.fromEntries(['actions', 'head', 'quiz', 'rank', 'rush', 'wordplay'].map((name) => [
+    name,
+    JSON.parse(readFileSync(new URL('../content/el/' + name + '.json', import.meta.url))),
+  ]))
+}
+
+test('Word Rush accepts hyphenated Greek words and rejects non-word examples', () => {
+  const packs = runtimePacks()
+  const card = packs.rush.cards[0]
+  card.examples.push('πινγκ-πονγκ')
+  validate(packs)
+  for (const invalid of ['δύο λέξεις', 'λέξη2', 'word', 'λέξη!', '-λέξη', 'δύο--λέξεις']) {
+    card.examples[card.examples.length - 1] = invalid
+    assert.throws(() => validate(packs), /Word Rush example must be one Greek word/, invalid)
+  }
+})
+
+test('same-game targets, actions and prompts cannot be repeated with punctuation', () => {
+  const packs = runtimePacks()
+  for (const [cards, field] of [
+    [packs.head.cards, 'target'],
+    [packs.actions.cards.filter((card) => card.game === 'Charades'), 'action'],
+    [packs.rush.cards, 'prompt'],
+  ]) {
+    const [first, second] = cards
+    const original = second[field]
+    second[field] = '«' + first[field].replaceAll(' ', ',  ') + '!»'
+    assert.throws(() => validate(packs), /duplicate/, field)
+    second[field] = original
   }
 })

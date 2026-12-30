@@ -18,7 +18,7 @@
       "author": "FiveThirtyEight",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "changes": "Ελληνική διατύπωση, μετάφραση επιλογών, συνώνυμα και καταμέτρηση ανά απάντηση. Εξαιρέθηκαν οι κενές απαντήσεις. Στο ύψος επιλέχθηκαν γονείς ανηλίκων και έγινε μετατροπή σε εκατοστά. Πρώτη δημοσίευση στο αποθετήριο 2014-09-05."
+      "changes": "Ελληνική διατύπωση, μετάφραση επιλογών, συνώνυμα και καταμέτρηση ανά απάντηση. Εξαιρέθηκαν οι κενές απαντήσεις. Στο ύψος επιλέχθηκαν γονείς ανηλίκων και έγινε μετατροπή σε εκατοστά. Πρώτη δημοσίευση στο αποθετήριο 2014-09-05. Για ορισμένες ερωτήσεις επιλέχθηκαν γονείς ανηλίκων ή συγκεκριμένη εισοδηματική ομάδα."
     },
     {
       "title": "Food World Cup",
@@ -42,7 +42,7 @@
       "author": "FiveThirtyEight",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "changes": "Ελληνική διατύπωση, μετάφραση επιλογών, συνώνυμα και καταμέτρηση ανά απάντηση. Εξαιρέθηκαν οι κενές απαντήσεις. Λήξη έρευνας 2015-04-10."
+      "changes": "Ελληνική διατύπωση, μετάφραση επιλογών, συνώνυμα και καταμέτρηση ανά απάντηση. Εξαιρέθηκαν οι κενές απαντήσεις. Λήξη έρευνας 2015-04-10. Μία επιπλέον καταμέτρηση αφορά μόνο τις ηλικίες 45 έως 59 ετών."
     }
   ],
   "cards": [
@@ -1421,6 +1421,677 @@
             "175 με 200"
           ],
           "count": 27
+        }
+      ]
+    },
+    {
+      "id": "pb-survey-italy",
+      "game": "Popular Answer",
+      "category": "Food & Drinks",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Casual",
+      "question": "Πώς αξιολόγησαν την ιταλική κουζίνα; Πες βαθμό από το 1 έως το 5 ή την επιπλέον επιλογή χωρίς βαθμό.",
+      "population": "Όσοι έδωσαν βαθμό ή δήλωσαν άγνοια για τη συγκεκριμένη κουζίνα",
+      "date": "2014-06-25",
+      "sampleSize": 1264,
+      "onePerPerson": true,
+      "verified": true,
+      "evidence": "food-world-cup-data.csv · 23 · Πρώτη δημοσίευση στο αποθετήριο 2014-06-25",
+      "source": "Food World Cup",
+      "repeatKey": "pb-survey-italy",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "5",
+          "aliases": [
+            "πέντε",
+            "πάρα πολύ"
+          ],
+          "count": 607
+        },
+        {
+          "label": "4",
+          "aliases": [
+            "τέσσερα",
+            "πολύ"
+          ],
+          "count": 438
+        },
+        {
+          "label": "3",
+          "aliases": [
+            "τρία",
+            "μέτρια"
+          ],
+          "count": 144
+        },
+        {
+          "label": "Δεν τη γνωρίζω",
+          "aliases": [
+            "δεν την ξέρω",
+            "δεν ξέρω",
+            "δεν γνωρίζω",
+            "δεν τη ξέρω",
+            "δεν την γνωρίζω",
+            "δεν την έχω δοκιμάσει",
+            "άγνωστη",
+            "δεν τη γνωρίζουν",
+            "n/a"
+          ],
+          "count": 67
+        },
+        {
+          "label": "2",
+          "aliases": [
+            "δύο",
+            "λίγο"
+          ],
+          "count": 5
+        },
+        {
+          "label": "1",
+          "aliases": [
+            "ένα",
+            "καθόλου"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "pb-survey-mexico",
+      "game": "Popular Answer",
+      "category": "Food & Drinks",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Casual",
+      "question": "Πώς αξιολόγησαν τη μεξικανική κουζίνα; Πες βαθμό από το 1 έως το 5 ή την επιπλέον επιλογή χωρίς βαθμό.",
+      "population": "Όσοι έδωσαν βαθμό ή δήλωσαν άγνοια για τη συγκεκριμένη κουζίνα",
+      "date": "2014-06-25",
+      "sampleSize": 1280,
+      "onePerPerson": true,
+      "verified": true,
+      "evidence": "food-world-cup-data.csv · 26 · Πρώτη δημοσίευση στο αποθετήριο 2014-06-25",
+      "source": "Food World Cup",
+      "repeatKey": "pb-survey-mexico",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "4",
+          "aliases": [
+            "τέσσερα",
+            "πολύ"
+          ],
+          "count": 517
+        },
+        {
+          "label": "5",
+          "aliases": [
+            "πέντε",
+            "πάρα πολύ"
+          ],
+          "count": 366
+        },
+        {
+          "label": "3",
+          "aliases": [
+            "τρία",
+            "μέτρια"
+          ],
+          "count": 290
+        },
+        {
+          "label": "Δεν τη γνωρίζω",
+          "aliases": [
+            "δεν την ξέρω",
+            "δεν ξέρω",
+            "δεν γνωρίζω",
+            "δεν τη ξέρω",
+            "δεν την γνωρίζω",
+            "δεν την έχω δοκιμάσει",
+            "άγνωστη",
+            "δεν τη γνωρίζουν",
+            "n/a"
+          ],
+          "count": 58
+        },
+        {
+          "label": "2",
+          "aliases": [
+            "δύο",
+            "λίγο"
+          ],
+          "count": 42
+        },
+        {
+          "label": "1",
+          "aliases": [
+            "ένα",
+            "καθόλου"
+          ],
+          "count": 7
+        }
+      ]
+    },
+    {
+      "id": "pb-survey-france",
+      "game": "Popular Answer",
+      "category": "Food & Drinks",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Standard",
+      "question": "Πώς αξιολόγησαν τη γαλλική κουζίνα; Πες βαθμό από το 1 έως το 5 ή την επιπλέον επιλογή χωρίς βαθμό.",
+      "population": "Όσοι έδωσαν βαθμό ή δήλωσαν άγνοια για τη συγκεκριμένη κουζίνα",
+      "date": "2014-06-25",
+      "sampleSize": 1264,
+      "onePerPerson": true,
+      "verified": true,
+      "evidence": "food-world-cup-data.csv · 17 · Πρώτη δημοσίευση στο αποθετήριο 2014-06-25",
+      "source": "Food World Cup",
+      "repeatKey": "pb-survey-france",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "4",
+          "aliases": [
+            "τέσσερα",
+            "πολύ"
+          ],
+          "count": 370
+        },
+        {
+          "label": "3",
+          "aliases": [
+            "τρία",
+            "μέτρια"
+          ],
+          "count": 327
+        },
+        {
+          "label": "5",
+          "aliases": [
+            "πέντε",
+            "πάρα πολύ"
+          ],
+          "count": 265
+        },
+        {
+          "label": "Δεν τη γνωρίζω",
+          "aliases": [
+            "δεν την ξέρω",
+            "δεν ξέρω",
+            "δεν γνωρίζω",
+            "δεν τη ξέρω",
+            "δεν την γνωρίζω",
+            "δεν την έχω δοκιμάσει",
+            "άγνωστη",
+            "δεν τη γνωρίζουν",
+            "n/a"
+          ],
+          "count": 218
+        },
+        {
+          "label": "2",
+          "aliases": [
+            "δύο",
+            "λίγο"
+          ],
+          "count": 72
+        },
+        {
+          "label": "1",
+          "aliases": [
+            "ένα",
+            "καθόλου"
+          ],
+          "count": 12
+        }
+      ]
+    },
+    {
+      "id": "pb-survey-china",
+      "game": "Popular Answer",
+      "category": "Food & Drinks",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Standard",
+      "question": "Πώς αξιολόγησαν την κινεζική κουζίνα; Πες βαθμό από το 1 έως το 5 ή την επιπλέον επιλογή χωρίς βαθμό.",
+      "population": "Όσοι έδωσαν βαθμό ή δήλωσαν άγνοια για τη συγκεκριμένη κουζίνα",
+      "date": "2014-06-25",
+      "sampleSize": 1280,
+      "onePerPerson": true,
+      "verified": true,
+      "evidence": "food-world-cup-data.csv · 36 · Πρώτη δημοσίευση στο αποθετήριο 2014-06-25",
+      "source": "Food World Cup",
+      "repeatKey": "pb-survey-china",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "4",
+          "aliases": [
+            "τέσσερα",
+            "πολύ"
+          ],
+          "count": 462
+        },
+        {
+          "label": "3",
+          "aliases": [
+            "τρία",
+            "μέτρια"
+          ],
+          "count": 368
+        },
+        {
+          "label": "5",
+          "aliases": [
+            "πέντε",
+            "πάρα πολύ"
+          ],
+          "count": 226
+        },
+        {
+          "label": "Δεν τη γνωρίζω",
+          "aliases": [
+            "δεν την ξέρω",
+            "δεν ξέρω",
+            "δεν γνωρίζω",
+            "δεν τη ξέρω",
+            "δεν την γνωρίζω",
+            "δεν την έχω δοκιμάσει",
+            "άγνωστη",
+            "δεν τη γνωρίζουν",
+            "n/a"
+          ],
+          "count": 122
+        },
+        {
+          "label": "2",
+          "aliases": [
+            "δύο",
+            "λίγο"
+          ],
+          "count": 84
+        },
+        {
+          "label": "1",
+          "aliases": [
+            "ένα",
+            "καθόλου"
+          ],
+          "count": 18
+        }
+      ]
+    },
+    {
+      "id": "pb-survey-parents",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Casual",
+      "question": "Πόσο συχνά πετούσαν με αεροπλάνο οι γονείς ανηλίκων της έρευνας; Πες μία επιλογή της έρευνας, όπως δόθηκε στο ερωτηματολόγιο.",
+      "population": "Όσοι δήλωσαν παιδί κάτω των 18 ετών και απάντησαν για τη συχνότητα πτήσεων",
+      "date": "2014-09-05",
+      "sampleSize": 189,
+      "onePerPerson": true,
+      "verified": true,
+      "evidence": "flying-etiquette.csv · 2 (5 = Yes) · Πρώτη δημοσίευση στο αποθετήριο 2014-09-05",
+      "source": "Flying Etiquette Survey",
+      "repeatKey": "pb-survey-parents",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Μία φορά τον χρόνο ή λιγότερο",
+          "aliases": [
+            "κάθε χρόνο",
+            "μια φορά τον χρόνο",
+            "μια φορά το χρόνο",
+            "σπάνια",
+            "ετησίως",
+            "μια φορά τον χρόνο ή λιγότερο συχνά",
+            "μια φορά το έτος"
+          ],
+          "count": 138
+        },
+        {
+          "label": "Μία φορά τον μήνα ή λιγότερο",
+          "aliases": [
+            "κάθε μήνα",
+            "μία φορά τον μήνα",
+            "μια φορά το μήνα",
+            "μηνιαία"
+          ],
+          "count": 40
+        },
+        {
+          "label": "Μερικές φορές τον μήνα",
+          "aliases": [
+            "λίγες φορές τον μήνα",
+            "αρκετές φορές τον μήνα",
+            "μερικές φορές το μήνα"
+          ],
+          "count": 8
+        },
+        {
+          "label": "Κάθε μέρα",
+          "aliases": [],
+          "count": 2
+        },
+        {
+          "label": "Μερικές φορές την εβδομάδα",
+          "aliases": [
+            "λίγες φορές την εβδομάδα",
+            "αρκετές φορές την εβδομάδα",
+            "μερικές φορές τη βδομάδα"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "pb-survey-education",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Standard",
+      "question": "Τι επίπεδο σπουδών δήλωσαν στην αμερικανική έρευνα για τις πτήσεις;",
+      "population": "Όσοι απάντησαν στην ερώτηση για τις σπουδές τους",
+      "date": "2014-09-05",
+      "sampleSize": 1001,
+      "onePerPerson": true,
+      "verified": true,
+      "evidence": "flying-etiquette.csv · 26 · Πρώτη δημοσίευση στο αποθετήριο 2014-09-05",
+      "source": "Flying Etiquette Survey",
+      "repeatKey": "pb-survey-education",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Πτυχίο πανεπιστημίου",
+          "aliases": [
+            "πτυχίο",
+            "πτυχίο ΑΕΙ",
+            "μπάτσελορ",
+            "bachelor"
+          ],
+          "count": 325
+        },
+        {
+          "label": "Μερικές σπουδές σε κολέγιο ή διετές πτυχίο",
+          "aliases": [
+            "διετές πτυχίο",
+            "μερικές σπουδές",
+            "κάποιες σπουδές σε κολέγιο",
+            "associate degree"
+          ],
+          "count": 286
+        },
+        {
+          "label": "Μεταπτυχιακός ή διδακτορικός τίτλος",
+          "aliases": [
+            "μεταπτυχιακό",
+            "διδακτορικό",
+            "μάστερ"
+          ],
+          "count": 284
+        },
+        {
+          "label": "Απολυτήριο λυκείου",
+          "aliases": [
+            "λύκειο",
+            "απόφοιτος λυκείου"
+          ],
+          "count": 98
+        },
+        {
+          "label": "Χωρίς απολυτήριο λυκείου",
+          "aliases": [
+            "δεν τελείωσε το λύκειο",
+            "χωρίς απολυτήριο"
+          ],
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "pb-survey-flight-region",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Competitive",
+      "question": "Σε ποιες απογραφικές περιφέρειες των ΗΠΑ έμεναν όσοι συμμετείχαν στην έρευνα για τις πτήσεις; Δεκτά και τα αγγλικά ονόματα.",
+      "population": "Όσοι δήλωσαν περιφέρεια κατοικίας στην έρευνα για τις πτήσεις",
+      "date": "2014-09-05",
+      "sampleSize": 998,
+      "onePerPerson": true,
+      "verified": true,
+      "evidence": "flying-etiquette.csv · 27 · Πρώτη δημοσίευση στο αποθετήριο 2014-09-05",
+      "source": "Flying Etiquette Survey",
+      "repeatKey": "pb-survey-flight-region",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Ειρηνικός",
+          "aliases": [
+            "pacific"
+          ],
+          "count": 218
+        },
+        {
+          "label": "Νότιος Ατλαντικός",
+          "aliases": [
+            "south atlantic"
+          ],
+          "count": 164
+        },
+        {
+          "label": "Ανατολικές Βορειοκεντρικές Πολιτείες",
+          "aliases": [
+            "east north central"
+          ],
+          "count": 148
+        },
+        {
+          "label": "Μέσος Ατλαντικός",
+          "aliases": [
+            "middle atlantic"
+          ],
+          "count": 137
+        },
+        {
+          "label": "Δυτικές Νοτιοκεντρικές Πολιτείες",
+          "aliases": [
+            "west south central"
+          ],
+          "count": 94
+        },
+        {
+          "label": "Δυτικές Βορειοκεντρικές Πολιτείες",
+          "aliases": [
+            "west north central"
+          ],
+          "count": 75
+        },
+        {
+          "label": "Νέα Αγγλία",
+          "aliases": [
+            "new england"
+          ],
+          "count": 65
+        },
+        {
+          "label": "Ορεινές Πολιτείες",
+          "aliases": [
+            "mountain"
+          ],
+          "count": 63
+        },
+        {
+          "label": "Ανατολικές Νοτιοκεντρικές Πολιτείες",
+          "aliases": [
+            "east south central"
+          ],
+          "count": 34
+        }
+      ]
+    },
+    {
+      "id": "pb-survey-recline-income",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Competitive",
+      "question": "Πόσο συχνά έγερναν πίσω το κάθισμα στο αεροπλάνο όσοι δήλωσαν οικογενειακό εισόδημα από 100 έως κάτω από 150 χιλιάδες δολάρια;",
+      "population": "Ερωτηθέντες στο συγκεκριμένο εισοδηματικό εύρος που απάντησαν για την κλίση του καθίσματος",
+      "date": "2014-09-05",
+      "sampleSize": 147,
+      "onePerPerson": true,
+      "verified": true,
+      "evidence": "flying-etiquette.csv · 3 (25 = $100,000 - $149,999) · Πρώτη δημοσίευση στο αποθετήριο 2014-09-05",
+      "source": "Flying Etiquette Survey",
+      "repeatKey": "pb-survey-recline-income",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Συνήθως",
+          "aliases": [
+            "τις περισσότερες φορές",
+            "συχνά"
+          ],
+          "count": 36
+        },
+        {
+          "label": "Πού και πού",
+          "aliases": [
+            "σπάνια",
+            "μερικές φορές",
+            "καμιά φορά",
+            "περιστασιακά",
+            "κάπου κάπου"
+          ],
+          "count": 35
+        },
+        {
+          "label": "Ποτέ",
+          "aliases": [],
+          "count": 29
+        },
+        {
+          "label": "Πάντα",
+          "aliases": [
+            "κάθε φορά"
+          ],
+          "count": 27
+        },
+        {
+          "label": "Περίπου τις μισές φορές",
+          "aliases": [
+            "τις μισές φορές",
+            "μισές φορές",
+            "μία στις δύο",
+            "50%"
+          ],
+          "count": 20
+        }
+      ]
+    },
+    {
+      "id": "pb-survey-weather-age",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Competitive",
+      "question": "Πού έβλεπαν ή άκουγαν συνήθως την πρόγνωση καιρού οι συμμετέχοντες ηλικίας 45 έως 59 ετών;",
+      "population": "Άτομα 45 έως 59 ετών που δήλωσαν τρόπο ενημέρωσης για τον καιρό τον Απρίλιο του 2015",
+      "date": "2015-04-10",
+      "sampleSize": 278,
+      "onePerPerson": true,
+      "verified": true,
+      "evidence": "weather-check.csv · 3 (6 = 45 - 59) · Λήξη έρευνας 2015-04-10",
+      "source": "Weather Check",
+      "repeatKey": "pb-survey-weather-age",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Τοπικές τηλεοπτικές ειδήσεις",
+          "aliases": [
+            "τοπικό δελτίο ειδήσεων",
+            "τοπικές ειδήσεις",
+            "δελτίο ειδήσεων",
+            "τηλεοπτικές ειδήσεις",
+            "τοπική τηλεόραση"
+          ],
+          "count": 67
+        },
+        {
+          "label": "Συγκεκριμένη ιστοσελίδα ή εφαρμογή",
+          "aliases": [
+            "ιστοσελίδα",
+            "ιστοσελίδα καιρού",
+            "σάιτ",
+            "site",
+            "συγκεκριμένη εφαρμογή",
+            "συγκεκριμένη ιστοσελίδα"
+          ],
+          "count": 57
+        },
+        {
+          "label": "Προεγκατεστημένη εφαρμογή καιρού",
+          "aliases": [
+            "προεγκατεστημένη εφαρμογή",
+            "προεγκατεστημένη εφαρμογή κινητού",
+            "προεπιλεγμένη εφαρμογή",
+            "προεπιλεγμένη εφαρμογή καιρού"
+          ],
+          "count": 51
+        },
+        {
+          "label": "The Weather Channel",
+          "aliases": [
+            "weather channel",
+            "κανάλι καιρού",
+            "κανάλι του καιρού"
+          ],
+          "count": 49
+        },
+        {
+          "label": "Αναζήτηση στο διαδίκτυο",
+          "aliases": [
+            "αναζήτηση",
+            "μηχανή αναζήτησης",
+            "αναζήτηση στο ίντερνετ",
+            "διαδικτυακή αναζήτηση"
+          ],
+          "count": 33
+        },
+        {
+          "label": "Εφημερίδα",
+          "aliases": [],
+          "count": 13
+        },
+        {
+          "label": "Ραδιόφωνο",
+          "aliases": [],
+          "count": 6
+        },
+        {
+          "label": "Ενημερωτικό δελτίο",
+          "aliases": [],
+          "count": 2
         }
       ]
     }

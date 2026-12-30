@@ -132,6 +132,8 @@ export function validateSurvey(pack) {
   }
   const ids = new Set()
   const questions = new Set()
+  const evidenceKeys = new Set()
+  const boardKeys = new Set()
   const profileCounts = new Map(profiles.map((profile) => [profile, 0]))
   const usedSources = new Set()
   for (const card of pack.cards) {
@@ -155,6 +157,9 @@ export function validateSurvey(pack) {
     const question = norm(card.question)
     assert(!questions.has(question), card.id)
     questions.add(question)
+    const evidenceKey = JSON.stringify([card.source, norm(card.evidence)])
+    assert(!evidenceKeys.has(evidenceKey), 'Repeated survey evidence: ' + card.id)
+    evidenceKeys.add(evidenceKey)
     assert.match(card.date, /^201\d-\d{2}-\d{2}$/)
     const date = new Date(card.date)
     assert(!Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === card.date, card.id)
@@ -184,6 +189,11 @@ export function validateSurvey(pack) {
       previous = row.count
     }
     assert.equal(remaining, 0, card.id)
+    const boardKey = JSON.stringify(
+      card.rows.map((row) => JSON.stringify([norm(row.label), row.count])).sort(),
+    )
+    assert(!boardKeys.has(boardKey), 'Repeated survey board: ' + card.id)
+    boardKeys.add(boardKey)
     const top = BigInt(card.rows[0].count) * 100n
     const sample = BigInt(n)
     const profile = top >= 40n * sample ? 'Casual' : top >= 25n * sample ? 'Standard' : 'Competitive'
@@ -431,7 +441,10 @@ export function validate(packs) {
       }
       if ('aliases' in r) unique(r.aliases, 0)
       if (r.target || r.action || r.prompt) {
-        const term = norm(r.target ?? r.action ?? r.prompt)
+        const term = JSON.stringify([
+          r.game,
+          norm(r.target ?? r.action ?? r.prompt).replace(/[\p{P}\s]/gu, ''),
+        ])
         assert(!terms.has(term), 'duplicate ' + r.id + ' ' + term)
         terms.add(term)
       }
@@ -463,16 +476,20 @@ export function validate(packs) {
         text(r.prompt)
         text(r.validityRule)
         unique(r.examples, f === 'rush' ? 30 : 3)
-        if (f === 'rush')
+        if (f === 'rush') {
+          const words = r.examples.map(norm)
+          for (const word of words)
+            assert(/^[α-ω]+(?:-[α-ω]+)*$/.test(word), 'Word Rush example must be one Greek word: ' + r.id + ' ' + word)
           for (const [length, min] of [
             [5, 20],
             [7, 12],
           ]) {
-            const keys = r.examples
-              .map((w) => norm(w).replace(/[^α-ω]/g, ''))
+            const keys = words
+              .map((w) => w.replaceAll('-', ''))
               .filter((w) => w.length >= length)
             assert(new Set(keys).size >= min, r.id + ' ' + length)
           }
+        }
       }
       if (f === 'rank' || f === 'quiz') {
         assert(levels.slice(0, f === 'quiz' ? 3 : 4).includes(r.level))

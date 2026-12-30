@@ -137,10 +137,10 @@ void main() {
         'Rapid Quiz': 215,
         'Rank It': 56,
         'Head Guess': 72,
-        'Ten Seconds': 38,
-        'Charades': 52,
-        'Word Rush': 16,
-        'Popular Answer': 5,
+        'Ten Seconds': 50,
+        'Charades': 61,
+        'Word Rush': 22,
+        'Popular Answer': 8,
       }.entries) {
         final cards = bank.draw(entry.key, p);
         expect(cards.length, entry.value, reason: '${entry.key} $p');
@@ -161,7 +161,7 @@ void main() {
     );
     for (final profile in catalogProfiles) {
       final cards = catalog.draw(game, profile, filters: published);
-      expect(cards, hasLength(5));
+      expect(cards, hasLength(8));
       expect(
         cards.map((card) => card['category']),
         everyElement(isIn(['Everyday Life', 'Food & Drinks'])),
