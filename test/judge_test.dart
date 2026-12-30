@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -204,4 +206,64 @@ void main() {
     expect(calls.map((call) => call.method), ['start', 'renew', 'stop']);
     expect(find.textContaining('Χειροκίνητος έλεγχος'), findsOneWidget);
   });
+  testWidgets(
+    'Bundled Wordplay card shows the original term only for active forms',
+    (t) async {
+      final pack = jsonDecode(
+        File('content/el/wordplay.json').readAsStringSync(),
+      );
+      Future<String> open(String profile, [String target = 'ποδήλατο']) async {
+        final card = (pack['cards'] as List).singleWhere(
+          (c) => c['target'] == target,
+        );
+        await t.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: JudgePanel(
+                card: profile,
+                seconds: 60,
+                words: [
+                  card['target'] as String,
+                  ...List<String>.from(card['profiles'][profile]).take(3),
+                ],
+              ),
+            ),
+          ),
+        );
+        await t.pump();
+        await start(t);
+        return calls.lastWhere((c) => c.method == 'start').arguments['id']
+            as String;
+      }
+
+      final session = await open('Standard');
+      for (final text in ['κόβω το ρόδι', 'ένα ροδάκινο', 'οι καρέκλες']) {
+        await event('text', session, text);
+        await t.pump();
+        expect(find.textContaining('Εντοπίστηκε'), findsNothing);
+      }
+      await event('text', session, 'έχει δύο ΡΟΔΕΣ στον δρόμο');
+      await t.pump();
+      expect(find.text('Εντοπίστηκε: ρόδα'), findsOneWidget);
+      expect(find.textContaining('δρόμο'), findsNothing);
+      await event('ended', session);
+      await t.pump();
+      final other = await open('Casual');
+      await event('text', session, 'ποδήλατα');
+      await event('text', other, 'με τα ροδάκια');
+      await t.pump();
+      expect(find.textContaining('Εντοπίστηκε'), findsNothing);
+      await event('text', other, 'βόλτα με ποδήλατα');
+      await t.pump();
+      expect(find.text('Εντοπίστηκε: ποδήλατο'), findsOneWidget);
+      await event('ended', other);
+      await t.pump();
+      final overlap = await open('Competitive', 'κλειδί');
+      await event('text', overlap, 'έσπασε η κλειδαριά');
+      await t.pump();
+      expect(find.text('Εντοπίστηκε: κλειδαριά'), findsOneWidget);
+      await event('ended', overlap);
+      await t.pump();
+    },
+  );
 }

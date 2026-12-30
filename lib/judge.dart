@@ -86,7 +86,10 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
     switch (widget.game) {
       case 'Wordplay':
         if (_match != null) return;
-        final matches = matchingSpeechExamples(text, widget.words);
+        final exact = matchingSpeechExamples(text, widget.words);
+        final matches = exact.isNotEmpty
+            ? exact
+            : matchingWordplayTerms(text, widget.words);
         for (final word in widget.words) {
           if (matches.contains(normalizeSpeech(word))) {
             setState(() => _match = word);

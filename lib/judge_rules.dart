@@ -1,3 +1,5 @@
+import 'wordplay_forms.dart';
+
 const _greekAccents = <String, String>{
   'ά': 'α',
   'έ': 'ε',
@@ -31,6 +33,38 @@ Set<String> matchingSpeechExamples(String text, Iterable<String> examples) {
   return {
     for (final example in examples.map(normalizeSpeech))
       if (example.isNotEmpty && spoken.contains(' $example ')) example,
+  };
+}
+
+final _normalizedWordplayForms = _buildNormalizedWordplayForms();
+
+Map<String, Set<String>> _buildNormalizedWordplayForms() {
+  final formsByTerm = <String, Set<String>>{};
+  for (final entry in wordplayForms.entries) {
+    final term = normalizeSpeech(entry.key);
+    if (term.isEmpty) continue;
+    formsByTerm
+        .putIfAbsent(term, () => <String>{})
+        .addAll(
+          entry.value.map(normalizeSpeech).where((form) => form.isNotEmpty),
+        );
+  }
+  return Map.unmodifiable(
+    formsByTerm.map((term, forms) => MapEntry(term, Set.unmodifiable(forms))),
+  );
+}
+
+Set<String> matchingWordplayTerms(String text, Iterable<String> words) {
+  final spoken = ' ${normalizeSpeech(text)} ';
+  return {
+    for (final term in words.map(normalizeSpeech))
+      if (term.isNotEmpty &&
+          (spoken.contains(' $term ') ||
+              (_normalizedWordplayForms[term]?.any(
+                    (form) => spoken.contains(' $form '),
+                  ) ??
+                  false)))
+        term,
   };
 }
 
