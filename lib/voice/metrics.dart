@@ -5,7 +5,6 @@ class Trial {
     this.delayMs,
     this.hasSpeech, {
     this.hasExpectedSpeech = false,
-    this.detectedFromAlternatives = false,
   });
 
   final bool forbidden;
@@ -13,7 +12,6 @@ class Trial {
   final int? delayMs;
   final bool hasSpeech;
   final bool hasExpectedSpeech;
-  final bool detectedFromAlternatives;
 }
 
 class Summary {
@@ -24,7 +22,6 @@ class Summary {
       if (row.forbidden) {
         if (row.detected && row.hasSpeech) {
           _tp++;
-          if (row.detectedFromAlternatives) _recovered++;
           final delay = row.delayMs;
           if (delay != null && delay >= 0) delays.add(delay);
         } else {
@@ -38,7 +35,6 @@ class Summary {
         }
       } else if (row.detected) {
         _fp++;
-        if (row.detectedFromAlternatives) _alternateFalseAlarms++;
       } else {
         _tn++;
       }
@@ -52,9 +48,7 @@ class Summary {
   }
 
   int _tp = 0;
-  int _recovered = 0;
   int _fp = 0;
-  int _alternateFalseAlarms = 0;
   int _tn = 0;
   int _missedWithoutSpeech = 0;
   int _missedWithoutExpectedSpeech = 0;
@@ -63,9 +57,7 @@ class Summary {
   int? _p95;
 
   int get tp => _tp;
-  int get recovered => _recovered;
   int get fp => _fp;
-  int get alternateFalseAlarms => _alternateFalseAlarms;
   int get tn => _tn;
   int get fn =>
       missedWithoutSpeech +

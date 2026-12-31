@@ -15,11 +15,9 @@ class VoiceListener {
   bool _disposed = false;
   bool _hasSpeech = false;
   bool _hasExpectedSpeech = false;
-  bool _detectedFromAlternatives = false;
 
   bool get hasSpeech => _hasSpeech;
   bool get hasExpectedSpeech => _hasExpectedSpeech;
-  bool get detectedFromAlternatives => _detectedFromAlternatives;
 
   Future<bool> start(
     String term,
@@ -36,7 +34,6 @@ class VoiceListener {
     _owner = this;
     _hasSpeech = false;
     _hasExpectedSpeech = false;
-    _detectedFromAlternatives = false;
     var hit = false;
     _channel.setMethodCallHandler((call) async {
       final args = call.arguments;
@@ -55,13 +52,7 @@ class VoiceListener {
               expected,
             ]).isNotEmpty;
           }
-          if (hit && !_detectedFromAlternatives) return;
-          final match = matchWordplayHypotheses(text, [
-            term,
-          ], alternatives: args['alternatives']);
-          if (match == null) return;
-          _detectedFromAlternatives = match.fromAlternatives;
-          if (!hit) {
+          if (!hit && matchWordplayText(text, [term]) != null) {
             hit = true;
             onHit();
           }
@@ -100,7 +91,6 @@ class VoiceListener {
       return await _channel.invokeMethod<bool>(method, {
             'id': id,
             if (ms != null) 'ms': ms,
-            if (method == 'start') 'wordplay': true,
           }) ??
           false;
     } on PlatformException {

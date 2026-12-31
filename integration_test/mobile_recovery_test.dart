@@ -15,10 +15,12 @@ void main() {
   ) async {
     const judge = MethodChannel('party_battle/judge');
     expect(await judge.invokeMethod<int>('uptime'), isPositive);
+    expect(await judge.invokeMethod<bool>('prepare'), isTrue);
+    expect(await judge.invokeMethod<bool>('prepare'), isTrue);
     expect(
       await judge.invokeMethod<bool>('start', {
         'id': 'voice-check-expired',
-        'wordplay': true,
+
         'ms': 0,
       }),
       isFalse,

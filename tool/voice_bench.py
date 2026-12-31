@@ -2,7 +2,6 @@
 import argparse
 import csv
 from functools import cache
-import hashlib
 import io
 import json
 import random
@@ -16,25 +15,14 @@ from pathlib import Path
 from typing import NamedTuple
 
 from voice_mix import mix
+from mobile_whisper import MobileWhisper, decode_audio
+from prepare_whisper import MODEL, DIGEST, verify
 
 ROOT = Path(__file__).resolve().parents[1]
 FLEURS = "https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/el_gr/"
-MODEL = "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/"
-TURBO = "https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/"
-TURBO_FILES = {
-    "config.json": "b0253ea6c0d3bea6b1e19e91a02acfd3b53f4467362efcb5a3e6b16c9b3a9b7e",
-    "vocabulary.json": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1",
-    "tokenizer.json": "297b13372ac43916285644fb9687add3cc62ee2a1adb60da3dc25cc94c1871fd",
-    "preprocessor_config.json": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711",
-    "model.bin": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da",
-}
 FILES = {
     "test.tsv": (FLEURS + "test.tsv", "0b1ab8c363b6ea42325825129753df1f99b231031735ccb7cf3ca03f5041c62f"),
     "test.tar.gz": (FLEURS + "audio/test.tar.gz", "dfb63d8d6da161b25d374ac34dce06e23b839958cf4086d49e25f0048bab2a38"),
-    "model/config.json": (MODEL + "config.json", "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828"),
-    "model/model.bin": (MODEL + "model.bin", "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671"),
-    "model/tokenizer.json": (MODEL + "tokenizer.json", "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"),
-    "model/vocabulary.txt": (MODEL + "vocabulary.txt", "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"),
 }
 
 
@@ -52,20 +40,11 @@ class Case(NamedTuple):
     control: str
 
 
-def verify(path, expected):
-    with path.open("rb") as stream:
-        if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
-            raise ValueError("File digest mismatch")
-
-
-def prepare(root, download, cv, turbo=False):
-    files = FILES
-    if turbo:
-        files = {k: v for k, v in FILES.items() if not k.startswith("model/")}
-        files.update({f"turbo/{k}": (TURBO + k, v) for k, v in TURBO_FILES.items()})
-    for name, (url, digest) in files.items():
-        if cv and name.startswith("test."):
-            continue
+def prepare(root, download, cv):
+    if cv:
+        return
+    root.mkdir(exist_ok=True, parents=True)
+    for name, (url, digest) in FILES.items():
         path = root / name
         if not path.exists() and download:
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -175,7 +154,6 @@ def design(clips, count, paired, samples=lambda name: 1, offset=0):
 
 
 def load_audio(root, plan, cv):
-    from faster_whisper.audio import decode_audio
     names = {c.name for case in plan for c in [case.clip, *case.background]}
     if cv:
         return {name: decode_audio(str(root / "clips" / name)) for name in names}
@@ -245,8 +223,7 @@ def within_limits(report, count):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model", choices=["small", "turbo"], default="small")
-    parser.add_argument("--beam", type=int, choices=[1, 5], default=5)
+    parser.add_argument("--library", type=Path, help="Local CMake party_whisper library")
     parser.add_argument("--check", action="store_true", help="Exit 2 on insufficient coverage or missed targets")
     parser.add_argument("--download", action="store_true")
     parser.add_argument("--common-voice", type=Path)
@@ -259,10 +236,9 @@ def main():
     cv = args.common_voice
     if any(p.resolve().is_relative_to(ROOT) for p in (root, cv) if p):
         raise ValueError("Keep recordings outside the repository")
-    prepare(root, args.download, cv, args.model == "turbo")
+    prepare(root, args.download, cv)
     clips = common_voice(cv) if cv else fleurs(root)
     if cv:
-        from faster_whisper.audio import decode_audio
 
         @cache
         def samples(name):
@@ -272,18 +248,9 @@ def main():
                    (root / "test.tsv").read_text("utf8").splitlines())}
         samples = lengths.__getitem__
     plan = design(clips, args.count, paired=not cv, samples=samples, offset=args.offset)
-    print(f"{args.model} beam={args.beam}. Selected {len(plan)} clips; {len(set(c.positive for c in plan))} terms.", flush=True)
+    print(f"{MODEL} sha256={DIGEST}. Selected {len(plan)} clips; {len(set(c.positive for c in plan))} terms.", flush=True)
     audio = load_audio(cv or root, plan, cv)
-    from faster_whisper import WhisperModel
-    model = WhisperModel(str(root / ("turbo" if args.model == "turbo" else "model")), device="cpu", compute_type="int8",
-                         cpu_threads=4, local_files_only=True)
-
-    def recognize(signal):
-        segments, _ = model.transcribe(signal, language="el", beam_size=args.beam, temperature=0,
-                                       condition_on_previous_text=False)
-        return " ".join(segment.text for segment in segments)
-
-    report = evaluate(plan, audio, recognize, args.offset)
+    report = evaluate(plan, audio, MobileWhisper(args.library), args.offset)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     complete = {c.group for c in clips} == set(report)
     if cv and len(set(report) - {"unlabelled"}) < 2:

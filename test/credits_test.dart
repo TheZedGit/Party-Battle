@@ -68,6 +68,10 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Hidden answer'), findsNothing);
+    expect(find.text('Whisper Small · whisper.cpp'), findsOneWidget);
+    final licenses = await rootBundle.loadString('native/WHISPER-LICENSES.txt');
+    expect(licenses, contains('Copyright (c) 2022 OpenAI'));
+    expect(licenses, contains('The ggml authors'));
     expect(find.textContaining('PB-original-01'), findsOneWidget);
     expect(find.textContaining('PB-original-02'), findsOneWidget);
   });

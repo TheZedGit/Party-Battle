@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/services.dart' show rootBundle;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -77,6 +78,36 @@ class _CreditsPageState extends State<CreditsPage> {
                     'Το σήμα, τα οκτώ σύμβολα παιχνιδιών και το κύπελλο '
                     'σχεδιάστηκαν για το Party Battle. Τα ηχητικά εφέ '
                     'δημιουργήθηκαν συνθετικά χωρίς μουσική ή ηχογραφημένα δείγματα.',
+                  ),
+                  const SizedBox(height: 20),
+                  const _Heading('Whisper Small · whisper.cpp'),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Αναγνώριση ομιλίας στη συσκευή. Πολυγλωσσικό μοντέλο OpenAI σε μορφή Q5_1 και βιβλιοθήκες whisper.cpp και ggml, με άδειες MIT.',
+                  ),
+                  TextButton(
+                    onPressed: () async {
+                      final notice = await rootBundle.loadString(
+                        'native/WHISPER-LICENSES.txt',
+                      );
+                      if (!context.mounted) return;
+                      await showDialog<void>(
+                        context: context,
+                        builder: (dialog) => AlertDialog(
+                          title: const Text('Whisper · MIT'),
+                          content: SingleChildScrollView(
+                            child: SelectableText(notice),
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(dialog),
+                              child: const Text('Κλείσιμο'),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                    child: const Text('Άδειες Whisper και ggml'),
                   ),
                   const SizedBox(height: 20),
                   const _Heading('Popular Answer'),

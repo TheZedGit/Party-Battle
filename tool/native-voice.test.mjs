@@ -1,32 +1,26 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-const android = await readFile(new URL(
-  '../android/app/src/main/kotlin/gr/partybattle/party_battle/MainActivity.kt',
-  import.meta.url,
-), 'utf8');
-const ios = await readFile(new URL('../ios/Runner/AppDelegate.swift', import.meta.url), 'utf8');
-
-test('Android limits candidate requests and final payloads to opted-in sessions', () => {
-  assert.match(android, /"start" -> start\(id, duration, call.argument<Any>\("wordplay"\) == true, result\)/);
-  assert.match(android, /Listening\(id, SystemClock.elapsedRealtime\(\) \+ ms, result, wordplay\)/);
-  assert.match(android, /if \(session.wordplay\) \{\s+putExtra\(RecognizerIntent.EXTRA_MAX_RESULTS, 3\)/);
-  assert.match(android, /onPartialResults\(partialResults: Bundle\?\) = sendText\(session, partialResults\)/);
-  assert.match(android, /sendText\(session, results, isFinal = true\)/);
-  assert.match(android, /if \(session.wordplay && isFinal\) \{\s+payload\["alternatives"\] = hypotheses.take\(3\).drop\(1\)/);
-  assert.match(android, /\.map \{ it.trim\(\) \}\s+\.filter \{ it.isNotEmpty\(\) && it != transcript.trim\(\) \}\s+\.distinct\(\)/);
-  assert.match(android, /invokeMethod\("text", payload\)/);
+const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+test('Both targets and recorded tests load the pinned multilingual weights', () => {
+  const prep = read('tool/prepare_whisper.py');
+  const hash = prep.match(/^DIGEST = "([a-f0-9]{64})"/m)[1];
+  const revision = prep.match(/^REV = "([a-f0-9]{40})"/m)[1];
+  assert.ok(read('native/CMakeLists.txt').includes(revision));
+  assert.ok(read('tool/build_whisper_ios.sh').includes(hash));
+  assert.ok(read('android/app/src/main/kotlin/gr/partybattle/party_battle/PartyWhisper.kt').includes(hash));
+  assert.match(read('tool/mobile_whisper.py'), /verify\(WEIGHTS, DIGEST\)/);
+  assert.match(read('tool/voice_bench.py'), /MobileWhisper\(args.library\)/);
+  assert.doesNotMatch(read('tool/voice_bench.py'), /faster_whisper|WhisperModel/);
+  assert.match(read('native/pb_whisper.cpp'), /params.language = "el"/);
 });
-
-test('iOS preserves the best transcript and adds alternatives only for opted-in final results', () => {
-  assert.match(ios, /arguments\["wordplay"\] as\? NSNumber/);
-  assert.match(ios, /CFGetTypeID\(option\) == CFBooleanGetTypeID\(\) && option.boolValue/);
-  assert.match(ios, /wordplay: wordplay/);
-  assert.match(ios, /self.wordplay = wordplay/);
-  assert.match(ios, /let transcript = result.bestTranscription.formattedString/);
-  assert.match(ios, /if current.wordplay && result.isFinal \{\s+var seen:[^\r\n]+\s+payload\["alternatives"\] = Array\(result.transcriptions.prefix\(3\)/);
-  assert.match(ios, /var seen: Set<String> = \[transcript.trimmingCharacters\(in: .whitespacesAndNewlines\)\]/);
-  assert.match(ios, /!\$0.isEmpty && seen.insert\(\$0\).inserted\s*}\s*\.prefix\(2\)/);
-  assert.match(ios, /invokeMethod\("text", arguments: payload\)/);
+test('Recorded runs use the same stream functions and no alternate recognizer', () => {
+  const android = read('native/android_jni.cpp');
+  const ios = read('ios/Runner/AppDelegate.swift');
+  const host = read('tool/mobile_whisper.py');
+  for (const fn of ['pb_prepare','pb_begin','pb_feed','pb_poll','pb_stop']) {
+    for (const target of [android, ios, host]) assert.ok(target.includes(fn), fn);
+  }
+  assert.doesNotMatch(read('lib/judge.dart'), /alternatives/);
 });

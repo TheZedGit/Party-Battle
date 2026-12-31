@@ -1,18 +1,10 @@
 package gr.partybattle.party_battle
 
 import android.Manifest
-import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.Build
-import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.speech.RecognitionListener
-import android.speech.RecognitionSupport
-import android.speech.RecognitionSupportCallback
-import android.speech.RecognizerIntent
-import android.speech.SpeechRecognizer
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -20,7 +12,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private companion object {
         const val CHANNEL = "party_battle/judge"
-        const val LANGUAGE = "el-GR"
+        const val POLL_INTERVAL_MS = 100L
         const val MICROPHONE_REQUEST = 7291
     }
 
@@ -28,9 +20,11 @@ class MainActivity : FlutterActivity() {
         val id: String,
         var deadline: Long,
         var startReply: MethodChannel.Result?,
-        val wordplay: Boolean,
+        val generation: Long,
     ) {
-        var recognizer: SpeechRecognizer? = null
+        var capture: JudgeCapture? = null
+        var engineActive = false
+        lateinit var poll: Runnable
         var waitingForResume = false
         lateinit var timeout: Runnable
     }
@@ -58,19 +52,25 @@ class MainActivity : FlutterActivity() {
         }
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).apply {
             setMethodCallHandler { call, result ->
+                if (call.method == "prepare") {
+                    PartyWhisper.prepareAsync(applicationContext) { ready ->
+                        handler.post { result.success(ready) }
+                    }
+                    return@setMethodCallHandler
+                }
                 if (call.method == "uptime") {
                     result.success(SystemClock.elapsedRealtime())
                     return@setMethodCallHandler
                 }
                 val id = call.argument<String>("id")
-                val deadline = call.argument<Number>("deadline")?.toLong()
-                val duration = call.argument<Int>("ms")?.let {
-                    val remaining = deadline?.minus(SystemClock.elapsedRealtime()) ?: 60000L
-                    minOf(it.toLong(), remaining.coerceIn(0L, 60000L)).toInt()
+                val now = SystemClock.elapsedRealtime()
+                val deadline = call.argument<Int>("ms")?.let { requested ->
+                    val limit = call.argument<Number>("deadline")?.toLong() ?: Long.MAX_VALUE
+                    minOf(limit, now + requested.coerceIn(0, 60000))
                 }
                 when (call.method) {
-                    "start" -> start(id, duration, call.argument<Any>("wordplay") == true, result)
-                    "renew" -> result.success(renew(id, duration))
+                    "start" -> start(id, deadline, result)
+                    "renew" -> result.success(renew(id, deadline))
                     "stop" -> {
                         listening?.takeIf { it.id == id }?.let(::finish)
                         result.success(true)
@@ -92,25 +92,24 @@ class MainActivity : FlutterActivity() {
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
-    private fun start(id: String?, ms: Int?, wordplay: Boolean, result: MethodChannel.Result) {
-        if (id.isNullOrBlank() || ms == null || ms <= 0 || !resumed ||
-            listening != null || permissionSession != null ||
-            Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
-            !SpeechRecognizer.isOnDeviceRecognitionAvailable(this)
+    private fun start(id: String?, deadline: Long?, result: MethodChannel.Result) {
+        if (id.isNullOrBlank() || deadline == null || deadline <= SystemClock.elapsedRealtime() ||
+            !resumed || listening != null || permissionSession != null
         ) {
             result.success(false)
             return
         }
 
-        val session = Listening(id, SystemClock.elapsedRealtime() + ms, result, wordplay)
+        val session = Listening(id, deadline, result, PartyWhisper.nextGeneration())
         session.timeout = Runnable { finish(session) }
+        session.poll = Runnable { poll(session) }
         listening = session
-        handler.postDelayed(session.timeout, ms.toLong())
+        armTimeout(session)
 
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
         ) {
-            prepareRecognizer(session)
+            prepareCapture(session)
         } else {
             permissionSession = session
             try {
@@ -122,13 +121,20 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private fun renew(id: String?, ms: Int?): Boolean {
+    private fun renew(id: String?, deadline: Long?): Boolean {
         val session = listening ?: return false
-        if (session.id != id || ms == null || ms <= 0 || !isCurrent(session)) return false
-        session.deadline = SystemClock.elapsedRealtime() + ms
-        handler.removeCallbacks(session.timeout)
-        handler.postDelayed(session.timeout, ms.toLong())
+        if (session.id != id || deadline == null || deadline <= SystemClock.elapsedRealtime() ||
+            !isCurrent(session)
+        ) return false
+        session.capture?.deadline = deadline
+        session.deadline = deadline
+        armTimeout(session)
         return true
+    }
+
+    private fun armTimeout(session: Listening) {
+        handler.removeCallbacks(session.timeout)
+        handler.postDelayed(session.timeout, (session.deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0))
     }
 
     override fun onRequestPermissionsResult(
@@ -144,7 +150,7 @@ class MainActivity : FlutterActivity() {
         if (grantResults.firstOrNull() != PackageManager.PERMISSION_GRANTED) {
             finish(session)
         } else if (resumed) {
-            prepareRecognizer(session)
+            prepareCapture(session)
         } else {
             session.waitingForResume = true
         }
@@ -156,7 +162,7 @@ class MainActivity : FlutterActivity() {
         feedback?.resume()
         listening?.takeIf { it.waitingForResume }?.let {
             it.waitingForResume = false
-            prepareRecognizer(it)
+            prepareCapture(it)
         }
     }
 
@@ -173,84 +179,47 @@ class MainActivity : FlutterActivity() {
         super.onStop()
     }
 
-    private fun prepareRecognizer(session: Listening) {
-        if (!isCurrent(session) || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
-        try {
-            val recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(this)
-            session.recognizer = recognizer
-            recognizer.setRecognitionListener(listener(session))
-            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE, LANGUAGE)
-                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-                putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
-                if (session.wordplay) {
-                    putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
-                }
+    private fun prepareCapture(session: Listening) {
+        if (!isCurrent(session) || !resumed) return
+        PartyWhisper.prepareAsync(applicationContext) { prepared ->
+            handler.post {
+                if (!isCurrent(session) || !resumed) return@post
+                if (prepared) beginCapture(session) else finish(session)
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                recognizer.checkRecognitionSupport(intent, mainExecutor, object : RecognitionSupportCallback {
-                    override fun onSupportResult(support: RecognitionSupport) {
-                        if (support.installedOnDeviceLanguages.any { it.equals(LANGUAGE, ignoreCase = true) }) {
-                            beginListening(session, recognizer, intent)
-                        } else {
-                            finish(session)
-                        }
-                    }
-
-                    override fun onError(error: Int) = finish(session)
-                })
-            } else {
-                beginListening(session, recognizer, intent)
-            }
-        } catch (_: RuntimeException) {
-            finish(session)
         }
     }
 
-    private fun beginListening(session: Listening, recognizer: SpeechRecognizer, intent: Intent) {
+    private fun beginCapture(session: Listening) {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            finish(session)
+            return
+        }
+        PartyWhisper.begin(session.generation)
+        session.engineActive = true
+        val capture = JudgeCapture(session.generation, session.deadline, handler) { finish(session) }
+        session.capture = capture
+        if (!capture.start()) {
+            finish(session)
+            return
+        }
         if (!isCurrent(session)) return
-        try {
-            recognizer.startListening(intent)
-        } catch (_: RuntimeException) {
-            finish(session)
-        }
+        session.startReply?.success(true)
+        session.startReply = null
+        handler.postDelayed(session.poll, POLL_INTERVAL_MS)
     }
 
-    private fun listener(session: Listening) = object : RecognitionListener {
-        override fun onReadyForSpeech(params: Bundle?) {
-            if (!isCurrent(session)) return
-            session.startReply?.success(true)
-            session.startReply = null
-        }
-
-        override fun onPartialResults(partialResults: Bundle?) = sendText(session, partialResults)
-
-        override fun onResults(results: Bundle?) {
-            sendText(session, results, isFinal = true)
+    private fun poll(session: Listening) {
+        if (!isCurrent(session)) return
+        if (session.capture?.active != true) {
             finish(session)
+            return
         }
-
-        override fun onError(error: Int) = finish(session)
-        override fun onBeginningOfSpeech() = Unit
-        override fun onRmsChanged(rmsdB: Float) = Unit
-        override fun onBufferReceived(buffer: ByteArray?) = Unit
-        override fun onEndOfSpeech() = Unit
-        override fun onEvent(eventType: Int, params: Bundle?) = Unit
-    }
-
-    private fun sendText(session: Listening, results: Bundle?, isFinal: Boolean = false) {
-        if (!isCurrent(session) || session.startReply != null) return
-        val hypotheses = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION) ?: return
-        val transcript = hypotheses.firstOrNull()?.takeUnless { it.isBlank() } ?: return
-        val payload = mutableMapOf<String, Any>("id" to session.id, "text" to transcript)
-        if (session.wordplay && isFinal) {
-            payload["alternatives"] = hypotheses.take(3).drop(1)
-                .map { it.trim() }
-                .filter { it.isNotEmpty() && it != transcript.trim() }
-                .distinct()
+        val text = PartyWhisper.poll(session.generation)?.toString(Charsets.UTF_8)
+        if (!isCurrent(session)) return
+        if (!text.isNullOrBlank()) {
+            channel?.invokeMethod("text", mapOf("id" to session.id, "text" to text, "segment" to true))
         }
-        channel?.invokeMethod("text", payload)
+        handler.postDelayed(session.poll, POLL_INTERVAL_MS)
     }
 
     private fun isCurrent(session: Listening): Boolean {
@@ -264,19 +233,10 @@ class MainActivity : FlutterActivity() {
         if (listening !== session) return
         listening = null
         handler.removeCallbacks(session.timeout)
-        session.recognizer?.let { recognizer ->
-            try {
-                recognizer.cancel()
-            } catch (_: RuntimeException) {
-                // The recognizer service may already have disconnected.
-            }
-            try {
-                recognizer.destroy()
-            } catch (_: RuntimeException) {
-                // This session has already been detached from all callbacks.
-            }
-        }
-        session.recognizer = null
+        handler.removeCallbacks(session.poll)
+        session.capture?.close()
+        session.capture = null
+        if (session.engineActive) PartyWhisper.stop(session.generation)
         session.startReply?.success(false)
         session.startReply = null
         channel?.invokeMethod("ended", mapOf("id" to session.id))

@@ -99,3 +99,6 @@ service-account*.json
 *.pages
 *.rtf
 *.pdf
+
+# Reproducible, verified Whisper build inputs
+/.whisper/

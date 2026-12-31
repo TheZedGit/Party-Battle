@@ -9,20 +9,6 @@ List<Trial> acceptanceRows({int hits = 43, int falseAlarms = 2}) => [
 ];
 
 void main() {
-  test('counts alternate-only recoveries and false alarms', () {
-    final summary = Summary(const [
-      Trial(true, true, 600, true, detectedFromAlternatives: true),
-      Trial(true, true, 700, true),
-      Trial(false, true, 600, true, detectedFromAlternatives: true),
-      Trial(false, true, 600, true),
-    ]);
-    expect(summary.tp, 2);
-    expect(summary.fp, 2);
-    expect(summary.recovered, 1);
-    expect(summary.alternateFalseAlarms, 1);
-    expect(summary.p95, 700);
-  });
-
   test('splits only forbidden misses by recognition evidence', () {
     final summary = Summary(const [
       Trial(true, false, null, false),

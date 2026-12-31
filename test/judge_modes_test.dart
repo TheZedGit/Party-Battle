@@ -49,12 +49,21 @@ void main() {
         as String;
   }
 
-  Future<void> textEvent(WidgetTester tester, String id, String text) async {
+  Future<void> textEvent(
+    WidgetTester tester,
+    String id,
+    String text, {
+    bool segment = false,
+  }) async {
     final complete = Completer<void>();
     messenger.handlePlatformMessage(
       channel.name,
       const StandardMethodCodec().encodeMethodCall(
-        MethodCall('text', {'id': id, 'text': text}),
+        MethodCall('text', {
+          'id': id,
+          'text': text,
+          if (segment) 'segment': true,
+        }),
       ),
       (_) => complete.complete(),
     );
@@ -114,6 +123,30 @@ void main() {
       expect(find.text('Γνωστά παραδείγματα: 0'), findsOneWidget);
     },
   );
+
+  testWidgets('Ten Seconds keeps distinct finalized segments', (tester) async {
+    final game = app('Ten Seconds', words: ['μήλο', 'αχλάδι', 'λεμόνι']);
+    await tester.pumpWidget(game);
+    final id = await start(tester);
+    await textEvent(tester, id, 'λεμόνι');
+    await textEvent(tester, id, 'μήλο', segment: true);
+    expect(find.text('Γνωστά παραδείγματα: 1'), findsOneWidget);
+    await textEvent(tester, id, 'αχλάδι και μήλο', segment: true);
+    expect(find.text('Γνωστά παραδείγματα: 2'), findsOneWidget);
+    await textEvent(tester, id, 'λεμόνι');
+    expect(find.text('Γνωστά παραδείγματα: 3'), findsOneWidget);
+    await textEvent(tester, id, 'μήλο');
+    expect(find.text('Γνωστά παραδείγματα: 2'), findsOneWidget);
+    await tester.tap(find.text('Διακοπή μικροφώνου'));
+    await tester.pump();
+    final restarted = await start(tester);
+    await textEvent(tester, id, 'λεμόνι', segment: true);
+    expect(find.text('Γνωστά παραδείγματα: 2'), findsOneWidget);
+    await textEvent(tester, restarted, 'λεμόνι', segment: true);
+    expect(find.text('Γνωστά παραδείγματα: 3'), findsOneWidget);
+    await tester.pumpWidget(app('Ten Seconds', card: 'next'));
+    expect(find.text('Γνωστά παραδείγματα: 0'), findsOneWidget);
+  });
 
   testWidgets('Charades reports speech without displaying it', (tester) async {
     await tester.pumpWidget(app('Charades'));

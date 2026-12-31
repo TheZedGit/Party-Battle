@@ -2,7 +2,6 @@ import AudioToolbox
 import CoreFoundation
 import AVFoundation
 import Flutter
-import Speech
 import UIKit
 
 @main
@@ -51,31 +50,56 @@ import UIKit
 }
 
 private final class JudgeSpeech {
+  private final class CaptureLease {
+    private let lock = NSLock()
+    private var deadline: DispatchTime
+
+    init(deadline: DispatchTime) {
+      self.deadline = deadline
+    }
+
+    func renew(_ deadline: DispatchTime) {
+      lock.lock()
+      self.deadline = deadline
+      lock.unlock()
+    }
+
+    func close() {
+      renew(DispatchTime(uptimeNanoseconds: 0))
+    }
+
+    func feed(generation: Int64, samples: UnsafePointer<Float>, count: Int32) {
+      lock.lock()
+      defer { lock.unlock() }
+      if DispatchTime.now() < deadline {
+        pb_feed(generation, samples, count)
+      }
+    }
+  }
+
   private final class Session {
     let id: String
-    let recognizer: SFSpeechRecognizer
-    let wordplay: Bool
+    let generation: Int64
+    let lease: CaptureLease
     var deadline: DispatchTime
     var reply: FlutterResult?
     var timeout: DispatchWorkItem?
     var engine: AVAudioEngine?
-    var request: SFSpeechAudioBufferRecognitionRequest?
-    var task: SFSpeechRecognitionTask?
+    var pollTimer: DispatchSourceTimer?
     var previousAudioSettings: (AVAudioSession.Category, AVAudioSession.Mode, AVAudioSession.CategoryOptions)?
 
-    init(
-      id: String, recognizer: SFSpeechRecognizer, deadline: DispatchTime,
-      wordplay: Bool, reply: @escaping FlutterResult
-    ) {
+    init(id: String, generation: Int64, deadline: DispatchTime, reply: @escaping FlutterResult) {
       self.id = id
-      self.recognizer = recognizer
-      self.wordplay = wordplay
+      self.generation = generation
+      self.lease = CaptureLease(deadline: deadline)
       self.deadline = deadline
       self.reply = reply
     }
   }
 
   private let channel: FlutterMethodChannel
+  private let modelQueue = DispatchQueue(label: "party_battle.whisper.model", qos: .userInitiated)
+  private static var nextGeneration: Int64 = 0
   private var session: Session?
   private var observers: [NSObjectProtocol] = []
 
@@ -127,6 +151,15 @@ private final class JudgeSpeech {
   }
 
   private func handle(_ call: FlutterMethodCall, reply: @escaping FlutterResult) {
+    if call.method == "prepare" {
+      guard let url = Bundle.main.url(forResource: "ggml-small-q5_1", withExtension: "bin")
+      else { reply(false); return }
+      modelQueue.async {
+        let ready = url.path.withCString { pb_prepare($0) }
+        DispatchQueue.main.async { reply(ready) }
+      }
+      return
+    }
     if call.method == "uptime" {
       reply(Int64(DispatchTime.now().uptimeNanoseconds / 1_000_000))
       return
@@ -164,40 +197,31 @@ private final class JudgeSpeech {
       reply(true)
       return
     }
-    guard
-      #available(iOS 13.0, *),
-      session == nil,
-      UIApplication.shared.applicationState == .active,
-      let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "el-GR")),
-      recognizer.locale.identifier.replacingOccurrences(of: "_", with: "-") == "el-GR",
-      recognizer.supportsOnDeviceRecognition,
-      recognizer.isAvailable
+    guard session == nil,
+          UIApplication.shared.applicationState == .active,
+          let url = Bundle.main.url(forResource: "ggml-small-q5_1", withExtension: "bin")
     else {
       reply(false)
       return
     }
 
-    let option = arguments["wordplay"] as? NSNumber
-    let wordplay = option.map { option in
-      CFGetTypeID(option) == CFBooleanGetTypeID() && option.boolValue
-    } ?? false
-    let current = Session(
-      id: id, recognizer: recognizer, deadline: deadline, wordplay: wordplay, reply: reply
-    )
+    Self.nextGeneration += 1
+    let current = Session(id: id, generation: Self.nextGeneration, deadline: deadline, reply: reply)
     session = current
     scheduleTimeout(current, deadline: deadline)
 
-    SFSpeechRecognizer.requestAuthorization { [weak self, weak current] status in
+    AVAudioSession.sharedInstance().requestRecordPermission { [weak self, weak current] granted in
       DispatchQueue.main.async {
         guard let self = self, let current = current, self.canContinue(current) else { return }
-        guard status == .authorized else {
+        guard granted else {
           self.finish(current)
           return
         }
-        AVAudioSession.sharedInstance().requestRecordPermission { [weak self, weak current] granted in
+        self.modelQueue.async { [weak self, weak current] in
+          let ready = url.path.withCString { pb_prepare($0) }
           DispatchQueue.main.async {
             guard let self = self, let current = current, self.canContinue(current) else { return }
-            if granted {
+            if ready && UIApplication.shared.applicationState == .active {
               self.beginListening(current)
             } else {
               self.finish(current)
@@ -211,6 +235,7 @@ private final class JudgeSpeech {
   private func scheduleTimeout(_ current: Session, deadline: DispatchTime) {
     current.timeout?.cancel()
     current.deadline = deadline
+    current.lease.renew(deadline)
     let timeout = DispatchWorkItem { [weak self, weak current] in
       guard let current = current, current.deadline == deadline else { return }
       self?.finish(current)
@@ -228,13 +253,7 @@ private final class JudgeSpeech {
     return true
   }
 
-  @available(iOS 13.0, *)
   private func beginListening(_ current: Session) {
-    guard current.recognizer.supportsOnDeviceRecognition, current.recognizer.isAvailable else {
-      finish(current)
-      return
-    }
-
     let audio = AVAudioSession.sharedInstance()
     do {
       current.previousAudioSettings = (audio.category, audio.mode, audio.categoryOptions)
@@ -253,36 +272,51 @@ private final class JudgeSpeech {
         return
       }
 
-      let request = SFSpeechAudioBufferRecognitionRequest()
-      request.requiresOnDeviceRecognition = true
-      request.shouldReportPartialResults = true
-      current.request = request
-      input.installTap(onBus: 0, bufferSize: 1024, format: nil) { buffer, _ in
-        request.append(buffer)
+      guard let targetFormat = AVAudioFormat(
+        commonFormat: .pcmFormatFloat32, sampleRate: 16_000, channels: 1, interleaved: false
+      ), let converter = AVAudioConverter(from: format, to: targetFormat) else {
+        finish(current)
+        return
+      }
+
+      let generation = current.generation
+      let lease = current.lease
+      let ratio = targetFormat.sampleRate / format.sampleRate
+      pb_begin(generation)
+      input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
+        let capacity = AVAudioFrameCount((Double(buffer.frameLength) * ratio).rounded(.up)) + 32
+        guard let converted = AVAudioPCMBuffer(pcmFormat: targetFormat, frameCapacity: capacity) else {
+          return
+        }
+        var supplied = false
+        let status = converter.convert(to: converted, error: nil) { _, inputStatus in
+          if supplied {
+            inputStatus.pointee = .noDataNow
+            return nil
+          }
+          supplied = true
+          inputStatus.pointee = .haveData
+          return buffer
+        }
+        guard status != .error, converted.frameLength > 0,
+              let samples = converted.floatChannelData?[0] else { return }
+        lease.feed(generation: generation, samples: samples, count: Int32(converted.frameLength))
       }
       current.engine = engine
-      current.task = current.recognizer.recognitionTask(with: request) { [weak self, weak current] result, error in
-        DispatchQueue.main.async {
-          guard let self = self, let current = current, self.canContinue(current) else { return }
-          if let result = result {
-            let transcript = result.bestTranscription.formattedString
-            var payload: [String: Any] = ["id": current.id, "text": transcript]
-            if current.wordplay && result.isFinal {
-              var seen: Set<String> = [transcript.trimmingCharacters(in: .whitespacesAndNewlines)]
-              payload["alternatives"] = Array(result.transcriptions.prefix(3)
-                .map { $0.formattedString.trimmingCharacters(in: .whitespacesAndNewlines) }
-                .filter { !$0.isEmpty && seen.insert($0).inserted }
-                .prefix(2))
-            }
-            self.channel.invokeMethod("text", arguments: payload)
-          }
-          if error != nil || result?.isFinal == true {
-            self.finish(current)
-          }
-        }
-      }
       try engine.start()
       guard canContinue(current) else { return }
+      let pollTimer = DispatchSource.makeTimerSource(queue: .main)
+      pollTimer.schedule(deadline: .now() + .milliseconds(100), repeating: .milliseconds(100))
+      pollTimer.setEventHandler { [weak self, weak current] in
+        guard let self = self, let current = current, self.canContinue(current),
+              let result = pb_poll(current.generation) else { return }
+        let transcript = String(cString: result)
+        guard !transcript.isEmpty, self.canContinue(current) else { return }
+        let payload: [String: Any] = ["id": current.id, "text": transcript, "segment": true]
+        self.channel.invokeMethod("text", arguments: payload)
+      }
+      current.pollTimer = pollTimer
+      pollTimer.resume()
       let reply = current.reply
       current.reply = nil
       reply?(true)
@@ -299,12 +333,13 @@ private final class JudgeSpeech {
     guard session === current else { return }
     session = nil
     current.timeout?.cancel()
+    current.pollTimer?.cancel()
+    current.lease.close()
+    pb_stop(current.generation)
     if let engine = current.engine {
       engine.stop()
       engine.inputNode.removeTap(onBus: 0)
     }
-    current.request?.endAudio()
-    current.task?.cancel()
     if let (category, mode, options) = current.previousAudioSettings {
       let audio = AVAudioSession.sharedInstance()
       try? audio.setActive(false, options: .notifyOthersOnDeactivation)

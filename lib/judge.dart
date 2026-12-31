@@ -45,7 +45,7 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
 
   _MicState _mic = _MicState.idle;
   String? _id;
-  ({String term, bool fromAlternatives})? _match;
+  String? _match;
   bool _speechDetected = false;
   String? _candidate;
   String? _confirmedCandidate;
@@ -78,31 +78,31 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
     if (call.method == 'text' &&
         text is String &&
         owner._availableMillis() > 0) {
-      owner._acceptText(text, args['alternatives']);
+      owner._acceptText(text, segment: args['segment'] == true);
     }
   }
 
-  void _acceptText(String text, Object? alternatives) {
+  void _acceptText(String text, {required bool segment}) {
     final normalized = normalizeSpeech(text);
     switch (widget.game) {
       case 'Wordplay':
         if (_match != null) return;
-        final match = matchWordplayHypotheses(
-          text,
-          widget.words,
-          alternatives: alternatives,
-        );
+        final match = matchWordplayText(text, widget.words);
         if (match != null) setState(() => _match = match);
       case 'Head Guess':
         _updateDetected(matchingSpeechExamples(text, widget.words).isNotEmpty);
       case 'Rapid Quiz':
         _updateDetected(matchesQuizAnswer(text, widget.words));
       case 'Ten Seconds':
-        // Partial results replace one another within each native session.
-        // Keep only its latest hypothesis when the microphone stops.
-        setState(
-          () => _activeExamples = countableSpeechExamples(text, widget.words),
-        );
+        final examples = countableSpeechExamples(text, widget.words);
+        setState(() {
+          if (segment) {
+            _previousExamples.addAll(examples);
+            _activeExamples = {};
+          } else {
+            _activeExamples = examples;
+          }
+        });
       case 'Charades':
         if (!_speechDetected && normalized.isNotEmpty) {
           setState(() => _speechDetected = true);
@@ -152,8 +152,6 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
             'id': id,
             if (ms != null) 'ms': ms,
             if (deadline != null) 'deadline': deadline,
-            if (method == 'start' && widget.game == 'Wordplay')
-              'wordplay': true,
           }) ??
           false;
     } on PlatformException {
@@ -344,10 +342,7 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
           ],
         ];
       default:
-        return [
-          if (_match case (term: final word, fromAlternatives: final alternate))
-            Text(alternate ? 'Πιθανή λέξη: $word' : 'Εντοπίστηκε: $word'),
-        ];
+        return [if (_match case final word?) Text('Εντοπίστηκε: $word')];
     }
   }
 
@@ -425,7 +420,7 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
             children: [
               if (_mic == _MicState.unavailable)
                 const Text(
-                  'Χειροκίνητος έλεγχος: το μικρόφωνο δεν είναι διαθέσιμο.',
+                  'Χειροκίνητος έλεγχος: η αναγνώριση Whisper εκτός σύνδεσης δεν είναι διαθέσιμη. Έλεγξε την άδεια μικροφώνου.',
                 ),
               ..._hints(),
             ],

@@ -621,6 +621,7 @@ function run() {
   const sounds = ['correct', 'power', 'reward', 'timeout', 'wrong'].map((cue) => cue + '.wav')
   assert.deepEqual(readdirSync(file('assets/sfx')).sort(), sounds, 'Unexpected sound-effect asset')
   const expected = [
+    'native/WHISPER-LICENSES.txt',
     ...assets.map((asset) => 'content/el/' + asset),
     ...sounds.map((sound) => 'assets/sfx/' + sound),
   ].sort()

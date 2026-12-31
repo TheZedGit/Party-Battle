@@ -163,12 +163,12 @@ class _VoiceSessionState extends State<VoiceSession>
   }
 
   static const _unavailable =
-      'Αναγνώριση μη διαθέσιμη. Έλεγξε τις άδειες και την ελληνική αναγνώριση εκτός σύνδεσης.';
+      'Η αναγνώριση Whisper εκτός σύνδεσης δεν είναι διαθέσιμη. Έλεγξε την άδεια μικροφώνου.';
   void _markEnd() {
     _mark = _clock.elapsedMilliseconds;
     setState(() => _phase = _Phase.waiting);
     _timer?.cancel();
-    _timer = Timer(const Duration(seconds: 3), _finish);
+    _timer = Timer(const Duration(seconds: 6), _finish);
   }
 
   void _finish() {
@@ -188,7 +188,6 @@ class _VoiceSessionState extends State<VoiceSession>
       delay,
       _listener.hasSpeech,
       hasExpectedSpeech: _listener.hasExpectedSpeech,
-      detectedFromAlternatives: _listener.detectedFromAlternatives,
     );
     _rows.add(row);
     _cancel(
@@ -211,7 +210,6 @@ class _VoiceSessionState extends State<VoiceSession>
       padding: const EdgeInsets.all(14),
       child: Text(
         '$title · ${s.passes ? "Εντός στόχων" : "Εκτός στόχων ή ελλιπή στοιχεία"}\nΕντοπισμοί ${s.tp}/50 · Ψευδείς συναγερμοί ${s.fp}/50\nΧωρίς κείμενο ${s.silent} · p95 ≈ ${s.p95 == null ? "—" : "${s.p95} ms"}'
-        '\nΑπό εναλλακτικές μόνο · Εντοπισμοί ${s.recovered} · Ψευδείς συναγερμοί ${s.alternateFalseAlarms}'
         '\nΧαμένες παραβάσεις ${s.fn}\n'
         'Χωρίς κείμενο ${s.missedWithoutSpeech} · Λείπει η ζητούμενη λέξη ${s.missedWithoutExpectedSpeech} · Αστοχία κριτή ${s.missedWithExpectedSpeech}',
       ),
@@ -253,7 +251,7 @@ class _VoiceSessionState extends State<VoiceSession>
                   _Phase.listening =>
                     'Μίλησε τώρα και πάτησε μόλις τελειώσεις.',
                   _Phase.waiting =>
-                    'Μικρόφωνο ενεργό · αναμονή έως 3 δευτερόλεπτα…',
+                    'Μικρόφωνο ενεργό · αναμονή έως 6 δευτερόλεπτα…',
                 }),
                 const SizedBox(height: 12),
                 if (_phase == _Phase.idle)
@@ -273,7 +271,7 @@ class _VoiceSessionState extends State<VoiceSession>
                   ),
                 const SizedBox(height: 18),
                 const Text(
-                  '10 διαφορετικές φωνές με ποικιλία προφορών. Κάθε άτομο διαβάζει 10 φράσεις δύο φορές στην ίδια απόσταση. Μίλησε μόνο όταν δοθεί σήμα. Το μικρόφωνο κλείνει αυτόματα.',
+                  '10 διαφορετικές φωνές με ποικιλία προφορών. Κάθε άτομο διαβάζει 10 φράσεις δύο φορές στην ίδια απόσταση. Μίλησε μόνο όταν δοθεί σήμα. Κάνε μια σύντομη παύση στο τέλος της φράσης για να ολοκληρωθεί η αναγνώριση. Το μικρόφωνο κλείνει αυτόματα.',
                 ),
               ] else ...[
                 _report('Ησυχία', _summary(false)),
@@ -285,7 +283,7 @@ class _VoiceSessionState extends State<VoiceSession>
               ],
               const SizedBox(height: 14),
               const Text(
-                'Τοπική δοκιμή χωρίς αποθήκευση ήχου ή μεταγραφών. Τα αποτελέσματα χάνονται όταν φύγεις.',
+                'Η δοκιμή χρησιμοποιεί το ενσωματωμένο Whisper εκτός σύνδεσης, χωρίς αποθήκευση ήχου ή μεταγραφών. Τα αποτελέσματα χάνονται όταν φύγεις.',
               ),
             ],
           ),

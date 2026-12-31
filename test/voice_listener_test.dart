@@ -31,19 +31,13 @@ void main() {
     messenger.setMockMethodCallHandler(channel, null);
   });
 
-  Future<void> event(
-    String method,
-    String id, [
-    String? text,
-    Object? alternatives,
-  ]) async {
+  Future<void> event(String method, String id, [String? text]) async {
     await messenger.handlePlatformMessage(
       channel.name,
       const StandardMethodCodec().encodeMethodCall(
         MethodCall(method, {
           'id': id,
-          if (text != null) 'text': text,
-          if (alternatives != null) 'alternatives': alternatives,
+          if (text != null) ...{'text': text, 'segment': true},
         }),
       ),
       null,
@@ -66,11 +60,7 @@ void main() {
     );
     final start = calls.single;
     expect(start.method, 'start');
-    expect(start.arguments, {
-      'id': idFor(start),
-      'ms': 10000,
-      'wordplay': true,
-    });
+    expect(start.arguments, {'id': idFor(start), 'ms': 10000});
     expect(listener.hasSpeech, false);
 
     await event('text', idFor(start), '…');
@@ -93,54 +83,6 @@ void main() {
     expect(listener.hasSpeech, true);
     expect(calls, hasLength(1));
   });
-
-  test(
-    'valid final alternatives only update the recovery diagnostic',
-    () async {
-      var hits = 0;
-      await listener.start(
-        'ποδήλατο',
-        () => hits++,
-        () {},
-        expected: 'ποδήλατα',
-      );
-      final previous = idFor(calls.single);
-      await listener.stop();
-      await listener.start(
-        'ποδήλατο',
-        () => hits++,
-        () {},
-        expected: 'ποδήλατα',
-      );
-      final current = idFor(calls.last);
-      await event('text', previous, 'άλλη φράση', [
-        'τα ποδήλατα',
-        'με ποδήλατα',
-      ]);
-      expect(listener.hasSpeech, false);
-      expect(listener.hasExpectedSpeech, false);
-
-      await event('text', current, 'άλλη φράση', ['με ποδήλατα']);
-      expect(listener.hasExpectedSpeech, false);
-      await event('text', current, 'άλλη φράση', [
-        'τα ποδήλατα',
-        'με ποδήλατα',
-      ]);
-      expect(listener.hasExpectedSpeech, false);
-      expect(listener.detectedFromAlternatives, false);
-      expect(hits, 0);
-
-      const exact = ['ένα ποδήλατο', 'με ποδήλατο'];
-      await event('text', current, 'άλλη φράση', exact);
-      await event('text', current, 'άλλη φράση', exact);
-      expect(hits, 1);
-      expect(listener.detectedFromAlternatives, true);
-      await event('text', current, 'τα ποδήλατα');
-      expect(listener.hasExpectedSpeech, true);
-      expect(listener.detectedFromAlternatives, false);
-      expect(hits, 1);
-    },
-  );
 
   test('stop ignores late events and the next start resets speech', () async {
     var hits = 0;

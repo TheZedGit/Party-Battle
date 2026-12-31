@@ -56,18 +56,13 @@ void main() {
         return true;
       });
       addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-      Future<void> event(
-        String name,
-        String text, [
-        List<String>? alternatives,
-      ]) async {
+      Future<void> event(String name, [String? text]) async {
         await messenger.handlePlatformMessage(
           channel.name,
           const StandardMethodCodec().encodeMethodCall(
             MethodCall(name, {
               'id': id,
-              'text': text,
-              if (alternatives != null) 'alternatives': alternatives,
+              if (text != null) ...{'text': text, 'segment': true},
             }),
           ),
           (_) {},
@@ -93,18 +88,21 @@ void main() {
       }
 
       await tap('Έναρξη μικροφώνου');
-      expect(find.textContaining('μη διαθέσιμη'), findsOneWidget);
+      expect(
+        find.textContaining('Whisper εκτός σύνδεσης δεν είναι διαθέσιμη'),
+        findsOneWidget,
+      );
       ready = true;
       await tap('Έναρξη μικροφώνου');
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
       await t.pumpAndSettle();
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await t.pumpAndSettle();
-      await event('ended', '');
+      await event('ended');
       expect(find.textContaining('0/200'), findsOneWidget);
       await tap('Έναρξη μικροφώνου');
       await event('text', promptAt(0).text);
-      await event('ended', '');
+      await event('ended');
       expect(find.textContaining('0/200'), findsOneWidget);
       await tap('Έναρξη μικροφώνου');
       await tap('Διακοπή');
@@ -113,17 +111,23 @@ void main() {
         await tap('Έναρξη μικροφώνου');
         await tap('Τέλος φράσης');
         await t.pump(const Duration(milliseconds: 500));
-        if (i != 0) {
-          final hypothesis = i == 4 || i == 10 ? 'άλλη λέξη' : promptAt(i).text;
-          await event('text', hypothesis);
-          await t.pump(const Duration(milliseconds: 1600));
-          await event('text', hypothesis, switch (i) {
-            4 => ['ένα σπίτι', 'το σπίτι'],
-            22 => ['ένα βουνό', 'στο βουνό'],
-            _ => null,
+        if (i == 0) {
+          await t.pump(const Duration(seconds: 5));
+          expect(find.text('Wordplay · 0/200'), findsOneWidget);
+          await t.pump(const Duration(milliseconds: 500));
+          expect(find.text('Wordplay · 1/200'), findsOneWidget);
+        } else {
+          if (i == 4) {
+            await t.pump(const Duration(milliseconds: 3500));
+            expect(find.text('Wordplay · 4/200'), findsOneWidget);
+          }
+          await event('text', switch (i) {
+            10 => 'άλλη λέξη',
+            22 => 'ένα βουνό',
+            _ => promptAt(i).text,
           });
+          await event('ended');
         }
-        await event('ended', '');
       }
       expect(find.textContaining('Εντός στόχων'), findsOneWidget);
       expect(find.textContaining('200/200'), findsOneWidget);
@@ -131,7 +135,7 @@ void main() {
       expect(
         find.textContaining(
           RegExp(
-            r'Ησυχία ·.*[\s\S]*Από εναλλακτικές μόνο · Εντοπισμοί 1 · Ψευδείς συναγερμοί 0[\s\S]*Χωρίς κείμενο 1 · Λείπει η ζητούμενη λέξη 0 · Αστοχία κριτή 0',
+            r'Ησυχία ·.*\nΕντοπισμοί 49/50 · Ψευδείς συναγερμοί 0/50[\s\S]*Χωρίς κείμενο 1 · Λείπει η ζητούμενη λέξη 0 · Αστοχία κριτή 0',
           ),
         ),
         findsOneWidget,
@@ -139,7 +143,7 @@ void main() {
       expect(
         find.textContaining(
           RegExp(
-            r'Παρέα ·.*[\s\S]*Από εναλλακτικές μόνο · Εντοπισμοί 0 · Ψευδείς συναγερμοί 1[\s\S]*Χωρίς κείμενο 0 · Λείπει η ζητούμενη λέξη 1 · Αστοχία κριτή 0',
+            r'Παρέα ·.*\nΕντοπισμοί 49/50 · Ψευδείς συναγερμοί 1/50[\s\S]*Χωρίς κείμενο 0 · Λείπει η ζητούμενη λέξη 1 · Αστοχία κριτή 0',
           ),
         ),
         findsOneWidget,
