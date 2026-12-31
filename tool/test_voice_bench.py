@@ -9,6 +9,19 @@ from voice_bench import summarize, Clip, common_voice, design, evaluate, verify,
 
 
 class VoiceBenchTest(unittest.TestCase):
+    def test_mobile_decoder_checks_vad_before_loading_library(self):
+        import mobile_whisper as mobile
+        with patch.object(mobile, 'verify', side_effect=[None, ValueError('bad VAD')]) as verify_file, \
+                patch.object(mobile.ct, 'CDLL') as library:
+            with self.assertRaisesRegex(ValueError, 'bad VAD'):
+                mobile.MobileWhisper('missing')
+            verify_file.assert_called_with(mobile.VAD_WEIGHTS, mobile.VAD_DIGEST)
+            library.assert_not_called()
+
+    def test_split_utf8_is_repaired_like_the_mobile_clients(self):
+        from mobile_whisper import decode_result
+        self.assertEqual(decode_result('ήχος'.encode() + bytes([0xce])), 'ήχος�')
+
     def test_check_requires_complete_coverage_and_no_silent_trials(self):
         row = dict(n=20, hits=17, alarms=1, silent=0, distractor=1)
         report = {"el_gr": {level: row for level in ("clean", "+10", "+5")}}

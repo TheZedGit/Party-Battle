@@ -20,6 +20,7 @@ jobs:
           node-version: '22'
       - run: node --test tool/content.test.mjs tool/release.test.mjs tool/upgrade.test.mjs tool/android-build.test.mjs tool/native-feedback.test.mjs tool/native-voice.test.mjs tool/android-whisper.test.mjs tool/ios-whisper.test.mjs tool/sfx.test.mjs tool/identity.test.mjs
       - run: node tool/content.mjs --check
+      - run: python3 -m unittest discover -s tool -p test_voice_assets.py
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
@@ -32,7 +33,7 @@ jobs:
             exit 1
           fi
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
-      - name: Fetch and verify whisper.cpp and multilingual weights
+      - name: Fetch and verify whisper.cpp and speech models
         run: python3 tool/prepare_whisper.py
       - run: flutter pub get --enforce-lockfile
       - run: flutter analyze --no-pub
@@ -205,13 +206,12 @@ jobs:
             exit 1
           fi
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
-      - name: Fetch and verify whisper.cpp and multilingual weights
+      - name: Fetch and verify whisper.cpp and speech models
         run: python3 tool/prepare_whisper.py
       - run: flutter pub get --enforce-lockfile
       - run: flutter build ios --release --no-codesign
-      - name: Check packaged iPhone speech model
-        run: |
-          python3 -c "import sys; sys.path.insert(0,'tool'); from prepare_whisper import *; verify(Path('build/ios/iphoneos/Runner.app') / MODEL, DIGEST)"
+      - name: Check packaged iPhone speech assets
+        run: python3 tool/prepare_whisper.py --verify-ios-bundle build/ios/iphoneos/Runner.app
       - name: Boot iPhone simulator
         id: simulator
         timeout-minutes: 10

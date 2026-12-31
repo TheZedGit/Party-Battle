@@ -47,6 +47,7 @@ test('Xcode builds and links the local Whisper bridge for Runner', () => {
   assert.ok(phases.indexOf('/* Sources */') > whisper);
   assert.ok(phases.indexOf('/* Thin Binary */') > whisper);
   assert.match(project, /UNLOCALIZED_RESOURCES_FOLDER_PATH}\/ggml-small-q5_1\.bin/);
+  assert.match(project, /UNLOCALIZED_RESOURCES_FOLDER_PATH}\/ggml-silero-v5\.1\.2\.bin/);
   assert.match(project, /build_whisper_ios\.sh/);
   assert.match(project, /\$\(BUILT_PRODUCTS_DIR\)\/libparty_whisper\.a/);
   assert.equal((project.match(/"-lc\+\+"/g) || []).length, 3);

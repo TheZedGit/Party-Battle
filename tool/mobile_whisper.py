@@ -5,7 +5,12 @@ import sys
 import time
 
 import numpy as np
-from prepare_whisper import DIGEST, OUT, WEIGHTS, verify
+from prepare_whisper import DIGEST, OUT, WEIGHTS, VAD_DIGEST, VAD_WEIGHTS, verify
+
+
+def decode_result(data):
+    # Both mobile bridges replace truncated UTF-8 at segment boundaries.
+    return data.decode("utf8", errors="replace")
 
 
 def decode_audio(source):
@@ -22,6 +27,7 @@ def decode_audio(source):
 class MobileWhisper:
     def __init__(self, library=None):
         verify(WEIGHTS, DIGEST)
+        verify(VAD_WEIGHTS, VAD_DIGEST)
         filename = {"win32": "libparty_whisper.dll", "darwin": "libparty_whisper.dylib"}.get(
             sys.platform, "libparty_whisper.so")
         self.lib = ct.CDLL(str(library or OUT / "host" / filename))
@@ -55,7 +61,7 @@ class MobileWhisper:
             while not lib.pb_idle(session):
                 result = lib.pb_poll(session)
                 if result:
-                    parts.append(result.decode("utf8"))
+                    parts.append(decode_result(result))
                 elif time.monotonic() > end:
                     raise TimeoutError("Inference timeout")
                 else:

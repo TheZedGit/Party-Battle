@@ -249,6 +249,7 @@
 			outputPaths = (
 				"$(BUILT_PRODUCTS_DIR)/libparty_whisper.a",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/ggml-small-q5_1.bin",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/ggml-silero-v5.1.2.bin",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;

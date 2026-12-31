@@ -5,11 +5,14 @@ import test from 'node:test';
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 test('Both targets and recorded tests load the pinned multilingual weights', () => {
   const prep = read('tool/prepare_whisper.py');
-  const hash = prep.match(/^DIGEST = "([a-f0-9]{64})"/m)[1];
+  const hashes = [...prep.matchAll(/^(?:VAD_)?DIGEST = "([a-f0-9]{64})"/gm)].map(match => match[1]);
   const revision = prep.match(/^REV = "([a-f0-9]{40})"/m)[1];
   assert.ok(read('native/CMakeLists.txt').includes(revision));
-  assert.ok(read('tool/build_whisper_ios.sh').includes(hash));
-  assert.ok(read('android/app/src/main/kotlin/gr/partybattle/party_battle/PartyWhisper.kt').includes(hash));
+  assert.equal(hashes.length, 2);
+  for (const hash of hashes) {
+    assert.ok(read('tool/build_whisper_ios.sh').includes(hash));
+    assert.ok(read('android/app/src/main/kotlin/gr/partybattle/party_battle/PartyWhisper.kt').includes(hash));
+  }
   assert.match(read('tool/mobile_whisper.py'), /verify\(WEIGHTS, DIGEST\)/);
   assert.match(read('tool/voice_bench.py'), /MobileWhisper\(args.library\)/);
   assert.doesNotMatch(read('tool/voice_bench.py'), /faster_whisper|WhisperModel/);

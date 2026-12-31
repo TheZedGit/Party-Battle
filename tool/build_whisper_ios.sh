@@ -3,10 +3,20 @@ set -eu
 root="$SRCROOT/.."
 sdk=$(xcrun --sdk "$PLATFORM_NAME" --show-sdk-path)
 dest="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
-model=ggml-small-q5_1.bin
-test "$(shasum -a 256 "$root/.whisper/assets/$model" | cut -d' ' -f1)" = ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb
 mkdir -p "$dest"
-cp "$root/.whisper/assets/$model" "$dest/$model"
+copy_model() {
+    model="$1"
+    expected="$2"
+    source="$root/.whisper/assets/$model"
+    actual=$(shasum -a 256 "$source")
+    if [ "${actual%% *}" != "$expected" ]; then
+        printf 'Incorrect SHA-256 for %s\n' "$model" >&2
+        exit 1
+    fi
+    cp "$source" "$dest/$model"
+}
+copy_model ggml-small-q5_1.bin ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb
+copy_model ggml-silero-v5.1.2.bin 29940d98d42b91fbd05ce489f3ecf7c72f0a42f027e4875919a28fb4c04ea2cf
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 set --
 for arch in $ARCHS; do

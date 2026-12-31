@@ -16,7 +16,7 @@ from typing import NamedTuple
 
 from voice_mix import mix
 from mobile_whisper import MobileWhisper, decode_audio
-from prepare_whisper import MODEL, DIGEST, verify
+from prepare_whisper import MODEL, DIGEST, VAD_MODEL, VAD_DIGEST, verify
 
 ROOT = Path(__file__).resolve().parents[1]
 FLEURS = "https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/el_gr/"
@@ -248,7 +248,7 @@ def main():
                    (root / "test.tsv").read_text("utf8").splitlines())}
         samples = lengths.__getitem__
     plan = design(clips, args.count, paired=not cv, samples=samples, offset=args.offset)
-    print(f"{MODEL} sha256={DIGEST}. Selected {len(plan)} clips; {len(set(c.positive for c in plan))} terms.", flush=True)
+    print(f"{MODEL} sha256={DIGEST}. {VAD_MODEL} sha256={VAD_DIGEST}. Selected {len(plan)} clips; {len(set(c.positive for c in plan))} terms.", flush=True)
     audio = load_audio(cv or root, plan, cv)
     report = evaluate(plan, audio, MobileWhisper(args.library), args.offset)
     print(json.dumps(report, ensure_ascii=False, indent=2))

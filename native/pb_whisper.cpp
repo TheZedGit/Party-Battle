@@ -1,12 +1,18 @@
 #include "pb_whisper.h"
+#include "voice_activity.h"
 #include "whisper.h"
+#ifndef PB_VAD_ONLY
+#include "noise_suppression.h"
+#endif
 #include <algorithm>
 #include <atomic>
 #include <cmath>
 #include <condition_variable>
 #include <deque>
+#include <memory>
 #include <mutex>
 #include <string>
+#include <system_error>
 #include <thread>
 #include <vector>
 
@@ -20,6 +26,7 @@ struct Engine {
     std::mutex loadLock, lock;
     std::condition_variable ready;
     whisper_context *model = nullptr;
+    whisper_vad_context *vad = nullptr;
     std::string loaded;
     std::atomic<int64_t> active{0};
     int64_t processing = 0;
@@ -39,6 +46,7 @@ struct Engine {
         }
         ready.notify_one();
         if (worker.joinable()) worker.join();
+        if (vad) whisper_vad_free(vad);
         if (model) whisper_free(model);
     }
 
@@ -76,6 +84,19 @@ struct Engine {
     }
 
     std::string decode(Samples &samples, int64_t id) {
+        if (active != id) return {};
+        const auto count = static_cast<int>(samples.size());
+        if (!whisper_vad_detect_speech(vad, samples.data(), count) || active != id)
+            return {};
+        const auto *probs = whisper_vad_probs(vad);
+        const int n_probs = whisper_vad_n_probs(vad);
+        const auto window = pb_voice::speech_window(probs, n_probs, count);
+        if (window.start == window.end) return {};
+#ifndef PB_VAD_ONLY
+        pb_suppress_noise(samples, probs, n_probs);
+#endif
+        if (active != id) return {};
+
         auto params = whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
         params.language = "el";
         params.n_threads = 4;
@@ -95,7 +116,7 @@ struct Engine {
             auto &job = *static_cast<Job *>(p);
             return job.engine->active.load() != job.id;
         };
-        if (whisper_full(model, params, samples.data(), static_cast<int>(samples.size())) != 0)
+        if (whisper_full(model, params, samples.data() + window.start, window.end - window.start) != 0)
             return {};
         std::string text;
         for (int i = 0; i < whisper_full_n_segments(model); ++i) {
@@ -132,12 +153,32 @@ bool pb_prepare(const char *path) {
     std::lock_guard<std::mutex> guard(engine.loadLock);
     if (engine.model) return engine.loaded == path;
     whisper_log_set([](ggml_log_level, const char *, void *) {}, nullptr);
+    std::string model_path(path);
+    const auto separator = model_path.find_last_of("/\\");
+    const auto directory = separator == std::string::npos ? std::string{} : model_path.substr(0, separator + 1);
+    const auto vad_path = directory + "ggml-silero-v5.1.2.bin";
+    auto vad_params = whisper_vad_default_context_params();
+    vad_params.use_gpu = false;
+    vad_params.n_threads = 1;
+    std::unique_ptr<whisper_vad_context, decltype(&whisper_vad_free)> vad(
+        whisper_vad_init_from_file_with_params(vad_path.c_str(), vad_params), whisper_vad_free);
+    if (!vad) return false;
+
     auto params = whisper_context_default_params();
     params.use_gpu = false;
-    engine.model = whisper_init_from_file_with_params(path, params);
-    if (!engine.model) return false;
-    engine.loaded = path;
-    engine.worker = std::thread(&Engine::run, &engine);
+    std::unique_ptr<whisper_context, decltype(&whisper_free)> model(
+        whisper_init_from_file_with_params(path, params), whisper_free);
+    if (!model) return false;
+
+    std::lock_guard<std::mutex> state_guard(engine.lock);
+    try {
+        engine.worker = std::thread(&Engine::run, &engine);
+    } catch (const std::system_error &) {
+        return false;
+    }
+    engine.loaded = std::move(model_path);
+    engine.model = model.release();
+    engine.vad = vad.release();
     return true;
 }
 

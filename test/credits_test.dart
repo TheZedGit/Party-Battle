@@ -72,6 +72,8 @@ void main() {
     final licenses = await rootBundle.loadString('native/WHISPER-LICENSES.txt');
     expect(licenses, contains('Copyright (c) 2022 OpenAI'));
     expect(licenses, contains('The ggml authors'));
+    expect(licenses, contains('Copyright (c) 2020-present Silero Team'));
+    expect(find.text('Άδειες Whisper, Silero και ggml'), findsOneWidget);
     expect(find.textContaining('PB-original-01'), findsOneWidget);
     expect(find.textContaining('PB-original-02'), findsOneWidget);
   });
