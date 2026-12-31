@@ -85,6 +85,7 @@ private final class JudgeSpeech {
     var reply: FlutterResult?
     var timeout: DispatchWorkItem?
     var engine: AVAudioEngine?
+    var signal: Int32 = 0
     var pollTimer: DispatchSourceTimer?
     var previousAudioSettings: (AVAudioSession.Category, AVAudioSession.Mode, AVAudioSession.CategoryOptions)?
 
@@ -151,6 +152,16 @@ private final class JudgeSpeech {
   }
 
   private func handle(_ call: FlutterMethodCall, reply: @escaping FlutterResult) {
+    if call.method == "permission" {
+      guard session == nil, UIApplication.shared.applicationState == .active else {
+        reply(false)
+        return
+      }
+      AVAudioSession.sharedInstance().requestRecordPermission { granted in
+        DispatchQueue.main.async { reply(granted) }
+      }
+      return
+    }
     if call.method == "prepare" {
       guard let url = Bundle.main.url(forResource: "ggml-small-q5_1", withExtension: "bin")
       else { reply(false); return }
@@ -308,8 +319,15 @@ private final class JudgeSpeech {
       let pollTimer = DispatchSource.makeTimerSource(queue: .main)
       pollTimer.schedule(deadline: .now() + .milliseconds(100), repeating: .milliseconds(100))
       pollTimer.setEventHandler { [weak self, weak current] in
-        guard let self = self, let current = current, self.canContinue(current),
-              let result = pb_poll(current.generation) else { return }
+        guard let self = self, let current = current, self.canContinue(current) else { return }
+        if current.id.hasPrefix("voice-check-") {
+          let level = pb_signal(current.generation)
+          if level > current.signal {
+            current.signal = level
+            self.channel.invokeMethod("signal", arguments: ["id": current.id, "level": level])
+          }
+        }
+        guard let result = pb_poll(current.generation) else { return }
         let transcript = String(cString: result)
         guard !transcript.isEmpty, self.canContinue(current) else { return }
         let payload: [String: Any] = ["id": current.id, "text": transcript, "segment": true]

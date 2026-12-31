@@ -85,6 +85,7 @@ internal object PartyWhisper {
     private external fun prepare(path: String): Boolean
     external fun begin(generation: Long)
     external fun feed(generation: Long, pcm: FloatArray, count: Int)
+    external fun signal(generation: Long): Int
     external fun poll(generation: Long): ByteArray?
     external fun stop(generation: Long)
 }

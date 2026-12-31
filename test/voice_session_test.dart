@@ -48,7 +48,10 @@ void main() {
       final messenger = t.binding.defaultBinaryMessenger;
       String? id;
       bool ready = false;
+      var slow = false;
       messenger.setMockMethodCallHandler(channel, (c) async {
+        if (slow && c.method == 'permission')
+          await Future<void>.delayed(const Duration(seconds: 14));
         if (c.method == 'start') {
           id = c.arguments['id'];
           return ready;
@@ -62,6 +65,7 @@ void main() {
           const StandardMethodCodec().encodeMethodCall(
             MethodCall(name, {
               'id': id,
+              if (name == 'signal') 'level': int.parse(text!),
               if (text != null) ...{'text': text, 'segment': true},
             }),
           ),
@@ -93,7 +97,17 @@ void main() {
         findsOneWidget,
       );
       ready = true;
+      slow = true;
       await tap('Έναρξη μικροφώνου');
+      await t.pump(const Duration(seconds: 14));
+      await t.pumpAndSettle();
+      slow = false;
+      expect(find.textContaining('Δεν έχουν φτάσει δείγματα'), findsOneWidget);
+      await event('signal', '1');
+      expect(find.textContaining('πολύ χαμηλό'), findsOneWidget);
+      await event('signal', '2');
+      await event('signal', '1');
+      expect(find.textContaining('Έφτασε ήχος'), findsOneWidget);
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
       await t.pumpAndSettle();
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);

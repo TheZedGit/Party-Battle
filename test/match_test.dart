@@ -21,8 +21,10 @@ void main() {
       bool done = false;
       const channel = MethodChannel('party_battle/judge');
       final messenger = t.binding.defaultBinaryMessenger;
+      final permission = Completer<bool>();
       final calls = <MethodCall>[];
       messenger.setMockMethodCallHandler(channel, (call) async {
+        if (call.method == 'permission') return permission.future;
         calls.add(call);
         return true;
       });
@@ -65,6 +67,16 @@ void main() {
           expect(calls, isEmpty);
           final card = game.current!;
           await tap('Έναρξη μικροφώνου');
+          t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+          await t.pump();
+          expect(find.text(card.target), findsNothing);
+          permission.complete(true);
+          t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+          await t.pump();
+          expect(calls, isEmpty);
+          expect(find.text(card.target), findsNothing);
+          await tap('Συνέχεια');
+          await t.pump();
           expect(calls.single.method, 'start');
           final done = Completer<void>();
           messenger.handlePlatformMessage(

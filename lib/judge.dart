@@ -22,6 +22,9 @@ class JudgePanel extends StatefulWidget {
     this.onWord,
   });
 
+  static bool get awaitingPermission =>
+      _JudgePanelState._owner?._checkingPermission ?? false;
+
   final String card;
   final List<String> words;
   final int seconds;
@@ -53,6 +56,25 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
   Set<String> _activeExamples = {};
   Timer? _deadline;
   Timer? _leaseDeadline;
+  bool _checkingPermission = false;
+  Completer<void>? _visible;
+  bool _enabled = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _enabled = TickerMode.valuesOf(context).enabled;
+    _continueWhenVisible();
+  }
+
+  void _continueWhenVisible() {
+    if (!_enabled ||
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed)
+      return;
+    _visible?.complete();
+    _visible = null;
+  }
+
   bool _requestedNativeStart = false;
 
   @override
@@ -191,6 +213,25 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
       ready = await _stopNative(previous);
     }
     if (_id != id) return;
+    // The operating system may cover the round while asking for permission.
+    // No recorder is open. Wait for the player to reveal the same card again.
+    if (ready) {
+      _checkingPermission = true;
+      final allowed = await _invoke('permission', id);
+      if (_id != id) return;
+      if (!allowed) {
+        _stop(unavailable: true);
+        return;
+      }
+      while (!_enabled ||
+          WidgetsBinding.instance.lifecycleState ==
+              AppLifecycleState.inactive) {
+        _visible = Completer<void>();
+        await _visible!.future;
+        if (_id != id) return;
+      }
+      _checkingPermission = false;
+    }
     final ms = _availableMillis();
     if (!ready || ms <= 0) {
       _stop(unavailable: !ready);
@@ -235,6 +276,9 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
   }) {
     final id = _id;
     _id = null;
+    _checkingPermission = false;
+    _visible?.complete();
+    _visible = null;
     if (_owner == this) _owner = null;
     _deadline?.cancel();
     _leaseDeadline?.cancel();
@@ -282,7 +326,11 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) return;
+    if (state == AppLifecycleState.resumed) {
+      _continueWhenVisible();
+      return;
+    }
+    if (state == AppLifecycleState.inactive && _checkingPermission) return;
     if (widget.game == 'Popular Answer' && _candidate != null) {
       setState(() => _candidate = null);
     }

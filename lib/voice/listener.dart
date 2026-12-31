@@ -19,11 +19,15 @@ class VoiceListener {
   bool get hasSpeech => _hasSpeech;
   bool get hasExpectedSpeech => _hasExpectedSpeech;
 
+  Future<bool> permission() => _invoke('permission', 'voice-check');
+  Future<bool> prepare() => _invoke('prepare', 'voice-check');
+
   Future<bool> start(
     String term,
     void Function() onHit,
     void Function() onEnded, {
     String? expected,
+    void Function(int)? onSignal,
   }) async {
     if (_disposed) return false;
     final previous = _owner;
@@ -40,6 +44,9 @@ class VoiceListener {
       if (_id != id || args is! Map || args['id'] != id) return;
 
       switch (call.method) {
+        case 'signal':
+          final level = args['level'];
+          if (level is int && level >= 1 && level <= 2) onSignal?.call(level);
         case 'ended':
           _clearSession();
           onEnded();

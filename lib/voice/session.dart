@@ -91,6 +91,8 @@ class _VoiceSessionState extends State<VoiceSession>
   final _rows = <Trial>[];
   Timer? _timer;
   int? _hit, _mark;
+  int _level = 0;
+  Completer<void>? _resume;
   int _generation = 0;
   var _phase = _Phase.idle;
   String _message = '';
@@ -105,12 +107,17 @@ class _VoiceSessionState extends State<VoiceSession>
     WidgetsBinding.instance.removeObserver(this);
     _generation++;
     _timer?.cancel();
+    _resume?.complete();
     _listener.dispose();
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _resume?.complete();
+      _resume = null;
+    }
     if ((state == AppLifecycleState.inactive && _phase != _Phase.starting) ||
         state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden ||
@@ -123,6 +130,8 @@ class _VoiceSessionState extends State<VoiceSession>
   void _cancel(String reason) {
     _generation++;
     _timer?.cancel();
+    _resume?.complete();
+    _resume = null;
     unawaited(_listener.stop());
     setState(() {
       _phase = _Phase.idle;
@@ -132,6 +141,7 @@ class _VoiceSessionState extends State<VoiceSession>
 
   Future<void> _start() async {
     final attemptNumber = ++_generation;
+    _level = 0;
     _hit = _mark = null;
     _clock
       ..reset()
@@ -140,9 +150,27 @@ class _VoiceSessionState extends State<VoiceSession>
       _phase = _Phase.starting;
       _message = '';
     });
-    _timer = Timer(const Duration(seconds: 12), () {
-      if (attemptNumber == _generation) _finish();
-    });
+    // Never spend the recording interval on a system prompt or a cold model load.
+    _timer = Timer(const Duration(seconds: 60), _finish);
+    final allowed = await _listener.permission();
+    if (!mounted || attemptNumber != _generation) return;
+    if (!allowed) {
+      _cancel('Έλεγξε την άδεια μικροφώνου στις ρυθμίσεις της συσκευής.');
+      return;
+    }
+    final prepared = await _listener.prepare();
+    if (!mounted || attemptNumber != _generation) return;
+    if (!prepared) {
+      _cancel(_unavailable);
+      return;
+    }
+    if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.inactive) {
+      _resume = Completer<void>();
+      await _resume!.future;
+      if (!mounted || attemptNumber != _generation) return;
+    }
+    _timer?.cancel();
+    _timer = Timer(const Duration(seconds: 12), _finish);
     final prompt = promptAt(_rows.length);
     final ready = await _listener.start(
       prompt.term,
@@ -151,6 +179,11 @@ class _VoiceSessionState extends State<VoiceSession>
       },
       () {
         if (attemptNumber == _generation) _finish();
+      },
+      onSignal: (level) {
+        if (mounted && attemptNumber == _generation && level > _level) {
+          setState(() => _level = level);
+        }
       },
       expected: prompt.text.substring(_promptPrefix.length),
     );
@@ -161,6 +194,12 @@ class _VoiceSessionState extends State<VoiceSession>
     }
     setState(() => _phase = _Phase.listening);
   }
+
+  String get _signal => switch (_level) {
+    0 => 'Δεν έχουν φτάσει δείγματα από το μικρόφωνο.',
+    1 => 'Το μικρόφωνο στέλνει σιωπή ή πολύ χαμηλό ήχο.',
+    _ => 'Έφτασε ήχος στο Whisper.',
+  };
 
   static const _unavailable =
       'Η αναγνώριση Whisper εκτός σύνδεσης δεν είναι διαθέσιμη. Έλεγξε την άδεια μικροφώνου.';
@@ -192,7 +231,7 @@ class _VoiceSessionState extends State<VoiceSession>
     _rows.add(row);
     _cancel(
       !row.hasSpeech
-          ? 'Δεν επιστράφηκε κείμενο.'
+          ? '$_signal Δεν επιστράφηκε κείμενο.'
           : row.detected == p.forbidden
           ? 'Σωστή εκτίμηση.'
           : row.detected
@@ -254,6 +293,8 @@ class _VoiceSessionState extends State<VoiceSession>
                     'Μικρόφωνο ενεργό · αναμονή έως 6 δευτερόλεπτα…',
                 }),
                 const SizedBox(height: 12),
+                if (_phase == _Phase.listening || _phase == _Phase.waiting)
+                  Text(_signal),
                 if (_phase == _Phase.idle)
                   FilledButton(
                     onPressed: _start,

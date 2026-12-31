@@ -25,6 +25,7 @@ struct Engine {
     int64_t processing = 0;
     bool exiting = false;
     Samples buffer;
+    int signal = 0;
     int tail = 0, voiced = 0;
     std::deque<Samples> pending;
     std::deque<std::string> results;
@@ -43,6 +44,7 @@ struct Engine {
 
     void reset(int64_t id) {
         active = id;
+        signal = 0;
         pending.clear();
         results.clear();
         buffer.clear();
@@ -54,7 +56,7 @@ struct Engine {
         for (auto it = buffer.end() - frame; it != buffer.end(); ++it) energy += *it * *it;
         if (energy > frame * 0.003f * 0.003f) {
             tail = 0;
-            ++voiced;
+            if (++voiced >= 5) signal = 2;
         } else if (!voiced) {
             // Keep a short lead-in for soft consonants.
             if (buffer.size() > 8 * frame) buffer.erase(buffer.begin(), buffer.begin() + frame);
@@ -149,6 +151,7 @@ void pb_feed(int64_t id, const float *pcm, int count) {
     if (!pcm || id <= 0 || count <= 0) return;
     std::lock_guard<std::mutex> guard(engine.lock);
     if (id != engine.active) return;
+    if (!engine.signal) engine.signal = 1;
     for (int i = 0; i < count; ++i) {
         engine.buffer.push_back(std::isfinite(pcm[i]) ? std::clamp(pcm[i], -1.f, 1.f) : 0.f);
         if (engine.buffer.size() % frame == 0) engine.onFrame();
@@ -163,6 +166,12 @@ const char *pb_poll(int64_t id) {
     value = std::move(engine.results.front());
     engine.results.pop_front();
     return value.c_str();
+}
+
+// Per-session high water mark: no samples, quiet PCM, or enough energy to decode.
+int pb_signal(int64_t id) {
+    std::lock_guard<std::mutex> guard(engine.lock);
+    return id > 0 && id == engine.active ? engine.signal : 0;
 }
 
 bool pb_idle(int64_t id) {

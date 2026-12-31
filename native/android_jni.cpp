@@ -53,3 +53,10 @@ Java_gr_partybattle_party_1battle_PartyWhisper_stop(
 ) {
     pb_stop(generation);
 }
+
+extern "C" JNIEXPORT jint JNICALL
+Java_gr_partybattle_party_1battle_PartyWhisper_signal(
+    JNIEnv *, jobject, jlong generation
+) {
+    return pb_signal(generation);
+}

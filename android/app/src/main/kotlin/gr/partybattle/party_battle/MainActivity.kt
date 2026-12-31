@@ -23,6 +23,7 @@ class MainActivity : FlutterActivity() {
         val generation: Long,
     ) {
         var capture: JudgeCapture? = null
+        var signal = 0
         var engineActive = false
         lateinit var poll: Runnable
         var waitingForResume = false
@@ -35,6 +36,7 @@ class MainActivity : FlutterActivity() {
     private var saveChannel: MethodChannel? = null
     private var listening: Listening? = null
     private var permissionSession: Listening? = null
+    private var permissionReply: MethodChannel.Result? = null
     private var resumed = false
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -52,6 +54,22 @@ class MainActivity : FlutterActivity() {
         }
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).apply {
             setMethodCallHandler { call, result ->
+                if (call.method == "permission") {
+                    if (!resumed || permissionReply != null || permissionSession != null || listening != null) {
+                        result.success(false)
+                    } else if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        result.success(true)
+                    } else {
+                        permissionReply = result
+                        try {
+                            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), MICROPHONE_REQUEST)
+                        } catch (_: RuntimeException) {
+                            permissionReply = null
+                            result.success(false)
+                        }
+                    }
+                    return@setMethodCallHandler
+                }
                 if (call.method == "prepare") {
                     PartyWhisper.prepareAsync(applicationContext) { ready ->
                         handler.post { result.success(ready) }
@@ -82,6 +100,8 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        permissionReply?.success(false)
+        permissionReply = null
         feedback?.close()
         feedback = null
         listening?.let(::finish)
@@ -94,7 +114,7 @@ class MainActivity : FlutterActivity() {
 
     private fun start(id: String?, deadline: Long?, result: MethodChannel.Result) {
         if (id.isNullOrBlank() || deadline == null || deadline <= SystemClock.elapsedRealtime() ||
-            !resumed || listening != null || permissionSession != null
+            !resumed || permissionReply != null || listening != null || permissionSession != null
         ) {
             result.success(false)
             return
@@ -144,6 +164,11 @@ class MainActivity : FlutterActivity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode != MICROPHONE_REQUEST) return
+        permissionReply?.let {
+            permissionReply = null
+            it.success(grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED)
+            return
+        }
         val session = permissionSession ?: return
         permissionSession = null
         if (!isCurrent(session)) return
@@ -213,6 +238,11 @@ class MainActivity : FlutterActivity() {
         if (session.capture?.active != true) {
             finish(session)
             return
+        }
+        val level = PartyWhisper.signal(session.generation)
+        if (level > session.signal && session.id.startsWith("voice-check-")) {
+            session.signal = level
+            channel?.invokeMethod("signal", mapOf("id" to session.id, "level" to level))
         }
         val text = PartyWhisper.poll(session.generation)?.toString(Charsets.UTF_8)
         if (!isCurrent(session)) return

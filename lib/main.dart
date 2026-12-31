@@ -599,18 +599,17 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
         ),
     ],
   );
+  Widget pauseScreen() => sheet([
+    const Icon(Icons.lock_outline, size: 48),
+    title('Σε παύση'),
+    note('Επίστρεψε το κινητό στον παίκτη.'),
+    action('Συνέχεια', () {
+      setState(() => hidden = false);
+      if (phase == _Stage.playing || phase == _Stage.countdown) watch.start();
+    }),
+  ]);
+
   Widget board() {
-    if (hidden)
-      return sheet([
-        const Icon(Icons.lock_outline, size: 48),
-        title('Σε παύση'),
-        note('Επίστρεψε το κινητό στον παίκτη.'),
-        action('Συνέχεια', () {
-          setState(() => hidden = false);
-          if (phase == _Stage.playing || phase == _Stage.countdown)
-            watch.start();
-        }),
-      ]);
     if (phase == _Stage.result) {
       final diff = g.scores[0] - g.scores[1];
       return sheet([
@@ -994,7 +993,17 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 580),
-              child: board(),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (!hidden || JudgePanel.awaitingPermission)
+                    Offstage(
+                      offstage: hidden,
+                      child: TickerMode(enabled: !hidden, child: board()),
+                    ),
+                  if (hidden) pauseScreen(),
+                ],
+              ),
             ),
           ),
         ),

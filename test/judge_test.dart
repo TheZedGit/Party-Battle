@@ -14,6 +14,7 @@ void main() {
   final calls = <MethodCall>[];
   Future<Object?> Function(MethodCall)? intercept;
   Future<int> Function()? uptime;
+  Completer<bool>? permission;
 
   setUp(() {
     TestWidgetsFlutterBinding.instance.handleAppLifecycleStateChanged(
@@ -22,7 +23,9 @@ void main() {
     calls.clear();
     intercept = null;
     uptime = null;
+    permission = null;
     messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'permission') return permission?.future ?? true;
       if (call.method == 'uptime')
         return uptime == null ? 123456 : await uptime!();
       calls.add(call);
@@ -109,6 +112,27 @@ void main() {
     expect(calls.last.arguments['id'], isNot(id));
     await tester.pumpWidget(const SizedBox());
     expect(calls.last.method, 'stop');
+  });
+
+  testWidgets('background cancels a late microphone grant', (tester) async {
+    permission = Completer<bool>();
+    await tester.pumpWidget(app('a'));
+    await start(tester);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    permission!.complete(true);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(calls, isEmpty);
+    expect(find.text('Έναρξη μικροφώνου'), findsOneWidget);
+  });
+
+  testWidgets('permission denial never opens the recorder', (tester) async {
+    permission = Completer<bool>()..complete(false);
+    await tester.pumpWidget(app('a'));
+    await start(tester);
+    expect(calls, isEmpty);
+    expect(find.textContaining('Χειροκίνητος έλεγχος'), findsOneWidget);
   });
 
   testWidgets('denied start displays manual fallback', (tester) async {
