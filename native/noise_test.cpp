@@ -105,10 +105,12 @@ void suppress_stationary_noise_without_losing_quiet_speech() {
     const auto ratio = [&](int begin, int end, int bin) {
         return amplitude(audio, begin, end, bin) / amplitude(original, begin, end, bin);
     };
-    check(ratio(block, speech_start - block, noise_bin) < 0.35,
+    check(ratio(block, speech_start - block, noise_bin) < 0.83,
           "Noise-only frames must attenuate the stationary tone");
     check(ratio(speech_start + block, speech_end - block, noise_bin) < 0.94,
           "Speech frames must attenuate noise outside the speech band");
+    check(ratio(block, speech_start - block, noise_bin) > 0.79,
+          "Avoid aggressive suppression that removes speech context");
     for (int bin : {voice_bin, 2 * voice_bin}) {
         const double voice_gain = ratio(speech_start + block, speech_end - block, bin);
         check(voice_gain > 0.95 && voice_gain < 1.05, "Quiet voiced harmonics must survive");

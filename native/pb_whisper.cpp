@@ -90,8 +90,8 @@ struct Engine {
             return {};
         const auto *probs = whisper_vad_probs(vad);
         const int n_probs = whisper_vad_n_probs(vad);
-        const auto window = pb_voice::speech_window(probs, n_probs, count);
-        if (window.start == window.end) return {};
+        // Gate non-speech, but retain the full clip for Whisper's context.
+        if (!pb_voice::has_speech(probs, n_probs, count)) return {};
 #ifndef PB_VAD_ONLY
         pb_suppress_noise(samples, probs, n_probs);
 #endif
@@ -116,7 +116,7 @@ struct Engine {
             auto &job = *static_cast<Job *>(p);
             return job.engine->active.load() != job.id;
         };
-        if (whisper_full(model, params, samples.data() + window.start, window.end - window.start) != 0)
+        if (whisper_full(model, params, samples.data(), count) != 0)
             return {};
         std::string text;
         for (int i = 0; i < whisper_full_n_segments(model); ++i) {

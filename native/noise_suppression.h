@@ -100,17 +100,13 @@ inline void pb_suppress_noise(std::vector<float>& samples, const float* speech_p
     for (float& power : noise_power) power /= noise_frames;
 
     std::vector<float> output(samples.size());
+    // Limit attenuation to 20% even between words. Hard level changes
+    // around speech boundaries can hurt the decoder's acoustic context.
     for (std::ptrdiff_t start = -hop_size; start < length; start += hop_size) {
-        const auto first_bin = std::max<std::ptrdiff_t>(0, start) / frame_size;
-        const auto last_bin = std::min(length - 1, start + frame_size - 1) / frame_size;
-        const float speech = std::max(probability(first_bin), probability(last_bin));
-        // Keep attenuation modest in frames where speech may be present.
-        const float protection = std::clamp((speech - 0.15f) / 0.35f, 0.0f, 1.0f);
-        const float floor = 0.20f + 0.65f * protection;
         auto bins = analysis(start);
         transform(bins, false);
         for (std::size_t k = 0; k < noise_power.size(); ++k) {
-            const float gain = std::max(floor, 1.0f - noise_power[k] / (std::norm(bins[k]) + 1e-12f));
+            const float gain = std::max(0.80f, 1.0f - 0.20f * noise_power[k] / (std::norm(bins[k]) + 1e-12f));
             bins[k] *= gain;
             if (k > 0 && k < frame_size / 2) bins[frame_size - k] *= gain;
         }

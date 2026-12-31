@@ -12,23 +12,18 @@
 
 int test_speech_window() {
     using pb_voice::frame_samples;
-    using pb_voice::speech_window;
+    using pb_voice::has_speech;
     std::vector<float> probs(48);
     const int size = 48 * frame_samples - 17;
-    CHECK(speech_window(nullptr, 48, size).end == 0);
-    CHECK(speech_window(probs.data(), 48, 0).end == 0);
-    CHECK(speech_window(probs.data(), 48, size).end == 0);
+    CHECK(!has_speech(nullptr, 48, size));
+    CHECK(!has_speech(probs.data(), 48, 0));
+    CHECK(!has_speech(probs.data(), 48, size));
     probs[10] = 0.9f;
     probs[11] = std::numeric_limits<float>::quiet_NaN();
-    CHECK(speech_window(probs.data(), 48, size).end == 0);
+    CHECK(!has_speech(probs.data(), 48, size));
     probs[11] = 0.6f;
-    probs[28] = probs[29] = 0.8f;
-    auto window = speech_window(probs.data(), 48, size);
-    CHECK(window.start == 10 * frame_samples - 4000);
-    CHECK(window.end == 30 * frame_samples + 4000);
-    probs[0] = probs[1] = probs[46] = probs[47] = 0.8f;
-    window = speech_window(probs.data(), 48, size);
-    CHECK(window.start == 0 && window.end == size);
+    CHECK(!has_speech(probs.data(), 48, 11 * frame_samples));
+    CHECK(has_speech(probs.data(), 48, size));
     return 0;
 }
 
