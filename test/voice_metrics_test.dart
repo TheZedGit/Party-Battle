@@ -9,6 +9,37 @@ List<Trial> acceptanceRows({int hits = 43, int falseAlarms = 2}) => [
 ];
 
 void main() {
+  test('counts alternate-only recoveries and false alarms', () {
+    final summary = Summary(const [
+      Trial(true, true, 600, true, detectedFromAlternatives: true),
+      Trial(true, true, 700, true),
+      Trial(false, true, 600, true, detectedFromAlternatives: true),
+      Trial(false, true, 600, true),
+    ]);
+    expect(summary.tp, 2);
+    expect(summary.fp, 2);
+    expect(summary.recovered, 1);
+    expect(summary.alternateFalseAlarms, 1);
+    expect(summary.p95, 700);
+  });
+
+  test('splits only forbidden misses by recognition evidence', () {
+    final summary = Summary(const [
+      Trial(true, false, null, false),
+      Trial(true, false, null, true),
+      Trial(true, false, null, true, hasExpectedSpeech: true),
+      Trial(true, true, 600, true, hasExpectedSpeech: true),
+      Trial(false, false, null, false),
+      Trial(false, false, null, true),
+    ]);
+    expect(summary.fn, 3);
+    expect(summary.missedWithoutSpeech, 1);
+    expect(summary.missedWithoutExpectedSpeech, 1);
+    expect(summary.missedWithExpectedSpeech, 1);
+    expect(summary.silent, 2);
+    expect(summary.p95, 600);
+  });
+
   test(
     'accepts the integer count and timing boundaries for 50 of each class',
     () {

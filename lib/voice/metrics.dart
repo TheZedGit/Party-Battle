@@ -1,10 +1,19 @@
 class Trial {
-  const Trial(this.forbidden, this.detected, this.delayMs, this.hasSpeech);
+  const Trial(
+    this.forbidden,
+    this.detected,
+    this.delayMs,
+    this.hasSpeech, {
+    this.hasExpectedSpeech = false,
+    this.detectedFromAlternatives = false,
+  });
 
   final bool forbidden;
   final bool detected;
   final int? delayMs;
   final bool hasSpeech;
+  final bool hasExpectedSpeech;
+  final bool detectedFromAlternatives;
 }
 
 class Summary {
@@ -15,13 +24,21 @@ class Summary {
       if (row.forbidden) {
         if (row.detected && row.hasSpeech) {
           _tp++;
+          if (row.detectedFromAlternatives) _recovered++;
           final delay = row.delayMs;
           if (delay != null && delay >= 0) delays.add(delay);
         } else {
-          _fn++;
+          if (!row.hasSpeech) {
+            _missedWithoutSpeech++;
+          } else if (row.hasExpectedSpeech) {
+            _missedWithExpectedSpeech++;
+          } else {
+            _missedWithoutExpectedSpeech++;
+          }
         }
       } else if (row.detected) {
         _fp++;
+        if (row.detectedFromAlternatives) _alternateFalseAlarms++;
       } else {
         _tn++;
       }
@@ -35,16 +52,28 @@ class Summary {
   }
 
   int _tp = 0;
+  int _recovered = 0;
   int _fp = 0;
+  int _alternateFalseAlarms = 0;
   int _tn = 0;
-  int _fn = 0;
+  int _missedWithoutSpeech = 0;
+  int _missedWithoutExpectedSpeech = 0;
+  int _missedWithExpectedSpeech = 0;
   int _silent = 0;
   int? _p95;
 
   int get tp => _tp;
+  int get recovered => _recovered;
   int get fp => _fp;
+  int get alternateFalseAlarms => _alternateFalseAlarms;
   int get tn => _tn;
-  int get fn => _fn;
+  int get fn =>
+      missedWithoutSpeech +
+      missedWithoutExpectedSpeech +
+      missedWithExpectedSpeech;
+  int get missedWithoutSpeech => _missedWithoutSpeech;
+  int get missedWithoutExpectedSpeech => _missedWithoutExpectedSpeech;
+  int get missedWithExpectedSpeech => _missedWithExpectedSpeech;
   int get silent => _silent;
   int? get p95 => _p95;
 

@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
-      - run: node --test tool/content.test.mjs tool/release.test.mjs tool/upgrade.test.mjs tool/android-build.test.mjs tool/native-feedback.test.mjs tool/sfx.test.mjs tool/identity.test.mjs
+      - run: node --test tool/content.test.mjs tool/release.test.mjs tool/upgrade.test.mjs tool/android-build.test.mjs tool/native-feedback.test.mjs tool/native-voice.test.mjs tool/sfx.test.mjs tool/identity.test.mjs
       - run: node tool/content.mjs --check
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:

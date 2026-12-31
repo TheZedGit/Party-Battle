@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'judge_rules.dart';
+import 'wordplay_hypotheses.dart';
 
 enum _MicState { idle, starting, listening, unavailable }
 
@@ -44,7 +45,7 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
 
   _MicState _mic = _MicState.idle;
   String? _id;
-  String? _match;
+  ({String term, bool fromAlternatives})? _match;
   bool _speechDetected = false;
   String? _candidate;
   String? _confirmedCandidate;
@@ -77,25 +78,21 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
     if (call.method == 'text' &&
         text is String &&
         owner._availableMillis() > 0) {
-      owner._acceptText(text);
+      owner._acceptText(text, args['alternatives']);
     }
   }
 
-  void _acceptText(String text) {
+  void _acceptText(String text, Object? alternatives) {
     final normalized = normalizeSpeech(text);
     switch (widget.game) {
       case 'Wordplay':
         if (_match != null) return;
-        final exact = matchingSpeechExamples(text, widget.words);
-        final matches = exact.isNotEmpty
-            ? exact
-            : matchingWordplayTerms(text, widget.words);
-        for (final word in widget.words) {
-          if (matches.contains(normalizeSpeech(word))) {
-            setState(() => _match = word);
-            return;
-          }
-        }
+        final match = matchWordplayHypotheses(
+          text,
+          widget.words,
+          alternatives: alternatives,
+        );
+        if (match != null) setState(() => _match = match);
       case 'Head Guess':
         _updateDetected(matchingSpeechExamples(text, widget.words).isNotEmpty);
       case 'Rapid Quiz':
@@ -155,6 +152,8 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
             'id': id,
             if (ms != null) 'ms': ms,
             if (deadline != null) 'deadline': deadline,
+            if (method == 'start' && widget.game == 'Wordplay')
+              'wordplay': true,
           }) ??
           false;
     } on PlatformException {
@@ -345,7 +344,10 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
           ],
         ];
       default:
-        return [if (_match case final word?) Text('Εντοπίστηκε: $word')];
+        return [
+          if (_match case (term: final word, fromAlternatives: final alternate))
+            Text(alternate ? 'Πιθανή λέξη: $word' : 'Εντοπίστηκε: $word'),
+        ];
     }
   }
 

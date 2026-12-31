@@ -54,6 +54,7 @@ private final class JudgeSpeech {
   private final class Session {
     let id: String
     let recognizer: SFSpeechRecognizer
+    let wordplay: Bool
     var deadline: DispatchTime
     var reply: FlutterResult?
     var timeout: DispatchWorkItem?
@@ -62,9 +63,13 @@ private final class JudgeSpeech {
     var task: SFSpeechRecognitionTask?
     var previousAudioSettings: (AVAudioSession.Category, AVAudioSession.Mode, AVAudioSession.CategoryOptions)?
 
-    init(id: String, recognizer: SFSpeechRecognizer, deadline: DispatchTime, reply: @escaping FlutterResult) {
+    init(
+      id: String, recognizer: SFSpeechRecognizer, deadline: DispatchTime,
+      wordplay: Bool, reply: @escaping FlutterResult
+    ) {
       self.id = id
       self.recognizer = recognizer
+      self.wordplay = wordplay
       self.deadline = deadline
       self.reply = reply
     }
@@ -172,7 +177,13 @@ private final class JudgeSpeech {
       return
     }
 
-    let current = Session(id: id, recognizer: recognizer, deadline: deadline, reply: reply)
+    let option = arguments["wordplay"] as? NSNumber
+    let wordplay = option.map { option in
+      CFGetTypeID(option) == CFBooleanGetTypeID() && option.boolValue
+    } ?? false
+    let current = Session(
+      id: id, recognizer: recognizer, deadline: deadline, wordplay: wordplay, reply: reply
+    )
     session = current
     scheduleTimeout(current, deadline: deadline)
 
@@ -254,9 +265,16 @@ private final class JudgeSpeech {
         DispatchQueue.main.async {
           guard let self = self, let current = current, self.canContinue(current) else { return }
           if let result = result {
-            self.channel.invokeMethod("text", arguments: [
-              "id": current.id, "text": result.bestTranscription.formattedString
-            ])
+            let transcript = result.bestTranscription.formattedString
+            var payload: [String: Any] = ["id": current.id, "text": transcript]
+            if current.wordplay && result.isFinal {
+              var seen: Set<String> = [transcript.trimmingCharacters(in: .whitespacesAndNewlines)]
+              payload["alternatives"] = Array(result.transcriptions.prefix(3)
+                .map { $0.formattedString.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty && seen.insert($0).inserted }
+                .prefix(2))
+            }
+            self.channel.invokeMethod("text", arguments: payload)
           }
           if error != nil || result?.isFinal == true {
             self.finish(current)

@@ -98,9 +98,13 @@ Map<String, bool> _scoreTrial(Map fields, Map<String, String> terms) {
   }
   final heard = _text(fields['heard'] ?? '');
   final matches = matchingWordplayTerms(heard, [positive, negative]);
+  final exactMatches = matchingSpeechExamples(heard, [positive, negative]);
   return {
     'hit': matches.contains(positive),
     'alarm': matches.contains(negative),
     'silent': normalizeSpeech(heard).isEmpty,
+    'exact': exactMatches.contains(positive),
+    'exactNegative': exactMatches.contains(negative),
+    'referenceHit': matchingWordplayTerms(reference, [positive]).isNotEmpty,
   };
 }

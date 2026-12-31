@@ -16,6 +16,28 @@ void main() {
     const judge = MethodChannel('party_battle/judge');
     expect(await judge.invokeMethod<int>('uptime'), isPositive);
     expect(
+      await judge.invokeMethod<bool>('start', {
+        'id': 'voice-check-expired',
+        'wordplay': true,
+        'ms': 0,
+      }),
+      isFalse,
+    );
+
+    await t.pumpWidget(const MaterialApp(home: SettingsPage()));
+    await t.scrollUntilVisible(
+      find.text('Δοκιμή φωνής'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await t.ensureVisible(find.text('Δοκιμή φωνής'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Δοκιμή φωνής'));
+    await t.pumpAndSettle();
+    expect(find.text('Έναρξη μικροφώνου'), findsOneWidget);
+    expect(find.textContaining('0/200'), findsOneWidget);
+    await t.pumpWidget(const SizedBox.shrink());
+    expect(
       await judge.invokeMethod<bool>('stop', {'id': 'voice-check-idle'}),
       isTrue,
     );

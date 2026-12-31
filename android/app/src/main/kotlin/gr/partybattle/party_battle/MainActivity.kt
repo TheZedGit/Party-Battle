@@ -28,6 +28,7 @@ class MainActivity : FlutterActivity() {
         val id: String,
         var deadline: Long,
         var startReply: MethodChannel.Result?,
+        val wordplay: Boolean,
     ) {
         var recognizer: SpeechRecognizer? = null
         var waitingForResume = false
@@ -68,7 +69,7 @@ class MainActivity : FlutterActivity() {
                     minOf(it.toLong(), remaining.coerceIn(0L, 60000L)).toInt()
                 }
                 when (call.method) {
-                    "start" -> start(id, duration, result)
+                    "start" -> start(id, duration, call.argument<Any>("wordplay") == true, result)
                     "renew" -> result.success(renew(id, duration))
                     "stop" -> {
                         listening?.takeIf { it.id == id }?.let(::finish)
@@ -91,7 +92,7 @@ class MainActivity : FlutterActivity() {
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
-    private fun start(id: String?, ms: Int?, result: MethodChannel.Result) {
+    private fun start(id: String?, ms: Int?, wordplay: Boolean, result: MethodChannel.Result) {
         if (id.isNullOrBlank() || ms == null || ms <= 0 || !resumed ||
             listening != null || permissionSession != null ||
             Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
@@ -101,7 +102,7 @@ class MainActivity : FlutterActivity() {
             return
         }
 
-        val session = Listening(id, SystemClock.elapsedRealtime() + ms, result)
+        val session = Listening(id, SystemClock.elapsedRealtime() + ms, result, wordplay)
         session.timeout = Runnable { finish(session) }
         listening = session
         handler.postDelayed(session.timeout, ms.toLong())
@@ -183,6 +184,9 @@ class MainActivity : FlutterActivity() {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE, LANGUAGE)
                 putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
                 putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+                if (session.wordplay) {
+                    putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+                }
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 recognizer.checkRecognitionSupport(intent, mainExecutor, object : RecognitionSupportCallback {
@@ -223,7 +227,7 @@ class MainActivity : FlutterActivity() {
         override fun onPartialResults(partialResults: Bundle?) = sendText(session, partialResults)
 
         override fun onResults(results: Bundle?) {
-            sendText(session, results)
+            sendText(session, results, isFinal = true)
             finish(session)
         }
 
@@ -235,11 +239,18 @@ class MainActivity : FlutterActivity() {
         override fun onEvent(eventType: Int, params: Bundle?) = Unit
     }
 
-    private fun sendText(session: Listening, results: Bundle?) {
+    private fun sendText(session: Listening, results: Bundle?, isFinal: Boolean = false) {
         if (!isCurrent(session) || session.startReply != null) return
-        val transcript = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-            ?.firstOrNull()?.takeUnless { it.isBlank() } ?: return
-        channel?.invokeMethod("text", mapOf("id" to session.id, "text" to transcript))
+        val hypotheses = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION) ?: return
+        val transcript = hypotheses.firstOrNull()?.takeUnless { it.isBlank() } ?: return
+        val payload = mutableMapOf<String, Any>("id" to session.id, "text" to transcript)
+        if (session.wordplay && isFinal) {
+            payload["alternatives"] = hypotheses.take(3).drop(1)
+                .map { it.trim() }
+                .filter { it.isNotEmpty() && it != transcript.trim() }
+                .distinct()
+        }
+        channel?.invokeMethod("text", payload)
     }
 
     private fun isCurrent(session: Listening): Boolean {

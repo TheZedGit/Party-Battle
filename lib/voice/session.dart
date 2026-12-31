@@ -59,6 +59,8 @@ const _pairs = [
   ('θάλασσα', 'θάλασσα', 'θαλασσοπούλι'),
   ('ρόδα', 'ροδάκι', 'ροδάκινο'),
 ];
+const _promptPrefix = 'Είπα ';
+
 ({String text, String term, bool forbidden, int speaker, bool noisy}) promptAt(
   int i,
 ) {
@@ -66,7 +68,7 @@ const _pairs = [
   final pair = _pairs[person * 5 + slot % 5];
   final forbidden = (slot + person).isEven;
   return (
-    text: 'Είπα ${forbidden ? pair.$2 : pair.$3}.',
+    text: '$_promptPrefix${forbidden ? pair.$2 : pair.$3}.',
     term: pair.$1,
     forbidden: forbidden,
     speaker: person + 1,
@@ -141,14 +143,16 @@ class _VoiceSessionState extends State<VoiceSession>
     _timer = Timer(const Duration(seconds: 12), () {
       if (attemptNumber == _generation) _finish();
     });
+    final prompt = promptAt(_rows.length);
     final ready = await _listener.start(
-      promptAt(_rows.length).term,
+      prompt.term,
       () {
         if (attemptNumber == _generation) _hit ??= _clock.elapsedMilliseconds;
       },
       () {
         if (attemptNumber == _generation) _finish();
       },
+      expected: prompt.text.substring(_promptPrefix.length),
     );
     if (!mounted || attemptNumber != _generation) return;
     if (!ready) {
@@ -178,7 +182,14 @@ class _VoiceSessionState extends State<VoiceSession>
     }
     final p = promptAt(_rows.length);
     final delay = _mark == null || _hit == null ? null : max(0, _hit! - _mark!);
-    final row = Trial(p.forbidden, _hit != null, delay, _listener.hasSpeech);
+    final row = Trial(
+      p.forbidden,
+      _hit != null,
+      delay,
+      _listener.hasSpeech,
+      hasExpectedSpeech: _listener.hasExpectedSpeech,
+      detectedFromAlternatives: _listener.detectedFromAlternatives,
+    );
     _rows.add(row);
     _cancel(
       !row.hasSpeech
@@ -199,7 +210,10 @@ class _VoiceSessionState extends State<VoiceSession>
     child: Padding(
       padding: const EdgeInsets.all(14),
       child: Text(
-        '$title · ${s.passes ? "Εντός στόχων" : "Εκτός στόχων ή ελλιπή στοιχεία"}\nΕντοπισμοί ${s.tp}/50 · Ψευδείς συναγερμοί ${s.fp}/50\nΧωρίς κείμενο ${s.silent} · p95 ≈ ${s.p95 == null ? "—" : "${s.p95} ms"}',
+        '$title · ${s.passes ? "Εντός στόχων" : "Εκτός στόχων ή ελλιπή στοιχεία"}\nΕντοπισμοί ${s.tp}/50 · Ψευδείς συναγερμοί ${s.fp}/50\nΧωρίς κείμενο ${s.silent} · p95 ≈ ${s.p95 == null ? "—" : "${s.p95} ms"}'
+        '\nΑπό εναλλακτικές μόνο · Εντοπισμοί ${s.recovered} · Ψευδείς συναγερμοί ${s.alternateFalseAlarms}'
+        '\nΧαμένες παραβάσεις ${s.fn}\n'
+        'Χωρίς κείμενο ${s.missedWithoutSpeech} · Λείπει η ζητούμενη λέξη ${s.missedWithoutExpectedSpeech} · Αστοχία κριτή ${s.missedWithExpectedSpeech}',
       ),
     ),
   );

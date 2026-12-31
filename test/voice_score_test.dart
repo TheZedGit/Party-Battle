@@ -34,6 +34,7 @@ void main() {
           'trials': [
             {...trial, 'heard': 'ΠΟΔΗΛΑΤΟ, ΚΡΑΝΗ'},
             {...trial, 'heard': 'ποδήλατος κρανοσ'},
+            {...trial, 'heard': 'ποδήλατοποδήλατο κράνοσα'},
             {...trial, 'heard': '...'},
             trial,
             {...trial, 'heard': ''},
@@ -42,11 +43,76 @@ void main() {
         ['ποδήλατο', 'κράνος'],
       ),
       [
-        {'hit': true, 'alarm': true, 'silent': false},
-        {'hit': false, 'alarm': true, 'silent': false},
-        {'hit': false, 'alarm': false, 'silent': true},
-        {'hit': false, 'alarm': false, 'silent': true},
-        {'hit': false, 'alarm': false, 'silent': true},
+        {
+          'hit': true,
+          'alarm': true,
+          'silent': false,
+          'exact': true,
+          'exactNegative': false,
+          'referenceHit': true,
+        },
+        {
+          'hit': false,
+          'alarm': true,
+          'silent': false,
+          'exact': false,
+          'exactNegative': true,
+          'referenceHit': true,
+        },
+        {
+          'hit': false,
+          'alarm': false,
+          'silent': false,
+          'exact': false,
+          'exactNegative': false,
+          'referenceHit': true,
+        },
+        for (var index = 0; index < 3; index++)
+          {
+            'hit': false,
+            'alarm': false,
+            'silent': true,
+            'exact': false,
+            'exactNegative': false,
+            'referenceHit': true,
+          },
+      ],
+    );
+  });
+
+  test('exact phrase matching handles dropped words and punctuation', () {
+    const phraseTrial = {
+      'positive': 'κόκκινο μήλο',
+      'negative': 'μπλε ποδήλατο',
+      'reference': 'Ένα ΚΟΚΚΙΝΟ-ΜΗΛΟ!',
+    };
+    expect(
+      scoreVoiceRequest(
+        {
+          'trials': [
+            {...phraseTrial, 'heard': 'Μήλο, μπλε-ποδήλατο.'},
+            {...phraseTrial, 'heard': 'ΚΟΚΚΙΝΟ-ΜΗΛΟ, ποδήλατο.'},
+          ],
+        },
+        ['κόκκινο μήλο', 'μπλε ποδήλατο'],
+      ),
+      [
+        {
+          'hit': false,
+          'alarm': true,
+          'silent': false,
+          'exact': false,
+          'exactNegative': true,
+          'referenceHit': true,
+        },
+        {
+          'hit': true,
+          'alarm': false,
+          'silent': false,
+          'exact': true,
+          'exactNegative': false,
+          'referenceHit': true,
+        },
       ],
     );
   });
@@ -100,6 +166,23 @@ void main() {
           },
           [false, true],
         ),
+        (
+          {
+            'trials': [
+              {...trial, 'heard': 'Κράνη'},
+            ],
+          },
+          [
+            {
+              'hit': false,
+              'alarm': true,
+              'silent': false,
+              'exact': false,
+              'exactNegative': false,
+              'referenceHit': true,
+            },
+          ],
+        ),
       ];
       for (final (request, expected) in requests) {
         final output = await scoreVoiceJson(
@@ -109,7 +192,18 @@ void main() {
         expect(jsonDecode(output), expected);
       }
       await expectLater(
-        scoreVoiceJson(Stream.value(utf8.encode('ιδιωτικό κείμενο')), deck),
+        scoreVoiceJson(
+          Stream.value(
+            utf8.encode(
+              jsonEncode({
+                'trials': [
+                  {...trial, 'reference': 'ιδιωτικό κείμενο'},
+                ],
+              }),
+            ),
+          ),
+          deck,
+        ),
         throwsA(
           isA<FormatException>().having(
             (error) => error.source,

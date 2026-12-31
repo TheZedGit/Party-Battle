@@ -56,11 +56,19 @@ void main() {
         return true;
       });
       addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-      Future<void> event(String name, String text) async {
+      Future<void> event(
+        String name,
+        String text, [
+        List<String>? alternatives,
+      ]) async {
         await messenger.handlePlatformMessage(
           channel.name,
           const StandardMethodCodec().encodeMethodCall(
-            MethodCall(name, {'id': id, 'text': text}),
+            MethodCall(name, {
+              'id': id,
+              'text': text,
+              if (alternatives != null) 'alternatives': alternatives,
+            }),
           ),
           (_) {},
         );
@@ -105,14 +113,37 @@ void main() {
         await tap('Έναρξη μικροφώνου');
         await tap('Τέλος φράσης');
         await t.pump(const Duration(milliseconds: 500));
-        await event('text', promptAt(i).text);
-        await t.pump(const Duration(milliseconds: 1600));
-        await event('text', promptAt(i).text);
+        if (i != 0) {
+          final hypothesis = i == 4 || i == 10 ? 'άλλη λέξη' : promptAt(i).text;
+          await event('text', hypothesis);
+          await t.pump(const Duration(milliseconds: 1600));
+          await event('text', hypothesis, switch (i) {
+            4 => ['ένα σπίτι', 'το σπίτι'],
+            22 => ['ένα βουνό', 'στο βουνό'],
+            _ => null,
+          });
+        }
         await event('ended', '');
       }
-      expect(find.textContaining('Εντός στόχων'), findsNWidgets(2));
+      expect(find.textContaining('Εντός στόχων'), findsOneWidget);
       expect(find.textContaining('200/200'), findsOneWidget);
-      expect(find.textContaining('50/50'), findsNWidgets(2));
+      expect(find.textContaining('49/50'), findsNWidgets(2));
+      expect(
+        find.textContaining(
+          RegExp(
+            r'Ησυχία ·.*[\s\S]*Από εναλλακτικές μόνο · Εντοπισμοί 1 · Ψευδείς συναγερμοί 0[\s\S]*Χωρίς κείμενο 1 · Λείπει η ζητούμενη λέξη 0 · Αστοχία κριτή 0',
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(
+          RegExp(
+            r'Παρέα ·.*[\s\S]*Από εναλλακτικές μόνο · Εντοπισμοί 0 · Ψευδείς συναγερμοί 1[\s\S]*Χωρίς κείμενο 0 · Λείπει η ζητούμενη λέξη 1 · Αστοχία κριτή 0',
+          ),
+        ),
+        findsOneWidget,
+      );
     },
   );
 }

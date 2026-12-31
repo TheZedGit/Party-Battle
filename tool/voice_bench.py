@@ -20,6 +20,14 @@ from voice_mix import mix
 ROOT = Path(__file__).resolve().parents[1]
 FLEURS = "https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/el_gr/"
 MODEL = "https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/"
+TURBO = "https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/"
+TURBO_FILES = {
+    "config.json": "b0253ea6c0d3bea6b1e19e91a02acfd3b53f4467362efcb5a3e6b16c9b3a9b7e",
+    "vocabulary.json": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1",
+    "tokenizer.json": "297b13372ac43916285644fb9687add3cc62ee2a1adb60da3dc25cc94c1871fd",
+    "preprocessor_config.json": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711",
+    "model.bin": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da",
+}
 FILES = {
     "test.tsv": (FLEURS + "test.tsv", "0b1ab8c363b6ea42325825129753df1f99b231031735ccb7cf3ca03f5041c62f"),
     "test.tar.gz": (FLEURS + "audio/test.tar.gz", "dfb63d8d6da161b25d374ac34dce06e23b839958cf4086d49e25f0048bab2a38"),
@@ -50,9 +58,13 @@ def verify(path, expected):
             raise ValueError("File digest mismatch")
 
 
-def prepare(root, download, cv):
-    for name, (url, digest) in FILES.items():
-        if cv and not name.startswith("model/"):
+def prepare(root, download, cv, turbo=False):
+    files = FILES
+    if turbo:
+        files = {k: v for k, v in FILES.items() if not k.startswith("model/")}
+        files.update({f"turbo/{k}": (TURBO + k, v) for k, v in TURBO_FILES.items()})
+    for name, (url, digest) in files.items():
+        if cv and name.startswith("test."):
             continue
         path = root / name
         if not path.exists() and download:
@@ -98,8 +110,8 @@ def score(**payload):
     return json.loads(result.stdout)
 
 
-def design(clips, count, paired, samples=lambda name: 1):
-    if count < 1 or (paired and count % 2):
+def design(clips, count, paired, samples=lambda name: 1, offset=0):
+    if count < 1 or offset < 0 or (paired and (count % 2 or offset % 2)):
         raise ValueError("Expected an even number of paired recordings")
     rng = random.Random(36)
     groups = defaultdict(lambda: defaultdict(list))
@@ -110,7 +122,7 @@ def design(clips, count, paired, samples=lambda name: 1):
     for texts in groups.values():
         keys = sorted(texts)
         rng.shuffle(keys)
-        selected.extend(keys[:max(500, count * 10)])
+        selected.extend(keys if paired else keys[:max(500, count * 10)])
     refs = dict(zip(selected, score(refs=selected), strict=True))
     pool = [c for c in clips if refs.get(c.text)]
     rng.shuffle(pool)
@@ -149,10 +161,13 @@ def design(clips, count, paired, samples=lambda name: 1):
                             if all(absent[bg.text, refs[b.text][0]] for bg in backgrounds)), None)
             if control is None:
                 continue
+            if used < offset:
+                used += size
+                continue
             for clip in rows[:size]:
                 plan.append(Case(clip, term, refs[first.text][0], backgrounds, control))
             used += size
-            if used == count:
+            if used == count + offset:
                 break
     if not plan:
         raise ValueError("No compatible recordings")
@@ -174,26 +189,43 @@ def load_audio(root, plan, cv):
     return audio
 
 
-def evaluate(plan, audio, recognize):
+def evaluate(plan, audio, recognize, offset=0):
     requests, labels = [], []
     for i, case in enumerate(plan):
         for db in (None, 10, 5):
             clean, noise = mix(audio[case.clip.name],
-                               [audio[c.name] for c in case.background], db, 36 + i // 2, full_first=True)
+                               [audio[c.name] for c in case.background], db, 36 + (offset + i) // 2, full_first=True)
             heard = recognize(clean + noise)
             for negative in (case.negative, case.control):
                 requests.append(dict(positive=case.positive, negative=negative,
                                      reference=case.clip.text, heard=heard))
             labels.append((case.clip.group, "clean" if db is None else f"+{db}"))
+    return summarize(labels, score(trials=requests))
+
+
+def summarize(labels, results):
+    """Use the exact reference token as a probe, not the matcher as ASR truth."""
     report = {}
-    results = score(trials=requests)
     for (group, level), result, control in zip(labels, results[::2], results[1::2], strict=True):
-        row = report.setdefault(group, {}).setdefault(level, dict(n=0, hits=0, distractor=0, alarms=0, silent=0))
+        row = report.setdefault(group, {}).setdefault(level, dict(
+            n=0, hits=0, variant_hits=0, silent=0, asr_misses=0, judge_misses=0,
+            reference_misses=0, distractor=0, alarms=0, exact_alarms=0, variant_alarms=0))
         row["n"] += 1
-        row["hits"] += result["hit"]
+        row["reference_misses"] += not result["referenceHit"]
+        if result["hit"]:
+            row["hits"] += 1
+            row["variant_hits"] += not result["exact"]
+        elif result["silent"]:
+            row["silent"] += 1
+        elif result["exact"] or not result["referenceHit"]:
+            # An oracle failure precludes assigning the loss to ASR alone.
+            row["judge_misses"] += 1
+        else:
+            row["asr_misses"] += 1
         row["distractor"] += result["alarm"]
-        row["alarms"] += control["alarm"]
-        row["silent"] += result["silent"]
+        if control["alarm"]:
+            row["alarms"] += 1
+            row["exact_alarms" if control["exactNegative"] else "variant_alarms"] += 1
     return report
 
 
@@ -204,7 +236,8 @@ def within_limits(report, count):
         if set(levels) != {"clean", "+10", "+5"}:
             return False
         for row in levels.values():
-            if (row["n"] != count or row["silent"] or row["hits"] * 100 < count * 85 or
+            if (row["n"] != count or row["silent"] or row.get("reference_misses", 0) or
+                    row.get("judge_misses", 0) or row["hits"] * 100 < count * 85 or
                     max(row["alarms"], row["distractor"]) * 100 > count * 5):
                 return False
     return True
@@ -212,16 +245,21 @@ def within_limits(report, count):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--model", choices=["small", "turbo"], default="small")
+    parser.add_argument("--beam", type=int, choices=[1, 5], default=5)
     parser.add_argument("--check", action="store_true", help="Exit 2 on insufficient coverage or missed targets")
     parser.add_argument("--download", action="store_true")
     parser.add_argument("--common-voice", type=Path)
+    parser.add_argument("--offset", type=int, default=0, help="Skip complete pairs in the FLEURS test split")
     parser.add_argument("--count", type=int, default=24)
     args = parser.parse_args()
+    if args.offset and args.common_voice:
+        parser.error("--offset only supports FLEURS")
     root = Path.home() / "PartyBattleVoiceBench"
     cv = args.common_voice
     if any(p.resolve().is_relative_to(ROOT) for p in (root, cv) if p):
         raise ValueError("Keep recordings outside the repository")
-    prepare(root, args.download, cv)
+    prepare(root, args.download, cv, args.model == "turbo")
     clips = common_voice(cv) if cv else fleurs(root)
     if cv:
         from faster_whisper.audio import decode_audio
@@ -233,19 +271,19 @@ def main():
         lengths = {f[1]: int(f[5]) for f in (line.split("\t") for line in
                    (root / "test.tsv").read_text("utf8").splitlines())}
         samples = lengths.__getitem__
-    plan = design(clips, args.count, paired=not cv, samples=samples)
-    print(f"Selected {len(plan)} clips; {len(set(c.positive for c in plan))} terms.", flush=True)
+    plan = design(clips, args.count, paired=not cv, samples=samples, offset=args.offset)
+    print(f"{args.model} beam={args.beam}. Selected {len(plan)} clips; {len(set(c.positive for c in plan))} terms.", flush=True)
     audio = load_audio(cv or root, plan, cv)
     from faster_whisper import WhisperModel
-    model = WhisperModel(str(root / "model"), device="cpu", compute_type="int8",
+    model = WhisperModel(str(root / ("turbo" if args.model == "turbo" else "model")), device="cpu", compute_type="int8",
                          cpu_threads=4, local_files_only=True)
 
     def recognize(signal):
-        segments, _ = model.transcribe(signal, language="el", beam_size=1, temperature=0,
+        segments, _ = model.transcribe(signal, language="el", beam_size=args.beam, temperature=0,
                                        condition_on_previous_text=False)
         return " ".join(segment.text for segment in segments)
 
-    report = evaluate(plan, audio, recognize)
+    report = evaluate(plan, audio, recognize, args.offset)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     complete = {c.group for c in clips} == set(report)
     if cv and len(set(report) - {"unlabelled"}) < 2:

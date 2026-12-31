@@ -1,10 +1,11 @@
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import numpy as np
 
-from voice_bench import Clip, common_voice, design, evaluate, verify, within_limits
+from voice_bench import summarize, Clip, common_voice, design, evaluate, verify, within_limits
 
 
 class VoiceBenchTest(unittest.TestCase):
@@ -17,6 +18,54 @@ class VoiceBenchTest(unittest.TestCase):
         for key, value in [("hits", 16), ("alarms", 2), ("distractor", 2), ("silent", 1)]:
             report["el_gr"]["+5"] = dict(row, **{key: value})
             self.assertFalse(within_limits(report, 20))
+
+    def test_separates_transcription_losses_and_judge_errors(self):
+        base = dict(hit=False, exact=False, referenceHit=True, silent=False,
+                    alarm=False, exactNegative=False)
+        results = [dict(base, **change) for change in (
+            dict(hit=True, exact=True), dict(hit=True), dict(silent=True), {},
+            dict(exact=True), dict(referenceHit=False))]
+        controls = [dict(row) for row in results]
+        controls[1].update(alarm=True, exactNegative=True)
+        controls[3].update(alarm=True)
+        row = summarize([("el", "clean")] * 6, [
+            v for pair in zip(results, controls) for v in pair])["el"]["clean"]
+        self.assertEqual(row["hits"], 2)
+        self.assertEqual(row["variant_hits"], 1)
+        self.assertEqual(row["silent"], 1)
+        self.assertEqual(row["asr_misses"], 1)
+        self.assertEqual(row["judge_misses"], 2)
+        self.assertEqual(row["reference_misses"], 1)
+        self.assertEqual(row["alarms"], 2)
+        self.assertEqual(row["exact_alarms"], 1)
+        self.assertEqual(row["variant_alarms"], 1)
+        self.assertEqual(row["n"], sum(row[k] for k in
+            ("hits", "silent", "asr_misses", "judge_misses")))
+
+    def test_offset_preserves_whole_recording_pairs(self):
+        clips = [Clip(f"{n}-{i}.wav", word, "el") for i in range(2)
+                 for n, word in enumerate(["σπίτι", "δρόμος", "νερό", "βουνό", "ρόδα", "ψάρι", "γάλα"])]
+        first = design(clips, 2, paired=True)
+        second = design(clips, 2, paired=True, offset=2)
+        self.assertNotEqual(first[0].clip.text, second[0].clip.text)
+        self.assertEqual(second[0].clip.text, second[1].clip.text)
+        with self.assertRaises(ValueError):
+            design(clips, 2, paired=True, offset=1)
+
+    def test_large_paired_archive_keeps_the_same_order_for_larger_batches(self):
+        clips = [Clip(f"{n}-{i}.wav", str(n), "el") for n in range(600) for i in range(2)]
+
+        def fake_score(**request):
+            if "refs" in request:
+                return [[text] for text in request["refs"]]
+            return [r["negative"] != r["reference"] for r in request["absent"]]
+
+        with patch("voice_bench.score", side_effect=fake_score):
+            first = design(clips, 24, paired=True)
+            second = design(clips, 60, paired=True, offset=24)
+            full = design(clips, 84, paired=True)
+        self.assertEqual([x.clip.name for x in first + second], [x.clip.name for x in full])
+        self.assertEqual(len({x.clip.name for x in first + second}), 84)
 
     def test_cv_groups_and_paths(self):
         with tempfile.TemporaryDirectory() as tmp:

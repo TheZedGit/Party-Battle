@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 
 import '../judge_rules.dart';
+import '../wordplay_hypotheses.dart';
 
 /// One local, on-device Wordplay recognition session for the voice check.
 class VoiceListener {
@@ -13,14 +14,19 @@ class VoiceListener {
   String? _id;
   bool _disposed = false;
   bool _hasSpeech = false;
+  bool _hasExpectedSpeech = false;
+  bool _detectedFromAlternatives = false;
 
   bool get hasSpeech => _hasSpeech;
+  bool get hasExpectedSpeech => _hasExpectedSpeech;
+  bool get detectedFromAlternatives => _detectedFromAlternatives;
 
   Future<bool> start(
     String term,
     void Function() onHit,
-    void Function() onEnded,
-  ) async {
+    void Function() onEnded, {
+    String? expected,
+  }) async {
     if (_disposed) return false;
     final previous = _owner;
     if (previous != null) unawaited(previous.stop());
@@ -29,6 +35,8 @@ class VoiceListener {
     _id = id;
     _owner = this;
     _hasSpeech = false;
+    _hasExpectedSpeech = false;
+    _detectedFromAlternatives = false;
     var hit = false;
     _channel.setMethodCallHandler((call) async {
       final args = call.arguments;
@@ -42,7 +50,18 @@ class VoiceListener {
           final text = args['text'];
           if (text is! String || normalizeSpeech(text).isEmpty) return;
           _hasSpeech = true;
-          if (!hit && matchingWordplayTerms(text, [term]).isNotEmpty) {
+          if (!_hasExpectedSpeech && expected != null) {
+            _hasExpectedSpeech = matchingSpeechExamples(text, [
+              expected,
+            ]).isNotEmpty;
+          }
+          if (hit && !_detectedFromAlternatives) return;
+          final match = matchWordplayHypotheses(text, [
+            term,
+          ], alternatives: args['alternatives']);
+          if (match == null) return;
+          _detectedFromAlternatives = match.fromAlternatives;
+          if (!hit) {
             hit = true;
             onHit();
           }
@@ -81,6 +100,7 @@ class VoiceListener {
       return await _channel.invokeMethod<bool>(method, {
             'id': id,
             if (ms != null) 'ms': ms,
+            if (method == 'start') 'wordplay': true,
           }) ??
           false;
     } on PlatformException {
