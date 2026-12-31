@@ -38,7 +38,7 @@ jobs:
       - name: Check speech mixing and Wordplay scoring with synthetic fixtures
         run: |
           python3 -m venv "$RUNNER_TEMP/voice-tests"
-          "$RUNNER_TEMP/voice-tests/bin/python" -m pip install --only-binary=:all: numpy==2.2.6
+          "$RUNNER_TEMP/voice-tests/bin/python" -m pip install --only-binary=:all: numpy==2.4.2
           "$RUNNER_TEMP/voice-tests/bin/python" -B -m unittest discover -s tool -p 'test_voice*.py'
       # Regenerate the release plugin registrant without dev-only integration_test.
       - run: flutter build apk --release --build-number=${{ github.run_number }}
