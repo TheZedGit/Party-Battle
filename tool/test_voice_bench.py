@@ -1,0 +1,67 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+from voice_bench import Clip, common_voice, design, evaluate, verify, within_limits
+
+
+class VoiceBenchTest(unittest.TestCase):
+    def test_check_requires_complete_coverage_and_no_silent_trials(self):
+        row = dict(n=20, hits=17, alarms=1, silent=0, distractor=1)
+        report = {"el_gr": {level: row for level in ("clean", "+10", "+5")}}
+        self.assertTrue(within_limits(report, 20))
+        self.assertFalse(within_limits({}, 20))
+        self.assertFalse(within_limits(report, 24))
+        for key, value in [("hits", 16), ("alarms", 2), ("distractor", 2), ("silent", 1)]:
+            report["el_gr"]["+5"] = dict(row, **{key: value})
+            self.assertFalse(within_limits(report, 20))
+
+    def test_cv_groups_and_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "clips").mkdir()
+            (root / "clips/a.mp3").touch()
+            tsv = root / "validated.tsv"
+            header = "path\tsentence\taccents\tclient_id\n"
+            tsv.write_text(header + "a.mp3\tΕδώ\tΚρήτη\tprivate\n", encoding="utf8")
+            self.assertEqual(common_voice(root), [Clip("a.mp3", "Εδώ", "accent-1")])
+            tsv.write_text(header + "a.mp3\tΕδώ\t\tprivate\n", encoding="utf8")
+            self.assertEqual(common_voice(root)[0].group, "unlabelled")
+            tsv.write_text(header + "../a.mp3\tΕδώ\tx\tx\n", encoding="utf8")
+            with self.assertRaises(ValueError):
+                common_voice(root)
+            with self.assertRaises(ValueError):
+                verify(tsv, "0" * 64)
+
+    def test_recordings_to_real_judge_with_controlled_recognizer(self):
+        clips = [Clip(f"{n}.wav", f"Είπα {w}", "el") for n, w in enumerate(
+            ["σπίτι", "σπίτι", "δρόμος", "δρόμος", "νερό", "βουνό", "ρόδα", "ψάρι", "γάλα"])]
+        plan = design(clips, 2, paired=True)
+        self.assertEqual(len(plan), 2)
+        self.assertEqual(plan[0].clip.text, plan[1].clip.text)
+        self.assertNotEqual(plan[0].clip.name, plan[1].clip.name)
+        for case in plan:
+            self.assertEqual(len(set(c.text for c in case.background)), 3)
+            self.assertNotIn(case.clip.text, [c.text for c in case.background])
+        signals = {c.name: np.arange(1, 200) / 400 for c in clips}
+        heard = iter([plan[0].positive, plan[0].negative, ""] * 2)
+        report = evaluate(plan, signals, lambda audio: next(heard))
+        self.assertEqual(report["el"]["clean"]["hits"], 2)
+        self.assertEqual(report["el"]["+10"]["distractor"], 2)
+        self.assertEqual(report["el"]["+10"]["alarms"], 0)
+        self.assertEqual(report["el"]["+5"]["silent"], 2)
+        self.assertNotIn("Είπα", str(report))
+        report = evaluate(plan, signals, lambda audio: plan[0].control)
+        self.assertEqual(report["el"]["+5"]["alarms"], 2)
+        self.assertEqual(report["el"]["+5"]["distractor"], 0)
+
+    def test_cv_accent_groups_are_separate_and_limited(self):
+        clips = [Clip(f"{group}{n}.mp3", word, group) for group in ("accent-1", "accent-2")
+                 for n, word in enumerate(["σπίτι", "δρόμος", "νερό", "βουνό", "ρόδα", "ψάρι", "γάλα"])]
+        plan = design(clips, 2, paired=False)
+        self.assertEqual([case.clip.group for case in plan], ["accent-1"]*2 + ["accent-2"]*2)
+        for case in plan:
+            self.assertNotIn(case.control, [c.text for c in case.background])
+            self.assertNotEqual(case.control, case.clip.text)
