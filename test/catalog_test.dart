@@ -194,7 +194,7 @@ void main() {
       for (final entry in {
         'Rapid Quiz': 215,
         'Rank It': 36,
-        'Head Guess': 72,
+        'Head Guess': {'Casual': 56, 'Standard': 58, 'Competitive': 57}[p]!,
         'Ten Seconds': 50,
         'Charades': 61,
         'Word Rush': 22,

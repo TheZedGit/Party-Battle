@@ -4,11 +4,6 @@
     "origin": "project-original",
     "sha256": "7243b85e4802c9d0804c20a977a54b3f87e14bfe4ff1a40d2c2cb59fa76c9a57"
   },
-  "editorial/base/head.json": {
-    "source": "PB-original-01",
-    "origin": "project-original",
-    "sha256": "282f333252edcf3baea92adc4d0d34a16650e63d16aa9b819b50f333bc063a67"
-  },
   "editorial/base/actions.json": {
     "source": "PB-original-01",
     "origin": "project-original",
@@ -27,7 +22,7 @@
   "editorial/head.txt": {
     "source": "PB-original-02",
     "origin": "project-original",
-    "sha256": "b3a5fa76a4fe973fea83be4e239433f2894955f69e49652a163463ce178bff38"
+    "sha256": "675451942e6026caa778a83f516b3c2b4cc53f0eceb3741328e514d8044c2911"
   },
   "editorial/wordplay.txt": {
     "source": "PB-original-02",

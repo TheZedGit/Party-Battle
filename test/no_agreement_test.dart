@@ -40,7 +40,7 @@ void main() {
     for (final call in ['Σωστό', 'Σωστό', 'Πάσο']) {
       await tap(t, call);
     }
-    await t.pump(const Duration(seconds: 45));
+    await t.pump(const Duration(seconds: 90));
     expect(find.text(_split), findsNothing);
     final rows = find.byType(CheckboxListTile);
     for (final i in [0, 2]) {
@@ -50,9 +50,9 @@ void main() {
     }
     expect(locked(t, 'Κλείδωμα σκορ'), isTrue);
     await tap(t, _split);
-    expect(find.textContaining('·  +1'), findsOneWidget);
+    expect(find.textContaining('·  +2'), findsOneWidget);
     await tap(t, 'Κλείδωμα σκορ');
-    expect(find.text('Άλφα  1   •   0  Βήτα'), findsOneWidget);
+    expect(find.text('Άλφα  2   •   0  Βήτα'), findsOneWidget);
   });
 
   testWidgets('a new change after no agreement asks the captains again', (
@@ -64,7 +64,7 @@ void main() {
     await t.pump(const Duration(seconds: 3));
     await tap(t, 'Σωστό');
     await tap(t, 'Σωστό');
-    await t.pump(const Duration(seconds: 45));
+    await t.pump(const Duration(seconds: 90));
     final rows = find.byType(CheckboxListTile);
     await t.tap(rows.at(0));
     await t.pump();

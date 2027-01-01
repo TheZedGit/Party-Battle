@@ -34,6 +34,7 @@ void _expectRouting(WidgetTester t, int? active, String? player, {int? judge}) {
 }
 
 const _safeActionLabels = {
+  'Βοήθεια · μία λέξη',
   'Έτοιμος',
   'Έτοιμοι',
   'Έναρξη',
@@ -164,13 +165,14 @@ void main() {
           _expectProjection(
             t,
             'live',
+            prompt: 'Τι είμαι; · ${card['kind']} · +2',
             judgeSecret: card['target'] as String,
             judgeWords: [
               card['target'] as String,
               ...(card['aliases'] as List).cast<String>(),
             ],
           );
-          await t.pump(const Duration(seconds: 45));
+          await t.pump(const Duration(seconds: 90));
         case 'Charades':
           final secret = [
             card['action'],

@@ -98,7 +98,7 @@ void main() {
       await tap(game == 'Ten Seconds' ? 'Τρεις σωστές' : 'Σωστό');
       if (game == 'Head Guess') {
         expect(t.widget<JudgePanel>(judge).card, isNot(panel.card));
-        await t.pump(const Duration(seconds: 45));
+        await t.pump(const Duration(seconds: 90));
       }
       expect(judge, findsNothing);
       expect(t.widget<LanFrame>(find.byType(LanFrame)).judgeWords, isNull);

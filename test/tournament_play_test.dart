@@ -89,7 +89,7 @@ void main() {
         await startAction();
         await button('Σωστό');
       }
-      await tester.pump(const Duration(seconds: 45));
+      await tester.pump(const Duration(seconds: 90));
       await button('Κλείδωμα σκορ');
     }
     expect(tournament.progress, [2, 2]);

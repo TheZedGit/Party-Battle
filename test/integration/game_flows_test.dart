@@ -109,7 +109,7 @@ void main() {
           case 'Head Guess':
             await press('Σωστό');
             await press('Παράβαση');
-            await wait(45);
+            await wait(90);
           case 'Charades':
             await wait(15);
             await press('Σωστό');
@@ -169,7 +169,7 @@ void main() {
         'Wordplay': 4,
         'Rapid Quiz': 12,
         'Rank It': 0,
-        'Head Guess': 2,
+        'Head Guess': 4,
         'Charades': 6,
         'Ten Seconds': 8,
         'Word Rush': 4,

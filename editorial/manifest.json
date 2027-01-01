@@ -4,13 +4,12 @@
   "status": "draft",
   "sources": {
     "editorial/base/wordplay.json": "7243b85e4802c9d0804c20a977a54b3f87e14bfe4ff1a40d2c2cb59fa76c9a57",
-    "editorial/base/head.json": "282f333252edcf3baea92adc4d0d34a16650e63d16aa9b819b50f333bc063a67",
     "editorial/base/actions.json": "1052d32a314c8ba41bfbe1becb5038471ea805523b67216efc31432a20a5a79d",
     "editorial/base/rush.json": "8c15d9fd344ec44b9f846c2d2a11c2b9f1cd7a4d72c5821bd9e12602d5c6e97f",
     "editorial/base/quiz.json": "5bbe930206e4f084570f52acf2e21f24fa21a5b32974287a86d08491e46f2db7",
     "editorial/rank.json": "115f923d2b8292dd490149b0170f923dac7395c217f483dc7eb94f94f81ab767",
     "tool/rank.mjs": "333d165a22f0be5d15af6002b1e131528d0f731aac13ea40ed996505161686ba",
-    "editorial/head.txt": "b3a5fa76a4fe973fea83be4e239433f2894955f69e49652a163463ce178bff38",
+    "editorial/head.txt": "675451942e6026caa778a83f516b3c2b4cc53f0eceb3741328e514d8044c2911",
     "editorial/wordplay.txt": "90ef6918d0c8b82a0f74aee23eb3315367b48246e6c06625323233ceb93f0be7",
     "editorial/actions.json": "cf2bfb05c69bb3bfad8fc195017a0a03c6468607a8255f68c176326592e0e71f",
     "editorial/rush.json": "5c900c90e9d14b59da32836cde1232763ec15ce9ae906d916b6025e3471439d7",
@@ -27,9 +26,9 @@
       "sha256": "aeae40b1669ab52cc87879f818859314d2a301be779a1ef7bc1a8d148452cdd5"
     },
     "content/el/head.json": {
-      "rows": 396,
-      "keys": 396,
-      "sha256": "0a5e8544db3f14823631b0485656f679812169e1ec655aa46fb0ec64da890dfb"
+      "rows": 366,
+      "keys": 366,
+      "sha256": "a8faaef425fe676cbba29077880f90f2b45e370a8c1005cae19446dfda2a226e"
     },
     "content/el/actions.json": {
       "rows": 282,

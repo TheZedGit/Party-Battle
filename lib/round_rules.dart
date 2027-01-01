@@ -34,5 +34,5 @@ int quizValue(String game, int attempt, int streak) => switch (game) {
   _ => throw ArgumentError.value(game, 'game', 'Expected a quiz game'),
 };
 
-int actionValue(String game, bool rebound) =>
-    game == 'Head Guess' || rebound ? 1 : 2;
+/// A rebound, or a Head Guess card solved after help, is worth half.
+int actionValue({bool half = false}) => half ? 1 : 2;

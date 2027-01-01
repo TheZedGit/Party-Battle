@@ -26,8 +26,8 @@ void main() {
         MaterialApp(
           home: SessionTable(
             session: session('Head Guess', [
-              {'target': 'Μυστικό', 'id': 'first'},
-              {'target': 'Επόμενο', 'id': 'second'},
+              {'target': 'Μυστικό', 'kind': 'ζώο', 'id': 'first'},
+              {'target': 'Επόμενο', 'kind': 'ποτό', 'id': 'second'},
             ]),
           ),
         ),
@@ -45,27 +45,35 @@ void main() {
 
       expect(frame().active, 0);
       expect(frame().secret, isNull);
-      expect(frame().prompt, isNull);
+      expect(frame().prompt, 'Τι είμαι; · ζώο · +2');
       expect(frame().judgeSecret, 'Μυστικό');
+      final oldHelp = frame().judgeActions['Βοήθεια · μία λέξη']!;
+      oldHelp();
+      await tester.pump();
+      expect(frame().prompt, 'Τι είμαι; · ζώο · +1');
+      expect(frame().judgeActions, isNot(contains('Βοήθεια · μία λέξη')));
       final oldMark = frame().judgeActions['Σωστό']!;
       oldMark();
       oldMark();
       await tester.pump();
       expect(frame().judgeSecret, 'Επόμενο');
+      oldHelp();
+      await tester.pump();
+      expect(frame().prompt, 'Τι είμαι; · ποτό · +2');
       expect(frame().scores, [0, 0]);
 
       frame().onDisconnect!();
       await tester.pump();
       await tester.pump(const Duration(seconds: 5));
       expect(frame().paused, isTrue);
-      expect(frame().seconds, 45);
+      expect(frame().seconds, 90);
       expect(frame().judgeSecret, isNull);
       expect(frame().actions, isEmpty);
       expect(frame().judgeActions, isEmpty);
 
       await tester.tap(find.text('Συνέχεια'));
       await tester.pump();
-      await tester.pump(const Duration(seconds: 45));
+      await tester.pump(const Duration(seconds: 90));
       expect(frame().phase, 'review');
       expect(frame().scores, [0, 0]);
       frame().judgeActions['Κλείδωμα σκορ']!();

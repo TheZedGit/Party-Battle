@@ -29,14 +29,19 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
   int get team => rebound ? 1 - owner : owner;
   String get player => s.players[team][(turn ~/ 2) % s.players[team].length];
   final scores = [0, 0];
-  final log = <({String term, String call})>[];
+  final log = <({String term, String call, int worth})>[];
+
+  /// The team has said its one word for this Head Guess card.
+  bool helped = false;
   final changes = <int>{}, approved = <int>{};
   bool split = false;
   bool get canLock => changes.isEmpty || split || approved.length == 2;
-  int get value => actionValue(s.game, rebound);
+  int get value => actionValue(half: rebound || helped);
   bool success(int i) => (log[i].call == 'Σωστό') != changes.contains(i);
-  int get points =>
-      List.generate(log.length, success).where((ok) => ok).length * value;
+  int get points => [
+    for (int i = 0; i < log.length; i++)
+      if (success(i)) log[i].worth,
+  ].fold(0, (sum, worth) => sum + worth);
   String get variant => switch (s.profile) {
     'Casual' => ['Classic', 'Classic', 'Modifier'],
     'Competitive' => ['Modifier', 'Plot Twist', 'Plot Twist'],
@@ -73,6 +78,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
   }
 
   void reveal() {
+    helped = false;
     if (head || ten) {
       card = s.cards[draw++ % s.cards.length];
     } else {
@@ -98,7 +104,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
       if (ten) {
         accept(() => phase = _Stage.reading);
       } else {
-        play(45);
+        play(head ? 90 : 45);
       }
     });
   }
@@ -118,7 +124,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
                 ? card['prompt']
                 : card['action'])
             as String;
-    log.add((term: term, call: call));
+    log.add((term: term, call: call, worth: value));
     final cue = switch (call) {
       'Σωστό' => GameCue.correct,
       'Παράβαση' => GameCue.wrong,
@@ -133,6 +139,11 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
     creditAllowed = !twist || seconds <= 30;
     stopClock();
     accept(() => phase = _Stage.review);
+  }
+
+  void help() {
+    if (phase != _Stage.live || helped) return;
+    accept(() => helped = true);
   }
 
   void lock() {
@@ -236,7 +247,13 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 35, fontWeight: FontWeight.w900),
           ),
+          note(card['kind']),
         ]),
+        note('Απαντάτε μόνο Ναι, Όχι ή Δεν ξέρω.'),
+        if (helped)
+          note('Δόθηκε βοήθεια · αξίζει +$value')
+        else
+          button('Βοήθεια · μία λέξη', help, secondary: true),
       ];
     if (ten)
       return [
@@ -274,7 +291,11 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
       CheckboxListTile(
         value: success(i),
         title: Text(log[i].term),
-        subtitle: Text(log[i].call),
+        subtitle: Text(
+          head && log[i].worth == 1
+              ? '${log[i].call}  ·  με βοήθεια, +1'
+              : log[i].call,
+        ),
         onChanged: !creditAllowed
             ? null
             : (_) => accept(() {
@@ -310,7 +331,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
       title(player),
       note(
         head
-            ? 'Κράτησε το κινητό στο μέτωπό σου με την οθόνη προς την ομάδα. Ο συμπαίκτης χειρίζεται τα πλήκτρα.'
+            ? 'Κράτησε το κινητό στο μέτωπό σου με την οθόνη προς την ομάδα. Εσύ ρωτάς, εκείνοι απαντούν. Ένας συμπαίκτης χειρίζεται τα πλήκτρα.'
             : ten
             ? 'Δώσε το κινητό στον αντίπαλο κριτή. Διάβασε την πρόκληση πριν ξεκινήσεις το χρονόμετρο.'
             : 'Μόνο ο ηθοποιός και ο κριτής κοιτάζουν. Χωρίς ομιλία, ήχους, γράμματα, αντικείμενα ή δείξιμο.',
@@ -320,14 +341,14 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
     _Stage.ready => [
       title(
         head
-            ? '45″ για μαντεψιές'
+            ? 'Τι είμαι; Σε 90″'
             : ten
             ? 'Τρεις σε 10″'
             : variant,
       ),
       note(
         head
-            ? 'Περιγράψτε χωρίς τη λέξη, παράγωγα, ορθογραφία ή μετάφραση. +1 ανά επιτυχία.'
+            ? 'Η ομάδα λέει δυνατά την κατηγορία και μετά απαντά μόνο Ναι, Όχι ή Δεν ξέρω. +2 για κάθε κάρτα. Μία φορά σε κάθε κάρτα μπορεί να πει μία λέξη για βοήθεια, και τότε η κάρτα αξίζει +1.'
             : ten
             ? 'Χρειάζονται τρεις έγκυρες απαντήσεις για +2. Συνώνυμα και κλιτοί τύποι μετρούν μία φορά.'
             : '45″ για +2 πόντους. ${switch (variant) {
@@ -381,6 +402,8 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
         ? (rebound
               ? 'Μία νέα απάντηση · $reboundTopic'
               : card['prompt'] as String)
+        : head && live
+        ? 'Τι είμαι; · ${card['kind']} · +$value'
         : null;
     final judgeWords = live
         ? switch (s.game) {
@@ -406,6 +429,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
         turn,
         draw,
         rebound,
+        helped,
         twistReady,
         changes.length,
         approved.length,
@@ -448,6 +472,10 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
           if (ten) (rebound ? 'Σωστό' : 'Τρεις σωστές'): () => choose('Σωστό'),
           if (head || ten) 'Πάσο': () => choose('Πάσο'),
           if (!ten) 'Παράβαση': () => choose('Παράβαση'),
+          if (head && !helped)
+            'Βοήθεια · μία λέξη': () {
+              if (draw == drawVersion) help();
+            },
         },
         if (review && canLock) 'Κλείδωμα σκορ': lock,
       },

@@ -31,7 +31,7 @@ void main() {
           ['Β1', 'Β2'],
         ],
         cards: [
-          {'id': 'one', 'target': 'Λιοντάρι'},
+          {'id': 'one', 'target': 'Λιοντάρι', 'kind': 'ζώο'},
         ],
         first: 0,
         finish: (_) {},
@@ -52,7 +52,7 @@ void main() {
       await t.tap(find.text('Συνέχεια'));
       await t.pump();
       expect(find.text('Λιοντάρι'), findsOneWidget);
-      await t.pump(const Duration(seconds: 45));
+      await t.pump(const Duration(seconds: 90));
       expect(find.text('Ανασκόπηση'), findsOneWidget);
     },
   );

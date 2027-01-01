@@ -88,13 +88,38 @@ void main() {
         await t.pump();
         await tap(t, 'Πάσο');
         await tap(t, 'Παράβαση');
-        await t.pump(const Duration(seconds: 45));
+        await t.pump(const Duration(seconds: 90));
         await tap(t, 'Κλείδωμα σκορ');
       }
-      expect(s.result, [2, 2]);
+      expect(s.result, [4, 4]);
       expect(s.revealed.toSet().length, 16);
     },
   );
+  testWidgets('Head Guess names the kind and halves a card after help', (
+    t,
+  ) async {
+    final s = Fixture('Head Guess');
+    await open(t, s);
+    await start(t);
+    Map<String, dynamic> card() =>
+        s.cards.firstWhere((c) => c['id'] == s.revealed.last);
+    OutlinedButton help() =>
+        t.widget(find.widgetWithText(OutlinedButton, 'Βοήθεια · μία λέξη'));
+    expect(find.text(card()['target']), findsOneWidget);
+    expect(find.textContaining(card()['kind']), findsOneWidget);
+    expect(help().onPressed, isNotNull);
+    await tap(t, 'Βοήθεια · μία λέξη');
+    expect(find.text('Δόθηκε βοήθεια · αξίζει +1'), findsOneWidget);
+    expect(find.text('Βοήθεια · μία λέξη'), findsNothing);
+    await tap(t, 'Σωστό');
+    // The next card has its own help.
+    expect(help().onPressed, isNotNull);
+    await tap(t, 'Σωστό');
+    await t.pump(const Duration(seconds: 90));
+    expect(find.text('Άλφα  ·  +3'), findsOneWidget);
+    await tap(t, 'Κλείδωμα σκορ');
+    expect(find.textContaining('Άλφα  3'), findsOneWidget);
+  });
   testWidgets('Charades delays twist and blocks early credit', (t) async {
     final s = Fixture('Charades');
     await open(t, s);

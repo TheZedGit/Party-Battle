@@ -40,7 +40,7 @@ const surveyRegistry = 'editorial/survey-intake.json'
 const rankFacts = 'editorial/rank.json'
 const inputs = [
   ...files
-    .filter((f) => f !== 'rank')
+    .filter((f) => !['rank', 'head'].includes(f))
     .map((f) => 'editorial/base/' + f + '.json'),
   rankFacts,
   'tool/rank.mjs',
@@ -250,13 +250,14 @@ function additions() {
     }
   }
   extra.head = lines('head').flatMap(
-    ([category, profile, targets, ...rest]) => {
+    ([category, profile, kind, targets, ...rest]) => {
       assert(!rest.length && profiles.includes(profile))
       return targets.split(',').map((t) => ({
         id: idFor('pb2-h-', t),
         category,
         profile,
         target: t.trim(),
+        kind,
         aliases: [],
         familiarity: 3 - profiles.indexOf(profile),
       }))
@@ -294,6 +295,8 @@ export function build() {
     if (f === 'rank') {
       for (const card of rankCards(JSON.parse(read(rankFacts))))
         batches.push([[card], card.source])
+    } else if (f === 'head') {
+      batches.push([extra[f], 'PB-original-02'])
     } else {
       const base = JSON.parse(read('editorial/base/' + f + '.json'))
       assert.equal(base.source, 'PB-original-01')
@@ -354,7 +357,7 @@ function pilot(row) {
 }
 const fields = {
   wordplay: 'target profiles sense',
-  head: 'target aliases familiarity',
+  head: 'target kind aliases familiarity',
   quiz: 'level prompt answer evidence aliases',
   rank: 'level topic criterion top bottom direction asOf items evidence',
   rush: 'prompt validityRule examples',
@@ -444,6 +447,9 @@ export function validate(packs) {
       }
       if (f === 'head') {
         text(r.target)
+        // The team reads the kind aloud, so it may not give the target away.
+        text(r.kind)
+        assert(!norm(r.kind).split(' ').some((w) => w.length > 3 && norm(r.target).includes(w)), r.id)
         assert.equal(r.familiarity, 3 - profiles.indexOf(r.profile))
       }
       if (r.game === 'Charades') {

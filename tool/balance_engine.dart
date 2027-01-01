@@ -183,14 +183,12 @@ class _Model {
         }
       case 'Ten Seconds':
         // Chance of finding three distinct answers in 10 seconds.
-        final earned = hit(lead, 0, .79 - .15 * difficulty)
-            ? actionValue(game, false)
-            : 0;
+        final earned = hit(lead, 0, .79 - .15 * difficulty) ? actionValue() : 0;
         base[lead] = earned;
         // The extra answer takes place after a miss with the opponent behind.
         if (offersRebound(lead, earned, scores) &&
             hit(other, 100, .67 - .13 * difficulty)) {
-          extra[other] = actionValue(game, true);
+          extra[other] = actionValue(half: true);
         }
       case 'Charades':
         const variants = [
@@ -207,17 +205,27 @@ class _Model {
           const [.86, .73, .78][variant] - .04 * difficulty,
         );
         if (acted && (variant != 2 || hit(lead, 1, .74 - .05 * difficulty))) {
-          base[lead] = actionValue(game, false);
+          base[lead] = actionValue();
         }
       case 'Head Guess':
+        // A card takes several yes or no questions. Some need the one word.
+        final alone = .58 - .10 * difficulty;
+        var seconds = 90;
+        for (var card = 0; ; card++) {
+          final slot = card * 2;
+          seconds -= 12 + 4 * difficulty + (draw(lead, slot) * 16).floor();
+          if (seconds <= 0) break;
+          final outcome = draw(lead, slot + 1);
+          if (outcome < alone + .24) {
+            base[lead] += actionValue(half: outcome >= alone);
+          }
+        }
       case 'Wordplay':
-        final wordplay = game == 'Wordplay';
         // Choose a fixed level for the whole turn from equally likely levels.
-        final level = wordplay ? 1 + (draw(lead, 0) * 3).floor() : 1;
-        final minimum = (wordplay ? 4 : 3) + difficulty + (level - 1);
-        final chance =
-            (wordplay ? .82 : .86) - .09 * difficulty - .12 * (level - 1);
-        var seconds = wordplay ? 60 : 45;
+        final level = 1 + (draw(lead, 0) * 3).floor();
+        final minimum = 4 + difficulty + (level - 1);
+        final chance = .82 - .09 * difficulty - .12 * (level - 1);
+        var seconds = 60;
         var passes = 0;
         for (var card = 0; seconds > 0; card++) {
           final slot = 1 + card * 2;
@@ -225,8 +233,8 @@ class _Model {
           if (seconds <= 0) break;
           final outcome = draw(lead, slot + 1);
           if (outcome < chance) {
-            base[lead] += wordplay ? level : actionValue(game, false);
-          } else if (wordplay && outcome >= chance + .08 && ++passes > 2) {
+            base[lead] += level;
+          } else if (outcome >= chance + .08 && ++passes > 2) {
             // Violations occupy the .08 band above success. Other misses pass.
             seconds -= 3;
           }

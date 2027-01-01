@@ -86,10 +86,10 @@ void main() {
         ['Β1', 'Β2'],
       ],
       cards: const [
-        {'id': 'lion', 'target': 'Λιοντάρι'},
-        {'id': 'cat', 'target': 'Γάτα'},
-        {'id': 'dog', 'target': 'Σκύλος'},
-        {'id': 'fox', 'target': 'Αλεπού'},
+        {'id': 'lion', 'target': 'Λιοντάρι', 'kind': 'ζώο'},
+        {'id': 'cat', 'target': 'Γάτα', 'kind': 'ζώο'},
+        {'id': 'dog', 'target': 'Σκύλος', 'kind': 'ζώο'},
+        {'id': 'fox', 'target': 'Αλεπού', 'kind': 'ζώο'},
       ],
       first: 0,
       finish: (_) {},
@@ -114,7 +114,7 @@ void main() {
     }
     expect(cues, ['correct', 'wrong']);
 
-    await tester.pump(const Duration(seconds: 45));
+    await tester.pump(const Duration(seconds: 90));
     await tester.pump(const Duration(seconds: 10));
     expect(cues, ['correct', 'wrong', 'timeout']);
   });
@@ -234,7 +234,7 @@ void main() {
       await _tap(tester, find.text('Έναρξη'));
       await tester.pump(const Duration(seconds: 3));
       await _tap(tester, find.text('Σωστό'));
-      await tester.pump(const Duration(seconds: 45));
+      await tester.pump(const Duration(seconds: 90));
       expect(cues.where((cue) => cue == 'reward'), isEmpty);
       await _tap(tester, find.text('Κλείδωμα σκορ'));
     }

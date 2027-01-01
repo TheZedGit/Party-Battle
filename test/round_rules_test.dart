@@ -67,9 +67,7 @@ void main() {
   });
 
   test('action values cover ordinary attempts and rebounds', () {
-    expect(actionValue('Head Guess', false), 1);
-    expect(actionValue('Charades', false), 2);
-    expect(actionValue('Ten Seconds', false), 2);
-    expect(actionValue('Ten Seconds', true), 1);
+    expect(actionValue(), 2);
+    expect(actionValue(half: true), 1);
   });
 }

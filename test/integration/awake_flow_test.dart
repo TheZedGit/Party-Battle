@@ -37,7 +37,7 @@ void main() {
         binding.defaultBinaryMessenger.setMockMethodCallHandler(_screen, null),
   );
 
-  testWidgets('a 45 second round stays awake, pause and result do not', (
+  testWidgets('a 90 second round stays awake, pause and result do not', (
     t,
   ) async {
     await t.pumpWidget(
@@ -52,8 +52,8 @@ void main() {
               ['Β1', 'Β2'],
             ],
             cards: const [
-              {'id': 'lion', 'target': 'Λιοντάρι'},
-              {'id': 'cat', 'target': 'Γάτα'},
+              {'id': 'lion', 'target': 'Λιοντάρι', 'kind': 'ζώο'},
+              {'id': 'cat', 'target': 'Γάτα', 'kind': 'ζώο'},
             ],
             first: 0,
             finish: (_) {},
@@ -82,13 +82,13 @@ void main() {
     await press('Συνέχεια');
     expect(awake, isTrue);
 
-    await t.pump(const Duration(seconds: 45));
+    await t.pump(const Duration(seconds: 90));
     await press('Κλείδωμα σκορ');
     for (var turn = 1; turn < 4; turn++) {
       await press('Έτοιμος');
       await press('Έναρξη');
       await t.pump(const Duration(seconds: 3));
-      await t.pump(const Duration(seconds: 45));
+      await t.pump(const Duration(seconds: 90));
       expect(awake, isTrue);
       await press('Κλείδωμα σκορ');
     }

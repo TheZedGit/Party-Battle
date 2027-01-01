@@ -43,7 +43,7 @@ void main() {
     await tap(t, 'Έτοιμος');
     await tap(t, 'Έναρξη');
     await t.pump(const Duration(seconds: 3));
-    await t.pump(const Duration(seconds: 45));
+    await t.pump(const Duration(seconds: 90));
     await tap(t, 'Κλείδωμα σκορ');
     expect(frame().round, '2 / 4');
   });

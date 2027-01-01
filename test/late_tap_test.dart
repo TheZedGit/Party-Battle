@@ -94,7 +94,7 @@ void main() {
     );
     await tap(t, 'Έτοιμος');
     await tap(t, 'Έναρξη');
-    await wait(t, 3 + 45);
+    await wait(t, 3 + 90);
     final row = find.byType(CheckboxListTile).first;
     expect(t.widget<CheckboxListTile>(row).value, isFalse);
     await t.tap(row, warnIfMissed: false);

@@ -84,6 +84,8 @@ test('reject unknown sources, drafts labelled released, bad identities and incom
   for (const mutate of [
     (p) => (p.head.cards[0].source = 'unverified'),
     (p) => (p.head.cards[0].status = 'released'),
+    (p) => delete p.head.cards[0].kind,
+    (p) => (p.head.cards[0].kind = 'ένα ' + p.head.cards[0].target),
     (p) => p.head.cards[0].aliases.push('https://invalid.example'),
     (p) => (p.wordplay.cards[0].profiles.Unverified = ['επιπλέον']),
     (p) => (p.head.cards[1].id = p.head.cards[0].id),
