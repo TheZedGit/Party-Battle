@@ -45,7 +45,8 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
   final approvals = <int>{};
   final readyTeams = <int>{};
   bool get changed => initialDecision != null && initialDecision != success;
-  bool get canLock => !changed || approvals.length == s.teams.length;
+  bool split = false;
+  bool get canLock => !changed || split || approvals.length == s.teams.length;
   _Step phase = _Step.handoff;
   bool get rank => s.game == 'Rank It';
   String get acceptedAnswer =>
@@ -165,10 +166,17 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
     accept(() {
       initialDecision ??= correct;
       approvals.clear();
+      split = false;
       success = correct;
       phase = _Step.review;
     });
   }
+
+  void disagree() => accept(() {
+    success = false;
+    approvals.clear();
+    split = true;
+  });
 
   void lock() {
     if (phase != _Step.review || !canLock) return;
@@ -202,6 +210,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
       fastest = null;
       initialDecision = null;
       approvals.clear();
+      split = false;
       success = false;
       expired = false;
       phase = _Step.handoff;
@@ -367,6 +376,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
         orderVersion,
         success,
         approvals.length,
+        split,
         readyTeams.length,
       ),
       teams: s.teams,
@@ -531,7 +541,9 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
               onPressed: () => accept(() => phase = _Step.judge),
               child: const Text('Αλλαγή απόφασης'),
             ),
-          if (changed) ...[
+          if (split)
+            NoAgreement(settled: true, onPressed: disagree)
+          else if (changed) ...[
             hint(
               'Για την αλλαγή χρειάζεται έγκριση και από τους δύο αρχηγούς.',
             ),
@@ -547,6 +559,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
                   }
                 }),
               ),
+            NoAgreement(settled: false, onPressed: disagree),
           ],
           button('Κλείδωμα', canLock ? lock : null),
           if (!rank && !buzzer && index % 3 < 2)

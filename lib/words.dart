@@ -153,7 +153,8 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
             needsCorrectionWord(i) && (disputeWords[i]?.trim().isEmpty ?? true),
       );
   bool get canLock =>
-      !missingCorrectionWord && (!edited || approvals.length == 2);
+      !missingCorrectionWord && (!edited || split || approvals.length == 2);
+  bool split = false;
   List<dynamic> get rows => card['rows'];
   String get limit => switch (s.profile) {
     'Standard' => 'Τουλάχιστον 5 γράμματα',
@@ -302,6 +303,15 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
     ].where((e) => e.value == team).fold<int>(0, (sum, e) => sum + 5 - e.key);
   }
 
+  void disagree() => accept(() {
+    corrections.clear();
+    for (int i = 0; i < marks.length; i++) {
+      if (marks[i] != 'Σωστό') awarded[i] = false;
+    }
+    approvals.clear();
+    split = true;
+  });
+
   void lock() {
     if (phase != _Phase.review || !canLock) return;
     final tournament = TournamentScope.maybeOf(context);
@@ -322,6 +332,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
       round++;
       phase = _Phase.ready;
       approvals.clear();
+      split = false;
       marks.clear();
       disputeWords.clear();
       readyTeams.clear();
@@ -401,23 +412,26 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
     overflow: TextOverflow.ellipsis,
   );
 
-  Widget approvalsPanel() => Column(
-    children: [
-      note('Οι αρχηγοί εγκρίνουν τη διόρθωση'),
-      for (int i = 0; i < 2; i++)
-        CheckboxListTile(
-          title: Text(s.teams[i]),
-          value: approvals.contains(i),
-          onChanged: (v) => accept(() {
-            if (v == true) {
-              approvals.add(i);
-            } else {
-              approvals.remove(i);
-            }
-          }),
-        ),
-    ],
-  );
+  Widget approvalsPanel() => split
+      ? NoAgreement(settled: true, onPressed: disagree)
+      : Column(
+          children: [
+            note('Οι αρχηγοί εγκρίνουν τη διόρθωση'),
+            for (int i = 0; i < 2; i++)
+              CheckboxListTile(
+                title: Text(s.teams[i]),
+                value: approvals.contains(i),
+                onChanged: (v) => accept(() {
+                  if (v == true) {
+                    approvals.add(i);
+                  } else {
+                    approvals.remove(i);
+                  }
+                }),
+              ),
+            NoAgreement(settled: false, onPressed: disagree),
+          ],
+        );
 
   List<Widget> surveyBoard() => [
     for (int i = 0; i < 5; i++)
@@ -464,6 +478,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
           onChanged: (v) => accept(() {
             awarded[i] = v!;
             approvals.clear();
+            split = false;
           }),
         ),
       for (int i = 0; i < marks.length; i++)
@@ -481,9 +496,10 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
             onChanged: (word) => accept(() {
               disputeWords[i] = word;
               approvals.clear();
+              split = false;
             }),
           ),
-      if (edited) approvalsPanel(),
+      if (edited || split) approvalsPanel(),
     ] else ...[
       heading(card['question']),
       surveySample(),
@@ -513,6 +529,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
           ],
           onChanged: (value) => accept(() {
             approvals.clear();
+            split = false;
             if (value == null || value < 0) {
               corrections.remove(i);
             } else {
@@ -520,7 +537,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
             }
           }),
         ),
-      if (edited) approvalsPanel(),
+      if (edited || split) approvalsPanel(),
     ],
     scoreBar(),
     primary('Κλείδωμα σκορ', canLock ? lock : null),
@@ -666,6 +683,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
         revealed.length,
         stealing,
         approvals.length,
+        split,
         readyTeams.length,
       ),
       teams: s.teams,

@@ -95,7 +95,8 @@ test('iOS remains a manually dispatched unsigned build with simulator recovery c
   assert.match(ios, /integration_test\/mobile_recovery_test\.dart/);
   assert.match(ios, /reverse=True/);
   assert.match(ios, /set -euo pipefail\s+xcrun simctl getenv/);
-  assert.match(ios, /--reporter expanded -v/);
+  assert.match(ios, /python3 tool\/ios_simulator_test\.py "\$DEVICE" integration_test\/mobile_recovery_test\.dart/);
+  assert.match(readFileSync('tool/ios_simulator_test.py', 'utf8'), /"flutter", "test", "-d", device, test, "--reporter", "expanded", "-v"/);
 });
 
 function findBash() {
