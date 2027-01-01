@@ -254,11 +254,15 @@ class Catalog {
     for (final level in ['Easy', 'Medium', 'Hard', 'Expert']) {
       for (var n = 0; n < 2; n++) {
         RowData? choice;
+        var unseen = false;
         for (final (i, row) in cards.indexed) {
           if (row['level'] != level || taken.contains(row)) continue;
-          if (choice != null && i >= fresh) break;
+          if (unseen && i >= fresh) break;
           final repeated = topics.contains(row['topic'] ?? _key(row));
-          if (!repeated || choice == null) choice = row;
+          if (!repeated || choice == null) {
+            choice = row;
+            unseen = i < fresh;
+          }
           if (!repeated) break;
         }
         if (choice == null) continue;
