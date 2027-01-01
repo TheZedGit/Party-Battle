@@ -318,7 +318,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
       ),
       note(
         head
-            ? 'Περιγράψτε χωρίς τη λέξη, παράγωγα, ορθογραφία ή μετάφραση. +1 ανά επιτυχία. Απενεργοποιήστε την εκφώνηση της κάρτας.'
+            ? 'Περιγράψτε χωρίς τη λέξη, παράγωγα, ορθογραφία ή μετάφραση. +1 ανά επιτυχία.'
             : ten
             ? 'Χρειάζονται τρεις έγκυρες απαντήσεις για +2. Συνώνυμα και κλιτοί τύποι μετρούν μία φορά.'
             : '45″ για +2 πόντους. ${switch (variant) {
@@ -327,6 +327,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
                 _ => 'Στα 15″ θα δεις την ανατροπή. Χρειάζονται και τα δύο μέρη.',
               }}',
       ),
+      SecretCardWarning(game: s.game),
       PowerStart(key: powerStart, attempt: turn, teams: [team], onStart: begin),
     ],
     _Stage.countdown => [RoundTimer(seconds: seconds, showSecondsMark: false)],

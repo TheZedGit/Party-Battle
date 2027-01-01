@@ -149,3 +149,53 @@ class TimedBoard extends StatelessWidget {
     },
   );
 }
+
+/// Warns before a secret card, since a screen reader says it out loud.
+class SecretCardWarning extends StatelessWidget {
+  const SecretCardWarning({super.key, required this.game});
+  final String game;
+
+  @override
+  Widget build(BuildContext context) {
+    final warning = switch (game) {
+      'Wordplay' || 'Charades' =>
+        'Ο αναγνώστης οθόνης θα πει δυνατά την κρυφή κάρτα. Πριν συνεχίσεις, βάλε ακουστικά.',
+      'Head Guess' =>
+        'Με ενεργό αναγνώστη οθόνης, ο παίκτης θα ακούσει τη λέξη που μαντεύει. Απενεργοποιήστε τον ή δώστε ακουστικά στον συμπαίκτη που χειρίζεται τα πλήκτρα.',
+      _ => null,
+    };
+    if (warning == null || !MediaQuery.accessibleNavigationOf(context)) {
+      return const SizedBox.shrink();
+    }
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.tertiaryContainer,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Icon(Icons.headphones, color: colors.onTertiaryContainer),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  warning,
+                  style: TextStyle(
+                    color: colors.onTertiaryContainer,
+                    fontSize: 16,
+                    height: 1.35,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

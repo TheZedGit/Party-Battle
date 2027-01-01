@@ -603,6 +603,7 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
     const Icon(Icons.lock_outline, size: 48),
     title('Σε παύση'),
     note('Επίστρεψε το κινητό στον παίκτη.'),
+    const SecretCardWarning(game: 'Wordplay'),
     action('Συνέχεια', () {
       setState(() => hidden = false);
       if (phase == _Stage.playing || phase == _Stage.countdown) watch.start();
@@ -657,8 +658,9 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
               onSelected: (_) => setState(() => level = i),
             ),
           note(
-            '60″  •  Από το τρίτο πάσο −3″ κάθε φορά.\nΜόνο εσύ και ο κριτής βλέπετε την κάρτα. Με εκφώνηση οθόνης, βάλε ακουστικά.',
+            '60″  •  Από το τρίτο πάσο −3″ κάθε φορά.\nΜόνο εσύ και ο κριτής βλέπετε την κάρτα.',
           ),
+          const SecretCardWarning(game: 'Wordplay'),
           PowerStart(
             key: powerStart,
             attempt: g.turn,
