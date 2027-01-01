@@ -123,9 +123,9 @@ const tvPage = r'''
     </div>
     <div id="list" hidden>
       <p id="list-title"></p>
-      <p class="end"><span aria-hidden="true">▲ </span><span id="list-top"></span></p>
+      <p class="end" id="list-start"><span aria-hidden="true">▲ </span><span id="list-top"></span></p>
       <ul id="list-items"></ul>
-      <p class="end"><span aria-hidden="true">▼ </span><span id="list-bottom"></span></p>
+      <p class="end" id="list-end"><span aria-hidden="true">▼ </span><span id="list-bottom"></span></p>
     </div>
   </section>
 </main>
@@ -178,6 +178,8 @@ const tvPage = r'''
     get('list-title').textContent = list.title;
     get('list-top').textContent = list.top;
     get('list-bottom').textContent = list.bottom;
+    get('list-start').hidden = !list.top;
+    get('list-end').hidden = !list.bottom;
     for (var i = 0; i < list.items.length; i++) {
       var item = list.items[i];
       var row = document.createElement('li');

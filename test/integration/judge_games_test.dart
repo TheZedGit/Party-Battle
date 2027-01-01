@@ -208,7 +208,7 @@ void main() {
         await t.enterText(input, 'Όρος 1');
         await tap('Έλεγχος');
         expect(find.textContaining('Θέση 2 · Λέξη 1 · +4'), findsOneWidget);
-        expect(find.text('Λέξη 0  ·  31'), findsNothing);
+        expect(find.text('Λέξη 0'), findsNothing);
       } else {
         await speak(t, 'Συνώνυμο');
         expect(find.text('Αναγνωρίστηκε αποδεκτή απάντηση.'), findsOneWidget);

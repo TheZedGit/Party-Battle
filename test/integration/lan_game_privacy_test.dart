@@ -413,8 +413,22 @@ void main() {
       await _open(t, WordsGame(session: session));
       _expectProjection(t, 'ready');
       await _countdown(t);
-      const prompt = 'Δοκιμή';
-      _expectProjection(t, 'live', prompt: prompt);
+      // Closed places say only that they exist.
+      Map<String, dynamic> board(Map<int, String> open, {bool all = false}) => {
+        'title': 'Δοκιμή',
+        'top': '',
+        'bottom': '',
+        'items': [
+          for (var i = 0; i < 5; i++)
+            {
+              'label': open[i] ?? (all ? 'Λέξη $i' : '• • •'),
+              if (open.containsKey(i) || all)
+                'value': const ['31 %', '23 %', '17 %', '14 %', '9 %'][i],
+              if (open.containsKey(i) || all) 'right': open.containsKey(i),
+            },
+        ],
+      };
+      _expectProjection(t, 'live', board: board({}));
       _expectRouting(t, 0, 'Α1');
 
       Future<void> answer(String text) async {
@@ -428,8 +442,7 @@ void main() {
       _expectProjection(
         t,
         'live',
-        prompt: prompt,
-        actorSecret: '1. Λέξη 0',
+        board: board({0: 'Λέξη 0'}),
         judgeSecret: 'Σωστό! Θέση 1 · Λέξη 0 · +5',
       );
       await answer('Λέξη 0');
@@ -437,8 +450,7 @@ void main() {
       _expectProjection(
         t,
         'steal',
-        prompt: prompt,
-        actorSecret: '1. Λέξη 0',
+        board: board({0: 'Λέξη 0'}),
         judgeSecret: 'Έχει ήδη ανοίξει.',
       );
 
@@ -448,8 +460,7 @@ void main() {
       _expectProjection(
         t,
         'review',
-        prompt: prompt,
-        actorSecret: '1. Λέξη 0\n2. Λέξη 1',
+        board: board({0: 'Λέξη 0', 1: 'Λέξη 1'}, all: true),
         judgeSecret: 'Σωστό! Θέση 2 · Λέξη 1 · +4',
       );
       await words.tap(t, 'Κλείδωμα σκορ');

@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 /// One option. [value] and [right] exist only once the answer is in.
 class LanItem {
   const LanItem(this.label, {this.value, this.right});
+
+  /// Stands for an answer nobody has found yet.
+  static const hidden = '• • •';
   final String label;
   final String? value;
   final bool? right;
@@ -149,7 +152,7 @@ class BoardView extends StatelessWidget {
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.titleLarge,
         ),
-        BoardEnd(board.top, top: true),
+        if (board.top.isNotEmpty) BoardEnd(board.top, top: true),
         for (final (i, item) in board.items.indexed)
           if (item.value != null)
             BoardAnswer(item)
@@ -165,8 +168,8 @@ class BoardView extends StatelessWidget {
                       child: Text(
                         item.label,
                         semanticsLabel:
-                            '${item.label}, θέση ${i + 1} από '
-                            '${board.items.length}',
+                            '${item.label == LanItem.hidden ? 'Κλειστή απάντηση' : item.label}, '
+                            'θέση ${i + 1} από ${board.items.length}',
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -185,7 +188,7 @@ class BoardView extends StatelessWidget {
                 ),
               ),
             ),
-        BoardEnd(board.bottom, top: false),
+        if (board.bottom.isNotEmpty) BoardEnd(board.bottom, top: false),
       ],
     );
   }

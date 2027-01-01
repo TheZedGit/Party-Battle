@@ -5,6 +5,7 @@ import 'package:party_battle/catalog.dart';
 import 'package:party_battle/credits.dart';
 import 'package:party_battle/game.dart';
 import 'package:party_battle/hub.dart';
+import 'package:party_battle/lan/board.dart';
 import 'package:party_battle/lan/bridge.dart';
 import 'package:party_battle/main.dart';
 import 'package:material_ui/material_ui.dart';
@@ -314,35 +315,35 @@ void main() {
           await t.pump(const Duration(seconds: 3));
           expect(find.text(card['question'] as String), findsOneWidget);
           final rows = card['rows'] as List;
-          Finder entry(int i) =>
-              find.text("${rows[i]['label']}  ·  ${rows[i]['count']}");
+          String shown(int i) => projection().board!.items[i].label;
+          Iterable<String> opened() => projection().board!.items
+              .where((item) => item.right == true)
+              .map((item) => item.label);
           String aliasOrLabel(int i) {
             final aliases = rows[i]['aliases'] as List;
             return (aliases.isEmpty ? rows[i]['label'] : aliases.first)
                 as String;
           }
 
-          expect(entry(0), findsNothing);
-          expect(projection().prompt, card['question']);
+          expect(shown(0), LanItem.hidden);
+          expect(projection().board!.title, card['question']);
           expect(projection().secret, isNull);
+          expect(opened(), isEmpty);
           expect(projection().judgeSecret, isNull);
           await enterAnswer(aliasOrLabel(0));
           expect(
             find.textContaining('Θέση 1 · ${rows[0]['label']} · +5'),
             findsOneWidget,
           );
-          expect(entry(1), findsNothing);
-          expect(projection().secret, "1. ${rows[0]['label']}");
+          expect(shown(1), LanItem.hidden);
+          expect(opened(), [rows[0]['label']]);
           await enterAnswer(rows[0]['label'] as String);
           await tapLabel('Κλέψιμο');
           await enterAnswer(aliasOrLabel(1));
           expect(t.testTextInput.isVisible, isFalse);
           expect(find.text('Ανασκόπηση'), findsOneWidget);
-          expect(entry(4), findsOneWidget);
-          expect(
-            projection().secret,
-            "1. ${rows[0]['label']}\n2. ${rows[1]['label']}",
-          );
+          expect(shown(4), rows[4]['label']);
+          expect(opened(), [rows[0]['label'], rows[1]['label']]);
           expect(
             find.textContaining('FiveThirtyEight · ${card['source']}'),
             findsOneWidget,

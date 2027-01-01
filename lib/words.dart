@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'hub.dart' show SessionTable;
 import 'judge.dart';
+import 'lan/board.dart';
 import 'lan/bridge.dart';
 import 'round_rules.dart';
 import 'round_ui.dart';
@@ -402,16 +403,6 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
     ];
   }
 
-  Widget surveySlots() => Text(
-    [
-      for (int i = 0; i < 5; i++)
-        '${i + 1} ${revealed.containsKey(i) ? '✓' : '–'}',
-    ].join('    '),
-    textAlign: TextAlign.center,
-    maxLines: 1,
-    overflow: TextOverflow.ellipsis,
-  );
-
   Widget approvalsPanel() => split
       ? NoAgreement(settled: true, onPressed: disagree)
       : Column(
@@ -433,27 +424,60 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
           ],
         );
 
+  String share(int i) {
+    final percent = (100 * rows[i]['count'] / card['sampleSize']).round();
+    return percent < 1 ? 'κάτω από 1 %' : '$percent %';
+  }
+
+  /// The five places as everyone may see them. Closed ones stay on the host.
+  LanBoard get publicBoard {
+    final all = phase == _Phase.review;
+    return LanBoard(
+      title: card['question'] as String,
+      top: '',
+      bottom: '',
+      items: [
+        for (int i = 0; i < 5; i++)
+          if (all || revealed.containsKey(i))
+            LanItem(
+              rows[i]['label'],
+              value: share(i),
+              right: revealed.containsKey(i),
+            )
+          else
+            const LanItem(LanItem.hidden),
+      ],
+    );
+  }
+
   List<Widget> surveyBoard() => [
-    for (int i = 0; i < 5; i++)
+    for (final (i, item) in publicBoard.items.indexed)
       Card(
+        margin: EdgeInsets.zero,
         child: Padding(
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           child: Row(
             children: [
-              Text(' ${i + 1}   '),
+              SizedBox(width: 26, child: Text('${i + 1}')),
               Expanded(
                 child: Text(
-                  revealed.containsKey(i) || phase == _Phase.review
-                      ? "${rows[i]['label']}  ·  ${rows[i]['count']}"
-                      : '••••••',
+                  item.label,
+                  semanticsLabel: item.label == LanItem.hidden
+                      ? 'Κλειστή απάντηση'
+                      : null,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
-              Text('+${5 - i} '),
+              if (item.value case final value?) ...[
+                const SizedBox(width: 8),
+                Text(value),
+              ],
+              const SizedBox(width: 12),
+              Text('+${5 - i}'),
             ],
           ),
         ),
       ),
-    if (feedback.isNotEmpty) note(feedback),
   ];
 
   Widget surveySample() =>
@@ -504,6 +528,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
       heading(card['question']),
       surveySample(),
       ...surveyBoard(),
+      if (feedback.isNotEmpty) note(feedback),
       surveySource(),
       if (unmatched.isNotEmpty)
         note(
@@ -591,7 +616,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
       case _Phase.live:
         return [
           heading(rush ? card['prompt'] : card['question']),
-          if (rush) note(limit),
+          if (rush) note(limit) else ...surveyBoard(),
         ];
       case _Phase.type:
         return [
@@ -694,15 +719,9 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
         _Phase.live || _Phase.countdown => seconds,
         _ => null,
       },
-      prompt: exposed ? card[rush ? 'prompt' : 'question'] as String : null,
-      secret: rush && live
-          ? limit
-          : !rush && exposed && revealed.isNotEmpty
-          ? [
-              for (int i = 0; i < rows.length; i++)
-                if (revealed.containsKey(i)) "${i + 1}. ${rows[i]['label']}",
-            ].join('\n')
-          : null,
+      prompt: rush && exposed ? card['prompt'] as String : null,
+      board: !rush && exposed ? publicBoard : null,
+      secret: rush && live ? limit : null,
       judgeSecret: rush && live
           ? '$limit\n${card['validityRule']}'
           : !rush && exposed && feedback.isNotEmpty
@@ -741,7 +760,6 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
               textAlign: TextAlign.center,
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
-            if (!rush) surveySlots(),
             if (!rush && feedback.isNotEmpty)
               Text(
                 feedback,

@@ -254,7 +254,8 @@ void main() {
         await t.pump(const Duration(seconds: 11));
         expect(find.text('9″'), findsOneWidget);
         await answer(' ΟΡΟΣ  0 ');
-        expect(find.textContaining('Λέξη 0'), findsOneWidget);
+        expect(find.text('Λέξη 0'), findsOneWidget);
+        expect(find.text('31 %'), findsOneWidget);
         expect(find.textContaining('Λέξη 1'), findsNothing);
         await answer('λέξη 0');
         await tap(t, 'Κλέψιμο');
