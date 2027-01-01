@@ -150,6 +150,29 @@ class TimedBoard extends StatelessWidget {
   );
 }
 
+/// The way out when the captains disagree: cards in dispute score nothing.
+class NoAgreement extends StatelessWidget {
+  const NoAgreement({
+    super.key,
+    required this.settled,
+    required this.onPressed,
+  });
+  final bool settled;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => settled
+      ? const Text(
+          'Χωρίς συμφωνία, ό,τι αμφισβητήθηκε δίνει 0 πόντους και στις δύο ομάδες.',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 16, height: 1.35),
+        )
+      : OutlinedButton(
+          onPressed: onPressed,
+          child: const Text('Δεν συμφωνούμε · 0 πόντοι'),
+        );
+}
+
 /// Warns before a secret card, since a screen reader says it out loud.
 class SecretCardWarning extends StatelessWidget {
   const SecretCardWarning({super.key, required this.game});

@@ -439,6 +439,8 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
   final powerStart = GlobalKey<PowerStartState>();
   final changes = <int, Outcome>{};
   final approvals = <int>{};
+  bool split = false;
+  bool get canLock => changes.isEmpty || split || approvals.length == 2;
   @override
   void initState() {
     super.initState();
@@ -522,17 +524,20 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
       setState(() {});
   }
 
+  void disagree() => setState(() {
+    changes.removeWhere((_, outcome) => outcome == Outcome.correct);
+    approvals.clear();
+    split = true;
+  });
+
   void confirm() {
-    if (hidden ||
-        phase != _Stage.review ||
-        (changes.isNotEmpty && approvals.length < 2)) {
-      return;
-    }
+    if (hidden || phase != _Stage.review || !canLock) return;
     for (final e in changes.entries) {
       g.correct(e.key, e.value);
     }
     changes.clear();
     approvals.clear();
+    split = false;
     final bonus =
         TournamentScope.maybeOf(context)?.settle(g.turn, g.team, g.points) ?? 0;
     g.confirm(bonus: bonus);
@@ -699,6 +704,7 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
                     if (v == null) return;
                     setState(() {
                       approvals.clear();
+                      split = false;
                       if (v == g.entries[i].outcome) {
                         changes.remove(i);
                       } else {
@@ -709,7 +715,9 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
                 ),
               ],
             ),
-          if (changes.isNotEmpty) ...[
+          if (split)
+            NoAgreement(settled: true, onPressed: disagree)
+          else if (changes.isNotEmpty) ...[
             note(
               'Οι διορθώσεις αλλάζουν μόνο τους πόντους. Απαιτείται συμφωνία των αρχηγών.',
             ),
@@ -725,11 +733,9 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
                 }),
                 title: Text(widget.teams[i]),
               ),
+            NoAgreement(settled: false, onPressed: disagree),
           ],
-          action(
-            'Κλείδωμα σκορ',
-            changes.isEmpty || approvals.length == 2 ? confirm : null,
-          ),
+          action('Κλείδωμα σκορ', canLock ? confirm : null),
         ]);
       case _Stage.result:
         throw StateError('Result already rendered');
@@ -986,9 +992,7 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
       },
       judgeActions: {
         if (card != null) 'Παράβαση': () => syncTime(Outcome.violation, card),
-        if (!hidden &&
-            phase == _Stage.review &&
-            (changes.isEmpty || approvals.length == 2))
+        if (!hidden && phase == _Stage.review && canLock)
           'Κλείδωμα σκορ': confirm,
       },
       child: Scaffold(

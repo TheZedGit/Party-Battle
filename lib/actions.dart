@@ -31,6 +31,8 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
   final scores = [0, 0];
   final log = <({String term, String call})>[];
   final changes = <int>{}, approved = <int>{};
+  bool split = false;
+  bool get canLock => changes.isEmpty || split || approved.length == 2;
   int get value => actionValue(s.game, rebound);
   bool success(int i) => (log[i].call == 'Σωστό') != changes.contains(i);
   int get points =>
@@ -134,11 +136,10 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
   }
 
   void lock() {
-    if (phase != _Stage.review || (changes.isNotEmpty && approved.length < 2)) {
-      return;
-    }
+    if (phase != _Stage.review || !canLock) return;
     final earned = points;
-    final offer = ten && !rebound && offersRebound(owner, earned, scores);
+    final offer =
+        ten && !rebound && !split && offersRebound(owner, earned, scores);
     final bonus = rebound
         ? 0
         : TournamentScope.maybeOf(context)?.settle(turn, team, earned) ?? 0;
@@ -146,6 +147,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
     log.clear();
     changes.clear();
     approved.clear();
+    split = false;
     rebound = offer;
     if (offer) {
       accept(() => phase = _Stage.rebound);
@@ -158,6 +160,12 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
     }
     accept(() => phase = _Stage.handoff);
   }
+
+  void disagree() => accept(() {
+    changes.removeWhere(success);
+    approved.clear();
+    split = true;
+  });
 
   Widget button(String text, VoidCallback? perform, {bool secondary = false}) {
     final expected = phase;
@@ -272,9 +280,12 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
             : (_) => accept(() {
                 if (!changes.remove(i)) changes.add(i);
                 approved.clear();
+                split = false;
               }),
       ),
-    if (changes.isNotEmpty) ...[
+    if (split)
+      NoAgreement(settled: true, onPressed: disagree)
+    else if (changes.isNotEmpty) ...[
       note('Συμφωνούν και οι δύο αρχηγοί;'),
       for (int i = 0; i < 2; i++)
         CheckboxListTile(
@@ -288,11 +299,9 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
             }
           }),
         ),
+      NoAgreement(settled: false, onPressed: disagree),
     ],
-    button(
-      'Κλείδωμα σκορ',
-      changes.isEmpty || approved.length == 2 ? lock : null,
-    ),
+    button('Κλείδωμα σκορ', canLock ? lock : null),
   ];
   List<Widget> content() => switch (phase) {
     _Stage.handoff => [
@@ -399,6 +408,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
         twistReady,
         changes.length,
         approved.length,
+        split,
       ),
       teams: s.teams,
       scores: scores,
@@ -438,8 +448,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
           if (head || ten) 'Πάσο': () => choose('Πάσο'),
           if (!ten) 'Παράβαση': () => choose('Παράβαση'),
         },
-        if (review && (changes.isEmpty || approved.length == 2))
-          'Κλείδωμα σκορ': lock,
+        if (review && canLock) 'Κλείδωμα σκορ': lock,
       },
       child: buildBoard(
         judgeWords != null && lan.localJudgeAllowed
