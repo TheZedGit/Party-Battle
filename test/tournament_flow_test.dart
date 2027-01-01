@@ -41,6 +41,7 @@ void main() {
       }
       await tap('tournament-next');
       await tap('tournament-next');
+      await tap('tournament-team-0-symbol-▲');
       await tap('tournament-next');
       final confirmExit = keyed('tournament-confirm-exit');
       await tap('tournament-exit');
@@ -103,6 +104,16 @@ void main() {
       expect(
         tester.widget<FilledButton>(keyed('tournament-next')).onPressed,
         isNull,
+      );
+      for (final game in selected) {
+        await tap('tournament-select-$game');
+      }
+      await tap('tournament-next');
+      await tap('tournament-next');
+      expect(
+        tester.widget<ChoiceChip>(keyed('tournament-team-0-symbol-★')).selected,
+        isTrue,
+        reason: 'a new tournament starts from the default symbols',
       );
     });
   }
