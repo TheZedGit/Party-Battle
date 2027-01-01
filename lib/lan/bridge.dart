@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/widgets.dart';
 import '../awake.dart';
+import '../round_ui.dart';
 import 'wire.dart';
 import 'tv.dart';
 
@@ -99,7 +100,11 @@ class _FrameState extends State<LanFrame> with WidgetsBindingObserver {
         lan.suspend(this);
       }
     });
-    return widget.child;
+    return LateTapGuard(
+      phase: widget.phase,
+      seconds: widget.seconds,
+      child: widget.child,
+    );
   }
 }
 

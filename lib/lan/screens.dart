@@ -625,56 +625,63 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
       ],
     ),
     body: SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          if (_client == null) ...[
-            const Text('Συνδέσου στο ίδιο Wi-Fi με τον Host της παρτίδας.'),
-            if (_pairing case (final name, final address, final fingerprint))
-              FilledButton.tonal(
-                onPressed: _busy
-                    ? null
-                    : () => _connect(name, address, fingerprint),
-                child: const Text('Νέο αίτημα σύνδεσης'),
+      child: LateTapGuard(
+        phase: _state?['phase'] as String? ?? '',
+        seconds: _state?['seconds'] as int?,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            if (_client == null) ...[
+              const Text('Συνδέσου στο ίδιο Wi-Fi με τον Host της παρτίδας.'),
+              if (_pairing case (final name, final address, final fingerprint))
+                FilledButton.tonal(
+                  onPressed: _busy
+                      ? null
+                      : () => _connect(name, address, fingerprint),
+                  child: const Text('Νέο αίτημα σύνδεσης'),
+                ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _name,
+                enabled: !_busy,
+                maxLength: 32,
+                decoration: const InputDecoration(labelText: 'Ψευδώνυμο'),
               ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _name,
-              enabled: !_busy,
-              maxLength: 32,
-              decoration: const InputDecoration(labelText: 'Ψευδώνυμο'),
-            ),
-            FilledButton.icon(
-              onPressed: _busy ? null : _scan,
-              icon: const Icon(Icons.qr_code_scanner),
-              label: const Text('Σάρωση QR'),
-            ),
-            const SizedBox(height: 24),
-            TextField(
-              controller: _address,
-              enabled: !_busy,
-              autocorrect: false,
-              decoration: const InputDecoration(
-                labelText: 'Διεύθυνση Host',
-                hintText: '192.168.1.25:50500',
+              FilledButton.icon(
+                onPressed: _busy ? null : _scan,
+                icon: const Icon(Icons.qr_code_scanner),
+                label: const Text('Σάρωση QR'),
               ),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton(
-              onPressed: _busy ? null : _manual,
-              child: const Text('Χειροκίνητη σύνδεση'),
-            ),
-          ] else if (_state case final state?) ...[
-            ..._board(context, state),
-          ] else if (_notice == null)
-            const Text('Αναμονή ενημέρωσης από τον Host…'),
-          if (_busy) const LinearProgressIndicator(),
-          if (_notice case final notice?)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Text(notice, style: Theme.of(context).textTheme.bodyLarge),
-            ),
-        ],
+              const SizedBox(height: 24),
+              TextField(
+                controller: _address,
+                enabled: !_busy,
+                autocorrect: false,
+                decoration: const InputDecoration(
+                  labelText: 'Διεύθυνση Host',
+                  hintText: '192.168.1.25:50500',
+                ),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: _busy ? null : _manual,
+                child: const Text('Χειροκίνητη σύνδεση'),
+              ),
+            ] else if (_state case final state?) ...[
+              ..._board(context, state),
+            ] else if (_notice == null)
+              const Text('Αναμονή ενημέρωσης από τον Host…'),
+            if (_busy) const LinearProgressIndicator(),
+            if (_notice case final notice?)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(
+                  notice,
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              ),
+          ],
+        ),
       ),
     ),
   );
