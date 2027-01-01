@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'game_art.dart';
@@ -147,6 +150,54 @@ class TimedBoard extends StatelessWidget {
         ),
       );
     },
+  );
+}
+
+/// Drops taps meant for the screen that was there when the time ran out.
+class LateTapGuard extends StatefulWidget {
+  const LateTapGuard({
+    super.key,
+    required this.phase,
+    required this.seconds,
+    required this.child,
+  });
+  static const hold = Duration(milliseconds: 600);
+  final String phase;
+  final int? seconds;
+  final Widget child;
+
+  @override
+  State<LateTapGuard> createState() => _LateTapGuardState();
+}
+
+class _LateTapGuardState extends State<LateTapGuard> {
+  final _fingers = <int>{};
+  Timer? _timer;
+
+  @override
+  void didUpdateWidget(LateTapGuard old) {
+    super.didUpdateWidget(old);
+    final left = old.seconds, now = widget.seconds;
+    if (left == null || left > 1 || old.phase == 'countdown') return;
+    // Still counting down the same clock: nothing ran out.
+    if (now != null && now > 0 && now <= left) return;
+    _fingers.toList().forEach(GestureBinding.instance.cancelPointer);
+    _timer?.cancel();
+    _timer = Timer(LateTapGuard.hold, () => setState(() => _timer = null));
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (e) => _fingers.add(e.pointer),
+    onPointerUp: (e) => _fingers.remove(e.pointer),
+    onPointerCancel: (e) => _fingers.remove(e.pointer),
+    child: AbsorbPointer(absorbing: _timer != null, child: widget.child),
   );
 }
 
