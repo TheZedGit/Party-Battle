@@ -24,11 +24,6 @@
     "origin": "project-original",
     "sha256": "5bbe930206e4f084570f52acf2e21f24fa21a5b32974287a86d08491e46f2db7"
   },
-  "editorial/base/rank.json": {
-    "source": "PB-original-01",
-    "origin": "project-original",
-    "sha256": "600f922944062e1c17068975a215680f846f6af137096836f0c3b00f56d7a7bb"
-  },
   "editorial/head.txt": {
     "source": "PB-original-02",
     "origin": "project-original",
@@ -52,11 +47,21 @@
   "tool/numeric.mjs": {
     "source": "PB-original-02",
     "origin": "project-original",
-    "sha256": "43891a25491c2a0876cf590dd68cdf8f4fd6e4b0279659d231796fa26ad4218e"
+    "sha256": "68ef3da7b3224a4ee868aa83c36446c75f6de8a8b4c652e6524c8c580f857f27"
   },
   "editorial/knowledge.txt": {
     "source": "PB-original-02",
     "origin": "project-original",
     "sha256": "0cbdedd9ff2b631c357e7797b1d98f94b2463ba5020b112d4a634d39e638a28c"
+  },
+  "editorial/rank.json": {
+    "source": "WD-CC0, USDA-CC0",
+    "origin": "public-cc0",
+    "sha256": "115f923d2b8292dd490149b0170f923dac7395c217f483dc7eb94f94f81ab767"
+  },
+  "tool/rank.mjs": {
+    "source": "PB-original-02",
+    "origin": "project-original",
+    "sha256": "333d165a22f0be5d15af6002b1e131528d0f731aac13ea40ed996505161686ba"
   }
 }

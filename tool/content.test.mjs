@@ -28,12 +28,50 @@ test('only registered, unchanged project sources may enter a build', () => {
   )
 })
 import { numeric, validateNumeric } from './numeric.mjs'
-test('numeric generator checks its answers, measures and ranking', () => {
-  const { quiz, rank } = numeric(['Everyday Life'])
-  for (const row of [...quiz, ...rank]) validateNumeric(row)
+import { distance, rankCards, validateRank } from './rank.mjs'
+test('numeric generator checks its answers', () => {
+  const quiz = numeric(['Everyday Life'])
+  for (const row of quiz) validateNumeric(row)
   assert.throws(() => validateNumeric({ ...quiz[0], answer: '99' }))
-  rank[0].items[0].value++
-  assert.throws(() => validateNumeric(rank[0]))
+})
+const facts = () => JSON.parse(readFileSync(new URL('../editorial/rank.json', import.meta.url)))
+test('Rank It reveals sourced values only after the answer', () => {
+  const cards = rankCards(facts())
+  for (const card of cards) validateRank(card)
+  const values = new Map(facts().topics.flatMap((t) => t.items.map((i) => [t.key + i.label, i.value])))
+  for (const card of cards) {
+    for (const item of card.items) assert.equal(item.value, values.get(card.topic + item.label))
+  }
+  for (const label of ['Ψωμάκια · 63 + 8', 'Πράσινη · 2 m', 'Σίδνεϊ 2000']) {
+    const card = structuredClone(cards[0])
+    card.items[0].label = label
+    assert.throws(() => validateRank(card), undefined, label)
+  }
+})
+test('Rank It refuses facts without a recorded source', () => {
+  for (const break_ of [
+    (f) => (f.topics[0].source = 'Blog'),
+    (f) => (f.sources[0].license = 'CC BY-SA 4.0'),
+    (f) => (f.topics[0].items[0].ref = 'Q148'),
+    (f) => delete f.topics[0].items[0].ref,
+  ]) {
+    const copy = facts()
+    break_(copy)
+    assert.throws(() => rankCards(copy))
+  }
+})
+test('Rank It options get closer from Casual to Competitive', () => {
+  const gaps = new Map(facts().topics.map((t) => [t.key, t.gap]))
+  const families = Map.groupBy(rankCards(facts()), (card) => card.repeatKey)
+  for (const [key, cards] of families) {
+    const closest = ({ items }) => {
+      const sorted = items.map((i) => i.value).sort((a, b) => a - b)
+      return Math.min(...sorted.slice(1).map((v, i) => distance(gaps.get(cards[0].topic), sorted[i], v)))
+    }
+    for (const card of cards) assert(closest(card) >= 1, key)
+    assert(closest(cards[2]) <= closest(cards[0]), key)
+    assert.equal(new Set(cards.map((c) => JSON.stringify(c.items))).size, 3, key)
+  }
 })
 test('real build is deterministic, all 56 category triples meet every profile', () => {
   const packs = build()

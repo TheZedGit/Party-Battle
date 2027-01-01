@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { numeric, validateNumeric } from './numeric.mjs'
+import { rankCards, validateRank } from './rank.mjs'
 
 const root = new URL('../', import.meta.url)
 const file = (name) => fileURLToPath(new URL(name, root))
@@ -35,8 +36,14 @@ const games = {
 const files = Object.keys(games)
 const surveyInput = 'editorial/survey.json'
 const surveyRegistry = 'editorial/survey-intake.json'
+// Facts from public CC0 databases. Everything else was written for the project.
+const rankFacts = 'editorial/rank.json'
 const inputs = [
-  ...files.map((f) => 'editorial/base/' + f + '.json'),
+  ...files
+    .filter((f) => f !== 'rank')
+    .map((f) => 'editorial/base/' + f + '.json'),
+  rankFacts,
+  'tool/rank.mjs',
   'editorial/head.txt',
   'editorial/wordplay.txt',
   'editorial/actions.json',
@@ -52,9 +59,13 @@ export function verifyIntake(registry) {
     const entry = registry[path]
     assert.equal(
       entry.source,
-      path.startsWith('editorial/base/') ? 'PB-original-01' : 'PB-original-02',
+      path === rankFacts
+        ? 'WD-CC0, USDA-CC0'
+        : path.startsWith('editorial/base/')
+          ? 'PB-original-01'
+          : 'PB-original-02',
     )
-    assert.equal(entry.origin, 'project-original')
+    assert.equal(entry.origin, path === rankFacts ? 'public-cc0' : 'project-original')
     assert.equal(
       entry.sha256,
       hash(read(path)),
@@ -213,7 +224,7 @@ function lines(name) {
 }
 const idFor = (prefix, s) => prefix + hash(norm(s)).slice(0, 12)
 function additions() {
-  const extra = numeric(categories)
+  const extra = { quiz: numeric(categories) }
   for (const [category, level, answer, ...questions] of lines('knowledge')) {
     assert.equal(questions.length, 3)
     const repeatKey = idFor('pb2-k-', answer)
@@ -278,13 +289,17 @@ export function build() {
   const extra = additions(),
     packs = {}
   for (const f of files) {
-    const base = JSON.parse(read('editorial/base/' + f + '.json'))
-    assert.equal(base.source, 'PB-original-01')
     const rows = []
-    for (const [batch, source] of [
-      [base.cards, 'PB-original-01'],
-      [extra[f], 'PB-original-02'],
-    ]) {
+    const batches = []
+    if (f === 'rank') {
+      for (const card of rankCards(JSON.parse(read(rankFacts))))
+        batches.push([[card], card.source])
+    } else {
+      const base = JSON.parse(read('editorial/base/' + f + '.json'))
+      assert.equal(base.source, 'PB-original-01')
+      batches.push([base.cards, 'PB-original-01'], [extra[f], 'PB-original-02'])
+    }
+    for (const [batch, source] of batches) {
       for (const row of batch) {
         assert(!row.source || row.source === source)
         assert(!row.status || row.status === 'draft')
@@ -333,46 +348,15 @@ function arithmetic(s) {
   }, 0)
 }
 function pilot(row) {
-  if (row.answer) {
-    const [expr, answer] = row.evidence.split('=')
-    assert.equal(answer, row.answer)
-    assert.equal(arithmetic(expr), Number(answer), row.id)
-  } else {
-    const major = {
-      cm: 'm',
-      g: 'kg',
-      min: 'h',
-      s: 'min',
-      m: 'km',
-      mL: 'L',
-      λεπτά: '€',
-    }[row.unit]
-    for (const { label, value } of row.items) {
-      const expr = label.split(' · ')[1]
-      const sum = expr.split(/ (?=[+−] )/).reduce((total, part) => {
-        const match = /^([+−] )?(?:(\d+) × )?(\d+(?:[.,]\d+)?) (\S+)$/.exec(
-          part,
-        )
-        assert(match, label)
-        const [, sign, times, n, unit] = match
-        assert([major, row.unit].includes(unit), label)
-        return (
-          total +
-          (sign === '− ' ? -1 : 1) *
-            Number(times ?? 1) *
-            Number(n.replace(',', '.')) *
-            (unit === major ? row.factor : 1)
-        )
-      }, 0)
-      assert(Math.abs(sum - value) < 1e-6, label)
-    }
-  }
+  const [expr, answer] = row.evidence.split('=')
+  assert.equal(answer, row.answer)
+  assert.equal(arithmetic(expr), Number(answer), row.id)
 }
 const fields = {
   wordplay: 'target profiles sense',
   head: 'target aliases familiarity',
   quiz: 'level prompt answer evidence aliases',
-  rank: 'level criterion direction unit asOf items evidence factor',
+  rank: 'level topic criterion top bottom direction asOf items evidence',
   rush: 'prompt validityRule examples',
   actions:
     'variant action accepted seatedAction twist twistAccepted modifier prompt validityRule examples',
@@ -402,7 +386,8 @@ export function validate(packs) {
       assert(/^[a-z0-9-]+$/i.test(r.id) && !ids.has(r.id), r.id)
       ids.add(r.id)
       const fresh = r.id.startsWith('pb2-')
-      assert.equal(r.source, fresh ? 'PB-original-02' : 'PB-original-01', r.id)
+      if (f !== 'rank')
+        assert.equal(r.source, fresh ? 'PB-original-02' : 'PB-original-01', r.id)
       assert(
         r.status === 'draft' &&
           r.version === 2 &&
@@ -495,24 +480,16 @@ export function validate(packs) {
         assert(levels.slice(0, f === 'quiz' ? 3 : 4).includes(r.level))
         text(r.evidence)
         if (f === 'rank') {
-          text(r.criterion)
-          text(r.unit)
+          for (const field of ['criterion', 'top', 'bottom', 'topic']) text(r[field])
           assert(['ascending', 'descending'].includes(r.direction))
-          assert.equal(r.items.length, 3 + levels.indexOf(r.level))
           unique(r.items.map((i) => i.label))
-          assert(
-            r.items.every(
-              (i) => Number.isFinite(i.value) && Object.keys(i).length === 2,
-            ),
-          )
-          assert.equal(
-            new Set(r.items.map((i) => i.value)).size,
-            r.items.length,
-          )
+          r.items.forEach((i) => text(i.shown))
+          validateRank(r)
         } else {
           text(r.prompt)
           text(r.answer)
         }
+        if (f === 'rank') continue
         if (r.id.startsWith('pb2-k-')) {
           assert.equal(r.repeatKey, idFor('pb2-k-', r.answer))
           assert(
@@ -580,15 +557,18 @@ export function coverage(packs) {
               ].entries())
                 assert(cards.filter((r) => r.variant === v).length >= min[idx])
             }
-            if (['Rapid Quiz', 'Rank It'].includes(game)) {
+            if (game === 'Rank It')
+              for (const level of levels)
+                assert(
+                  cards.filter((r) => r.level === level).length >= 4,
+                  profile + ' ' + game + ' ' + level + ' ' + selected,
+                )
+            if (game === 'Rapid Quiz') {
               for (const era of ['Before 2000', '2000s', '2010s', '2020s']) {
                 const universal = cards.filter(
                   (r) => r.period === era && r.origin === 'Universal',
                 )
-                for (const [idx, n] of (game === 'Rapid Quiz'
-                  ? [12, 7, 4]
-                  : [2, 2, 2, 2]
-                ).entries())
+                for (const [idx, n] of [12, 7, 4].entries())
                   assert(
                     universal.filter((r) => r.level === levels[idx]).length >=
                       n,
