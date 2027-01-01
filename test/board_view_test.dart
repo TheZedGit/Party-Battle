@@ -49,5 +49,38 @@ void main() {
     expect(find.byIcon(Icons.check_circle), findsOneWidget);
     expect(find.byIcon(Icons.cancel_outlined), findsOneWidget);
     expect(find.byType(IconButton), findsNothing);
+    expect(find.bySemanticsLabel('Λάθος θέση'), findsOneWidget);
+  });
+
+  testWidgets('a board without ends tells found answers from closed ones', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: BoardView(
+            board: const LanBoard(
+              title: 'Πώς τρώτε τη μπριζόλα;',
+              top: '',
+              bottom: '',
+              items: [
+                LanItem('Ψημένη', value: '38 %', right: true),
+                LanItem('Ωμή', value: '5 %', right: false),
+                LanItem(LanItem.hidden),
+              ],
+            ),
+            actions: const [],
+            onAction: (_) {},
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(BoardEnd), findsNothing);
+    expect(find.bySemanticsLabel('Βρέθηκε'), findsOneWidget);
+    expect(find.bySemanticsLabel('Δεν βρέθηκε'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Κλειστή απάντηση, θέση 3 από 3'),
+      findsOneWidget,
+    );
   });
 }

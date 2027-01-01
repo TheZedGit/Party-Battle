@@ -185,7 +185,9 @@ const tvPage = r'''
       var row = document.createElement('li');
       if (typeof item.right === 'boolean') {
         cell(row, item.right ? 'right' : 'wrong', item.right ? '✓' : '✗')
-          .setAttribute('aria-label', item.right ? 'Σωστή θέση' : 'Λάθος θέση');
+          .setAttribute('aria-label', list.top
+            ? (item.right ? 'Σωστή θέση' : 'Λάθος θέση')
+            : (item.right ? 'Βρέθηκε' : 'Δεν βρέθηκε'));
       }
       cell(row, 'label', item.label);
       if (item.value) cell(row, 'value', item.value);

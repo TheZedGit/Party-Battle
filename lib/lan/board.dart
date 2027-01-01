@@ -11,8 +11,9 @@ class LanItem {
   final bool? right;
 }
 
-/// A list the team puts in order. The TV and every connected phone show it, so
-/// it must never hold the solution before the team submits.
+/// A list the team puts in order, or the places of a survey when [top] and
+/// [bottom] are empty. The TV and every connected phone show it, so it must
+/// never hold what the team has yet to find.
 class LanBoard {
   const LanBoard({
     required this.title,
@@ -86,10 +87,11 @@ class BoardEnd extends StatelessWidget {
   );
 }
 
-/// One place of the correct order, after the answer.
+/// One place of the correct order, or one answer of a survey.
 class BoardAnswer extends StatelessWidget {
-  const BoardAnswer(this.item, {super.key});
+  const BoardAnswer(this.item, {super.key, this.ordered = true});
   final LanItem item;
+  final bool ordered;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -98,7 +100,12 @@ class BoardAnswer extends StatelessWidget {
         Icon(
           right ? Icons.check_circle : Icons.cancel_outlined,
           size: 22,
-          semanticLabel: right ? 'Σωστή θέση' : 'Λάθος θέση',
+          semanticLabel: switch ((ordered, right)) {
+            (true, true) => 'Σωστή θέση',
+            (true, false) => 'Λάθος θέση',
+            (false, true) => 'Βρέθηκε',
+            (false, false) => 'Δεν βρέθηκε',
+          },
         ),
         const SizedBox(width: 10),
       ],
@@ -155,7 +162,7 @@ class BoardView extends StatelessWidget {
         if (board.top.isNotEmpty) BoardEnd(board.top, top: true),
         for (final (i, item) in board.items.indexed)
           if (item.value != null)
-            BoardAnswer(item)
+            BoardAnswer(item, ordered: board.top.isNotEmpty)
           else
             Card(
               margin: EdgeInsets.zero,
