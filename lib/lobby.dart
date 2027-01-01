@@ -4,9 +4,9 @@ import 'game.dart';
 import 'game_art.dart';
 import 'catalog.dart';
 import 'hub.dart' show GameInfo, games, showGameRules;
+import 'team_symbol.dart';
 
 const _violet = Color(0xff6331c6);
-const _lavender = Color(0xffbd9bff);
 const categoryLabels = {
   'Everyday Life': 'Καθημερινότητα',
   'Food & Drinks': 'Φαγητό και ποτό',
@@ -144,6 +144,7 @@ class _LobbyState extends State<Lobby> {
   final selected = <String>{};
   ContentFilters filters = const ContentFilters();
   final teams = ['Αστέρια', 'Κεραυνοί'];
+  final symbols = [...defaultTeamSymbols];
   final players = [
     ['Παίκτης Α1', 'Παίκτης Α2'],
     ['Παίκτης Β1', 'Παίκτης Β2'],
@@ -269,7 +270,9 @@ class _LobbyState extends State<Lobby> {
   void start() {
     FocusManager.instance.primaryFocus?.unfocus();
     final categories = {...selected};
-    final teamNames = [for (final team in teams) team.trim()];
+    final teamNames = [
+      for (int i = 0; i < 2; i++) teamLabel(symbols[i], teams[i]),
+    ];
     final rosters = [
       for (final group in players) [for (final player in group) player.trim()],
     ];
@@ -535,16 +538,17 @@ class _LobbyState extends State<Lobby> {
                 initialValue: teams[i],
                 maxLength: 22,
                 decoration: InputDecoration(
-                  prefixIcon: Icon(
-                    i == 0 ? Icons.star_rounded : Icons.bolt_rounded,
-                    color: Theme.of(context).brightness == Brightness.dark
-                        ? _lavender
-                        : _violet,
-                  ),
                   labelText: i == 0 ? 'Ομάδα Α' : 'Ομάδα Β',
                   counterText: '',
                 ),
                 onChanged: (value) => setState(() => teams[i] = value),
+              ),
+              const SizedBox(height: 8),
+              TeamSymbolPicker(
+                id: 'team-$i',
+                team: i,
+                symbols: symbols,
+                onChanged: (symbol) => setState(() => symbols[i] = symbol),
               ),
               for (int j = 0; j < players[i].length; j++)
                 TextFormField(

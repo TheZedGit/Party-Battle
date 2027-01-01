@@ -81,7 +81,7 @@ void main() {
     await tap(play);
     expect(starts.single[0], {'Everyday Life', 'Food & Drinks', 'Technology'});
     expect(starts.single[1], 'Competitive');
-    expect((starts.single[2] as List<String>).first, 'Λύκοι');
+    expect((starts.single[2] as List<String>).first, '★ Λύκοι');
     expect((starts.single[3] as List<List<String>>).first, hasLength(3));
   });
 

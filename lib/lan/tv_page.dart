@@ -76,11 +76,11 @@ const tvPage = r'''
     <p id="phase" hidden></p>
     <div class="teams" id="teams" hidden>
       <div class="team" id="team-0">
-        <div class="team-name"><span class="symbol" aria-hidden="true">▲</span><span id="name-0"></span></div>
+        <div class="team-name"><span class="symbol" id="symbol-0" aria-hidden="true">▲</span><span id="name-0"></span></div>
         <p class="score" id="score-0"></p>
       </div>
       <div class="team" id="team-1">
-        <div class="team-name"><span class="symbol" aria-hidden="true">●</span><span id="name-1"></span></div>
+        <div class="team-name"><span class="symbol" id="symbol-1" aria-hidden="true">●</span><span id="name-1"></span></div>
         <p class="score" id="score-1"></p>
       </div>
     </div>
@@ -135,7 +135,9 @@ const tvPage = r'''
     show('phase', state.phase);
     get('teams').hidden = state.teams.length === 0;
     for (var i = 0; i < 2; i++) {
-      show('name-' + i, state.teams[i] || '');
+      var picked = /^([★◆●▲■✚]) (.+)$/.exec(state.teams[i] || '');
+      show('symbol-' + i, picked ? picked[1] : ['▲', '●'][i]);
+      show('name-' + i, picked ? picked[2] : state.teams[i] || '');
       show('score-' + i, typeof state.scores[i] === 'number' ? String(state.scores[i]) : '');
       get('team-' + i).hidden = typeof state.teams[i] !== 'string';
       if (state.active === i) get('team-' + i).setAttribute('data-active', '');

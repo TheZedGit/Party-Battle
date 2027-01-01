@@ -251,6 +251,7 @@ void main() {
           expect(find.text('Πίνακας ${round + 1} / 4'), findsOneWidget);
           expect(projection().prompt, isNull);
           expect(projection().secret, isNull);
+          await t.ensureVisible(find.text('Έναρξη'));
           await t.tap(find.text('Έναρξη'));
           await t.pump();
           await t.pump(const Duration(seconds: 3));
