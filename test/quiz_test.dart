@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:party_battle/round_rules.dart';
 import 'package:party_battle/session.dart';
 import 'package:party_battle/quiz.dart';
 
@@ -214,7 +215,7 @@ void main() {
           items.setAll(0, items.reversed.toList());
         expect(items.length, 3 + i ~/ 2);
         if (i.isEven) {
-          await t.pump(const Duration(seconds: 30));
+          await t.pump(Duration(seconds: rankItSeconds(i)));
         } else {
           for (int pos = 0; pos < items.length; pos++) {
             final label = items[pos]['label'] as String;

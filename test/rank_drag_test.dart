@@ -159,7 +159,7 @@ void main() {
   testWidgets('time running out drops a row that is still held', (t) async {
     await _start(t);
     final finger = await _lift(t, _grip(0), 2);
-    await t.pump(const Duration(seconds: 30));
+    await t.pump(const Duration(seconds: 90));
     await t.pump();
     expect(find.text('Έληξε ο χρόνος'), findsOneWidget);
     expect(find.byIcon(Icons.drag_indicator), findsNothing);

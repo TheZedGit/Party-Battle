@@ -118,7 +118,11 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
       order = List.of(solution)..shuffle();
       if (solved) order.add(order.removeAt(0));
       phase = _Step.answer;
-      startClock(30, () => submit(timeout: true), warn: true);
+      startClock(
+        rankItSeconds(attempt),
+        () => submit(timeout: true),
+        warn: true,
+      );
       checkpoint();
     } else if (buzzer) {
       phase = _Step.buzz;
@@ -285,14 +289,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
               child: Container(
                 color: Colors.transparent,
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.drag_indicator, size: 20),
-                    Text('${i + 1}'),
-                  ],
-                ),
+                child: const Icon(Icons.drag_indicator, size: 20),
               ),
             ),
             Expanded(
@@ -300,6 +297,9 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
                 index: i,
                 child: Text(
                   order[i]['label'],
+                  // The place is spoken, never printed beside the option.
+                  semanticsLabel:
+                      '${order[i]['label']}, θέση ${i + 1} από ${order.length}',
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
@@ -321,6 +321,46 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
       ),
     ),
   );
+  String get top => card['top'] as String? ?? 'Πρώτο';
+  String get bottom => card['bottom'] as String? ?? 'Τελευταίο';
+  String shown(RowData item) =>
+      item['shown'] as String? ?? '${item['value']} ${card['unit']}';
+  Widget end(IconData icon, String label) => Row(
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      ExcludeSemantics(child: Icon(icon, size: 18)),
+      const SizedBox(width: 6),
+      Flexible(
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+        ),
+      ),
+    ],
+  );
+  Widget answerRow(int i) {
+    final right = order[i] == solution[i];
+    return Row(
+      children: [
+        Icon(
+          right ? Icons.check_circle : Icons.cancel_outlined,
+          size: 22,
+          semanticLabel: right ? 'Σωστή θέση' : 'Λάθος θέση',
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            solution[i]['label'],
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Flexible(child: Text(shown(solution[i]), textAlign: TextAlign.end)),
+      ],
+    );
+  }
+
   Widget zone(int i) => Expanded(
     child: RotatedBox(
       quarterTurns: i == 0 ? 2 : 0,
@@ -405,8 +445,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
       judgeSecret: switch (true) {
         _ when rank && reviewing => [
           card['criterion'],
-          for (final item in solution)
-            "${item['label']} → ${item['value']} ${card['unit']}",
+          for (final item in solution) "${item['label']} → ${shown(item)}",
         ].join('\n'),
         _
             when !rank &&
@@ -479,7 +518,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
         hint('$level  ·  +$points'),
         hint(
           rank
-              ? 'Δώστε το κινητό στον παίκτη. Βάλτε τα στοιχεία στη σωστή σειρά με σύρσιμο ή με τα βέλη. Στα 30″ κλειδώνει αυτόματα.'
+              ? 'Δείτε μαζί όλες τις επιλογές, συζητήστε και βάλτε τες στη σειρά με σύρσιμο ή με τα βέλη. Έχετε ${rankItSeconds(attempt)}″. Υποβάλετε μόλις συμφωνήσετε.'
               : buzzer
               ? 'Βάλτε το κινητό ανάμεσα στις ομάδες. Πατήστε πρώτοι το όνομά σας μέσα σε 10″ και απαντήστε σε 5″.'
               : 'Διαβάζει ο κριτής της ομάδας ${s.teams[1 - team]}. Απαντά $player από την ομάδα ${s.teams[team]}. Ο κριτής ξεκινά τα 10″ μετά την ανάγνωση.',
@@ -511,8 +550,14 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
       if (phase == _Step.answer) ...[
         if (buzzer) heading(s.teams[fastest!]),
         if (rank) ...[
-          hint(card['criterion']),
+          Text(
+            card['criterion'],
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+          ),
+          end(Icons.arrow_upward, top),
           ranking(paused),
+          end(Icons.arrow_downward, bottom),
         ] else
           heading(card['prompt']),
       ],
@@ -521,8 +566,9 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
         if (rank) ...[
           hint(card['criterion']),
           heading('Σωστή σειρά'),
-          for (final e in solution)
-            hint("${e['label']}  →  ${e['value']} ${card['unit']}"),
+          end(Icons.arrow_upward, top),
+          for (int i = 0; i < solution.length; i++) answerRow(i),
+          end(Icons.arrow_downward, bottom),
         ] else ...[
           hint(card['prompt']),
           heading('Απάντηση • $acceptedAnswer'),
@@ -575,7 +621,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
             children: [
               time,
               const SizedBox(width: 10),
-              Flexible(child: Text('Στοιχεία: ${order.length}')),
+              Flexible(child: Text('Επιλογές: ${order.length}')),
             ],
           )
         else if (phase == _Step.answer || phase == _Step.buzz)
