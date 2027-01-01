@@ -9,6 +9,7 @@ import '../awake.dart';
 import 'bridge.dart';
 import '../judge.dart';
 import '../round_ui.dart';
+import 'phases.dart';
 import 'mic_lease.dart';
 import 'wire.dart';
 
@@ -706,7 +707,13 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
       if (state['game'] case final String game when game.isNotEmpty)
         Text(game, style: text.headlineMedium),
       if (state['phase'] case final String phase when phase.isNotEmpty)
-        Text(phase, style: text.titleLarge),
+        Text(
+          [
+            phaseLabel(phase),
+            if (state['round'] case final String round) round,
+          ].join('  •  '),
+          style: text.titleLarge,
+        ),
       if (team >= 0 && team < teams.length) Text('Ομάδα ${teams[team]}'),
       for (
         var index = 0;

@@ -28,6 +28,9 @@ const tvPage = r'''
     letter-spacing: .12em; font-variant-numeric: tabular-nums; color: var(--accent); }
   #game { margin: 0; font-size: clamp(1.5rem, 6vh, 5rem); line-height: 1.15;
     overflow-wrap: anywhere; }
+  .title { display: flex; justify-content: space-between; align-items: baseline; gap: 2vw; }
+  #round { margin: 0; color: var(--muted); white-space: nowrap; font-weight: 750;
+    font-size: clamp(1.2rem, 4.5vh, 4rem); font-variant-numeric: tabular-nums; }
   #phase { margin: .75vh 0 3vh; color: var(--accent); font-weight: 700;
     font-size: clamp(1.2rem, 4vh, 3.5rem); overflow-wrap: anywhere; }
   .teams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2vw; }
@@ -72,7 +75,7 @@ const tvPage = r'''
     <p id="notice-help"></p>
   </section>
   <section id="board" hidden>
-    <h1 id="game"></h1>
+    <div class="title"><h1 id="game"></h1><p id="round" hidden></p></div>
     <p id="phase" hidden></p>
     <div class="teams" id="teams" hidden>
       <div class="team" id="team-0">
@@ -133,6 +136,7 @@ const tvPage = r'''
     get('board').hidden = false;
     show('game', state.game || 'Party Battle');
     show('phase', state.phase);
+    show('round', state.round || '');
     get('teams').hidden = state.teams.length === 0;
     for (var i = 0; i < 2; i++) {
       var picked = /^([★◆●▲■✚]) (.+)$/.exec(state.teams[i] || '');

@@ -90,6 +90,7 @@ void main() {
             unorderedEquals([
               'game',
               'phase',
+              'round',
               'scores',
               'teams',
               'active',

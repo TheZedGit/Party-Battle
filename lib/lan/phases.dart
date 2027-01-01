@@ -1,0 +1,20 @@
+/// What a connected phone and the TV show for the host's current phase.
+String phaseLabel(String phase) => switch (phase) {
+  'games' || 'content' || 'roster' => 'Προετοιμασία',
+  'briefing' => 'Επόμενο παιχνίδι',
+  'table' => 'Τουρνουά',
+  'recap' || 'result' || 'done' => 'Αποτέλεσμα',
+  'finalScore' => 'Τελικό αποτέλεσμα',
+  'handoff' => 'Αλλαγή παίκτη',
+  'ready' => 'Ετοιμαστείτε',
+  'countdown' => 'Ξεκινάμε',
+  'reading' || 'read' => 'Ανάγνωση',
+  'playing' || 'live' || 'answer' => 'Παίζουν',
+  'buzz' => 'Πατήστε πρώτοι',
+  'type' => 'Καταχώριση απάντησης',
+  'judge' => 'Απόφαση κριτή',
+  'steal' => 'Ευκαιρία για κλέψιμο',
+  'rebound' => 'Comeback Rebound',
+  'review' => 'Ανασκόπηση',
+  _ => phase,
+};

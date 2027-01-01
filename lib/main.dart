@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'game.dart';
+import 'round_rules.dart';
 import 'round_ui.dart';
 import 'recovery.dart';
 import 'settings.dart';
@@ -954,6 +955,9 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
     return LanFrame(
       game: 'Wordplay',
       phase: phase.name,
+      round: phase == _Stage.result
+          ? null
+          : "${g.turn + 1} / ${attemptCount('Wordplay')}",
       revision: (g.turn, g.entries.length, level),
       teams: widget.teams,
       scores: g.scores,

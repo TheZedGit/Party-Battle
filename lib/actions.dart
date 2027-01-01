@@ -392,6 +392,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
     return LanFrame(
       game: s.game,
       phase: phase.name,
+      round: phase == _Stage.done ? null : '${turn + 1} / $rounds',
       revision: (
         turn,
         draw,

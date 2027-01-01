@@ -113,7 +113,8 @@ void main() {
 
       tv.publish({
         'game': 'Wordplay',
-        'phase': 'Προσπάθεια',
+        'phase': 'playing',
+        'round': '2 / 4',
         'teams': [
           'Κορυφές',
           {'answer': 'PRIVATE'},
@@ -136,7 +137,8 @@ void main() {
       expect(payload, isNot(contains('PRIVATE')));
       expect(jsonDecode(payload), {
         'game': 'Wordplay',
-        'phase': 'Προσπάθεια',
+        'phase': 'Παίζουν',
+        'round': '2 / 4',
         'teams': ['Κορυφές', 'Κύματα'],
         'scores': [12, 10],
         'seconds': 42,

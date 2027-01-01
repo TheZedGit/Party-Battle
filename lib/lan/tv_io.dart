@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'phases.dart';
 import 'tv_page.dart';
 
 class TvServer {
@@ -314,7 +315,11 @@ String _publicSnapshot(Map<String, dynamic> state) {
   final active = state['active'];
   return jsonEncode({
     'game': state['game'] is String ? state['game'] : '',
-    'phase': state['phase'] is String ? state['phase'] : '',
+    'phase': switch (state['phase']) {
+      final String phase => phaseLabel(phase),
+      _ => '',
+    },
+    'round': state['round'] is String ? state['round'] : null,
     'teams': firstTwo<String>(state['teams']),
     'scores': firstTwo<int>(state['scores']),
     'seconds': seconds is int && seconds >= 0 ? seconds : null,

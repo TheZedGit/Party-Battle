@@ -13,6 +13,7 @@ final lan = LanController();
 
 class LanFrame extends StatefulWidget {
   const LanFrame({
+    this.round,
     super.key,
     required this.child,
     required this.game,
@@ -46,6 +47,7 @@ class LanFrame extends StatefulWidget {
   final bool paused;
   final VoidCallback? onDisconnect;
   final Object? revision;
+  final String? round;
   @override
   State<LanFrame> createState() => _FrameState();
 }
@@ -382,6 +384,7 @@ class LanController extends ChangeNotifier {
     final signature = jsonEncode([
       frame.game,
       frame.phase,
+      frame.round,
       frame.teams,
       frame.scores,
       frame.active,
@@ -562,6 +565,7 @@ class LanController extends ChangeNotifier {
     final public = <String, dynamic>{
       'game': f?.game ?? 'Party Battle',
       'phase': f?.phase ?? 'Αναμονή',
+      'round': f?.round,
       'teams': f?.teams ?? ['Α', 'Β'],
       'scores': f?.scores ?? [0, 0],
       'seconds': f?.seconds,

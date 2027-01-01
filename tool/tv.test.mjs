@@ -18,10 +18,10 @@ function board(teams, active = 0) {
   const context = { document };
   vm.runInNewContext(`${script}\n${body}\nglobalThis.render = render;\n})();`, context);
   const draw = names => {
-    context.render({ game: 'Wordplay', phase: '', teams: names, scores: [0, 0], active, seconds: null });
+    context.render({ game: 'Wordplay', phase: '', round: '2 / 4', teams: names, scores: [0, 0], active, seconds: null });
     return [0, 1].map(i => `${element(`symbol-${i}`).textContent}|${element(`name-${i}`).textContent}`);
   };
-  return { draw, first: draw(teams) };
+  return { draw, element, first: draw(teams) };
 }
 
 test('the TV shows one mark per team, the one it picked', () => {
@@ -36,4 +36,9 @@ test('names without a symbol keep the fixed marks', () => {
   assert.deepEqual(first, ['▲|Αστέρια', '●|★Κεραυνοί']);
   assert.deepEqual(draw(['■ Α', '✚ Β']), ['■|Α', '✚|Β']);
   assert.deepEqual(draw(['Α', 'Β']), ['▲|Α', '●|Β'], 'an older match after a newer one');
+});
+
+test('the TV shows which attempt is played', () => {
+  assert.match(page, /id="round"/);
+  assert.equal(board(['★ Α', '◆ Β']).element('round').textContent, '2 / 4');
 });

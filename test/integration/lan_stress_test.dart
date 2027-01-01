@@ -138,6 +138,7 @@ class _Display {
       unorderedEquals([
         'game',
         'phase',
+        'round',
         'teams',
         'scores',
         'seconds',

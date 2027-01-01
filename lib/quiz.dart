@@ -356,6 +356,12 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
     return LanFrame(
       game: s.game,
       phase: phase.name,
+      round: switch (phase) {
+        _Step.done => null,
+        _ when rank => '${index + 1} / 8',
+        _ when buzzer => '${index - 11} / 3',
+        _ => '${turn + 1} / 4',
+      },
       revision: (
         index,
         orderVersion,

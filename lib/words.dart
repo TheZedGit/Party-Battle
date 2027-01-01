@@ -659,6 +659,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
     return LanFrame(
       game: s.game,
       phase: phase.name,
+      round: phase == _Phase.done ? null : '${round + 1} / $rounds',
       revision: (
         round,
         word,
