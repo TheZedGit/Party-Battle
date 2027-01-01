@@ -222,6 +222,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
       for (int i = 0; i < order.length; i++)
         Card(
           key: Key('position-$i'),
+          margin: const EdgeInsets.symmetric(horizontal: 4),
           child: Row(
             children: [
               Padding(
@@ -422,7 +423,6 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
         if (buzzer) heading(s.teams[fastest!]),
         if (rank) ...[
           hint(card['criterion']),
-          hint('Στοιχεία: ${order.length} · Χρησιμοποίησε τα βέλη'),
           ranking(),
         ] else
           heading(card['prompt']),
@@ -475,7 +475,17 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
     ];
     return Column(
       children: [
-        if (phase == _Step.answer || phase == _Step.buzz) time,
+        if (phase == _Step.answer && rank)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              time,
+              const SizedBox(width: 10),
+              Flexible(child: Text('Στοιχεία: ${order.length}')),
+            ],
+          )
+        else if (phase == _Step.answer || phase == _Step.buzz)
+          time,
         Expanded(
           child: Center(
             child: Scrollbar(

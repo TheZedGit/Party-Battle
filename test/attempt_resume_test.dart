@@ -181,4 +181,41 @@ void main() {
       });
     },
   );
+  testWidgets('Rank It Expert shows all six rows on a small Android viewport', (
+    t,
+  ) async {
+    await t.binding.setSurfaceSize(const Size(360, 640));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    final card = <String, dynamic>{
+      'id': 'rank-expert',
+      'level': 'Expert',
+      'criterion': 'Από τα περισσότερα στα λιγότερα τεμάχια.',
+      'direction': 'descending',
+      'items': [
+        for (int i = 1; i <= 6; i++) {'label': 'Επιλογή $i', 'value': i},
+      ],
+    };
+    await open(
+      t,
+      QuizGame(
+        session: session(
+          'Rank It',
+          [card],
+          resume: {
+            'index': 6,
+            'scores': [0, 0],
+            'streak': 0,
+            'rapidPoints': 0,
+          },
+        ),
+      ),
+    );
+    await tap(t, 'Έτοιμοι');
+    await tap(t, 'Έναρξη');
+    await t.pump(const Duration(seconds: 3));
+    for (int i = 1; i <= 6; i++) {
+      expect(find.text('Επιλογή $i').hitTestable(), findsOneWidget);
+    }
+    expect(find.text('Υποβολή').hitTestable(), findsOneWidget);
+  });
 }
