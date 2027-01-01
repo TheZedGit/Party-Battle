@@ -14,6 +14,10 @@ function job(id) {
   return body[1];
 }
 
+function condition(body) {
+  return body.match(/^ {4}if: ([^\r\n]+)/m)?.[1];
+}
+
 test('Android CI retains its checks and uploads one unsigned APK', () => {
   const build = job('android');
   for (const command of ['tool/content.test.mjs', 'tool/release.test.mjs', 'node tool/content.mjs --check',
@@ -38,9 +42,10 @@ test('mobile builds pin setup actions and verify Flutter before adding it to PAT
   }
 });
 
-test('only the isolated main-push signing job can read the Android signing secrets', () => {
+test('only the isolated signing job on main can read the Android signing secrets', () => {
   const sign = job('sign_android');
-  assert.match(sign, /if: github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'/);
+  assert.equal(condition(sign),
+    "github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.release)");
   assert.match(sign, /needs: android/);
   assert.match(sign, /environment: android-signing/);
   assert.match(sign, /contents: read/);
@@ -61,9 +66,11 @@ test('only the isolated main-push signing job can read the Android signing secre
   assert.equal(workflow.match(/secrets\.ANDROID_KEYSTORE_/g)?.length, 2);
 });
 
-test('publication uses only the signed artifacts and serializes immutable main-push releases', () => {
+test('publication uses only the signed artifacts and serializes immutable releases requested on main', () => {
   const publish = job('publish_android');
-  assert.match(publish, /if: github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'/);
+  assert.equal(condition(publish),
+    "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.release");
+  assert.match(workflow, /workflow_dispatch:\r?\n {4}inputs:\r?\n {6}release:\r?\n(?: {8}[^\n]*\n)*? {8}type: boolean\r?\n {8}default: false/);
   assert.match(publish, /needs: sign_android/);
   assert.match(publish, /artifact-ids: \$\{\{ needs\.sign_android\.outputs\.signed_artifact_id \}\}/);
   assert.match(publish, /contents: write/);
