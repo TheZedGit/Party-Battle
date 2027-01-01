@@ -134,7 +134,7 @@ void main() {
       // A leads by 2, B gets the rebound on A's next misses.
       if (i == 3 || i == 5) {
         expect(find.text('Comeback Rebound'), findsOneWidget);
-        await tap(t, 'Έναρξη 15″');
+        await tap(t, 'Έναρξη 30″');
         await tap(t, 'Σωστό');
         await tap(t, 'Κλείδωμα σκορ');
       }

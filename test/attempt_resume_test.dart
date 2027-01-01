@@ -127,7 +127,7 @@ void main() {
     );
     expect(find.text('Comeback Rebound'), findsOneWidget);
     expect(find.text('Original'), findsOneWidget);
-    await tap(t, 'Έναρξη 15″');
+    await tap(t, 'Έναρξη 30″');
     await tap(t, 'Σωστό');
     await tap(t, 'Κλείδωμα σκορ');
     expect(saved, {

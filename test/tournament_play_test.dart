@@ -153,7 +153,7 @@ void main() {
       await tapKey(PowerStart.startKey);
       await tester.pump(const Duration(seconds: 3));
       for (var answer = 0; answer < 10; answer++) {
-        await tester.pump(const Duration(seconds: 15));
+        await tester.pump(const Duration(seconds: 30));
       }
       await button('Κλείδωμα σκορ');
     }

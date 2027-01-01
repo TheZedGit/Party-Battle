@@ -182,7 +182,7 @@ void main() {
       expect(tournament.progress, turn == 0 ? [0, 0] : [1, 0]);
       await words.tap(t, 'Κλείδωμα σκορ');
     }
-    await words.tap(t, 'Έναρξη 15″');
+    await words.tap(t, 'Έναρξη 30″');
     await words.tap(t, 'Σωστό');
     await words.tap(t, 'Κλείδωμα σκορ');
     expect(tournament.progress, [1, 0]);

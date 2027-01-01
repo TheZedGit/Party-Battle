@@ -1,6 +1,6 @@
-const wordRushSeconds = 15;
+const wordRushSeconds = 30;
 const popularAnswerSeconds = 20;
-const reboundSeconds = 15;
+const reboundSeconds = 30;
 
 const _openingOffsets = {
   'Wordplay': [0, 1, 1, 0],

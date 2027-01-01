@@ -122,9 +122,9 @@ void main() {
         await t.tap(find.text('Σωστό'));
         await t.pump();
         await t.pump(const Duration(seconds: 5));
-        expect(find.text('10″'), findsOneWidget);
+        expect(find.text('25″'), findsOneWidget);
         expect(find.textContaining('2/10'), findsOneWidget);
-        await t.pump(const Duration(seconds: 10));
+        await t.pump(const Duration(seconds: 25));
         for (int k = 0; k < 8; k++) {
           await tap(t, 'Πάσο');
         }
