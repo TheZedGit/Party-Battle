@@ -152,6 +152,20 @@ void main() {
       taken.forEach(bank.mark);
     }
   });
+  test('Rank It keeps topics apart after every card was played', () async {
+    final bank = await Catalog.load();
+    for (final profile in catalogProfiles) {
+      bank.restoreHistory({});
+      final all = bank.draw('Rank It', profile)..shuffle();
+      all.forEach(bank.mark);
+      final cards = bank.draw('Rank It', profile);
+      final taken = [
+        for (final level in ['Easy', 'Medium', 'Hard', 'Expert'])
+          ...cards.where((card) => card['level'] == level).take(2),
+      ];
+      expect(taken.map((card) => card['topic']).toSet(), hasLength(8));
+    }
+  });
   test('Rank It is ready for either origin in every category triple', () async {
     final bank = await Catalog.load();
     final all = catalogCategoryOptions.toList();
