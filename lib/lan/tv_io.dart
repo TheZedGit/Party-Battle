@@ -1,3 +1,4 @@
+import 'board.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -325,6 +326,7 @@ String _publicSnapshot(Map<String, dynamic> state) {
     'seconds': seconds is int && seconds >= 0 ? seconds : null,
     'active': active is int && (active == 0 || active == 1) ? active : null,
     'prompt': state['prompt'] is String ? state['prompt'] : null,
+    'board': LanBoard.read(state['board'])?.toJson(),
     'paused': state['paused'] == true,
   });
 }

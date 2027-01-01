@@ -62,10 +62,9 @@ Future<void> _start(WidgetTester t, {ValueNotifier<bool>? running}) async {
 /// The order the rules see, independent of any row still in flight.
 List<String> _order(WidgetTester t) => t
     .widget<LanFrame>(find.byType(LanFrame))
-    .secret!
-    .split('\n')
-    .skip(1)
-    .map((line) => line.split('. ').last)
+    .board!
+    .items
+    .map((item) => item.label)
     .toList();
 
 Finder _grip(int row) => find.descendant(

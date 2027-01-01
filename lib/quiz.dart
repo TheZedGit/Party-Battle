@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'hub.dart' show SessionTable;
 import 'judge.dart';
+import 'lan/board.dart';
 import 'lan/bridge.dart';
 import 'round_rules.dart';
 import 'round_ui.dart';
@@ -325,41 +326,13 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
   String get bottom => card['bottom'] as String? ?? 'Τελευταίο';
   String shown(RowData item) =>
       item['shown'] as String? ?? '${item['value']} ${card['unit']}';
-  Widget end(IconData icon, String label) => Row(
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      ExcludeSemantics(child: Icon(icon, size: 18)),
-      const SizedBox(width: 6),
-      Flexible(
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-        ),
-      ),
-    ],
+
+  /// A place of the correct order, and whether the team had it there.
+  LanItem answerItem(int i) => LanItem(
+    solution[i]['label'],
+    value: shown(solution[i]),
+    right: order[i] == solution[i],
   );
-  Widget answerRow(int i) {
-    final right = order[i] == solution[i];
-    return Row(
-      children: [
-        Icon(
-          right ? Icons.check_circle : Icons.cancel_outlined,
-          size: 22,
-          semanticLabel: right ? 'Σωστή θέση' : 'Λάθος θέση',
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            solution[i]['label'],
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Flexible(child: Text(shown(solution[i]), textAlign: TextAlign.end)),
-      ],
-    );
-  }
 
   Widget zone(int i) => Expanded(
     child: RotatedBox(
@@ -431,22 +404,18 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
       prompt: buzzer && (buzzing || answering || judging || reviewing)
           ? card['prompt'] as String
           : null,
-      secret: answering
-          ? rank
-                ? [
-                    card['criterion'],
-                    for (int i = 0; i < order.length; i++)
-                      '${i + 1}. ${order[i]['label']}',
-                  ].join('\n')
-                : buzzer
-                ? null
-                : card['prompt'] as String
+      board: rank && (answering || reviewing)
+          ? LanBoard(
+              title: card['criterion'] as String,
+              top: top,
+              bottom: bottom,
+              items: answering
+                  ? [for (final item in order) LanItem(item['label'])]
+                  : [for (int i = 0; i < solution.length; i++) answerItem(i)],
+            )
           : null,
+      secret: answering && !rank && !buzzer ? card['prompt'] as String : null,
       judgeSecret: switch (true) {
-        _ when rank && reviewing => [
-          card['criterion'],
-          for (final item in solution) "${item['label']} → ${shown(item)}",
-        ].join('\n'),
         _
             when !rank &&
                 (reading || (!buzzer && answering) || judging || reviewing) =>
@@ -464,9 +433,9 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
           'Έναρξη': () => powerStart.currentState?.start(),
         if (answering && rank) ...{
           for (int i = 0; i < order.length; i++) ...{
-            if (i > 0) 'Πάνω • ${i + 1}': () => reorder(i, i - 1),
+            if (i > 0) BoardView.up(i): () => reorder(i, i - 1),
             if (i < order.length - 1)
-              'Κάτω • ${i + 1}': () => reorder(i, i + 1),
+              BoardView.down(i): () => reorder(i, i + 1),
           },
           'Υποβολή': submit,
         },
@@ -555,9 +524,9 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
           ),
-          end(Icons.arrow_upward, top),
+          BoardEnd(top, top: true),
           ranking(paused),
-          end(Icons.arrow_downward, bottom),
+          BoardEnd(bottom, top: false),
         ] else
           heading(card['prompt']),
       ],
@@ -566,9 +535,9 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
         if (rank) ...[
           hint(card['criterion']),
           heading('Σωστή σειρά'),
-          end(Icons.arrow_upward, top),
-          for (int i = 0; i < solution.length; i++) answerRow(i),
-          end(Icons.arrow_downward, bottom),
+          BoardEnd(top, top: true),
+          for (int i = 0; i < solution.length; i++) BoardAnswer(answerItem(i)),
+          BoardEnd(bottom, top: false),
           if (card['evidence'] case final String source)
             Text(
               'Πηγή: $source',

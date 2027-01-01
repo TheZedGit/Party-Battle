@@ -57,10 +57,12 @@ void _expectProjection(
   String? actorSecret,
   String? judgeSecret,
   List<String>? judgeWords,
+  Map<String, dynamic>? board,
 }) {
   final frame = _frame(t);
   expect(frame.phase, phase);
   expect(frame.prompt, prompt, reason: 'Public prompt in $phase');
+  expect(frame.board?.toJson(), board, reason: 'Public board in $phase');
   expect(frame.secret, actorSecret, reason: 'Actor secret in $phase');
   expect(frame.judgeSecret, judgeSecret, reason: 'Judge secret in $phase');
   expect(frame.judgeWords, judgeWords, reason: 'Remote Judge words in $phase');
@@ -328,18 +330,34 @@ void main() {
     _expectProjection(
       t,
       'answer',
-      actorSecret:
-          "$criterion\n1. ${items[1]['label']}\n2. ${items[0]['label']}",
+      board: {
+        'title': criterion,
+        'top': 'Πρώτο',
+        'bottom': 'Τελευταίο',
+        'items': [
+          {'label': items[1]['label']},
+          {'label': items[0]['label']},
+        ],
+      },
     );
     await words.tap(t, 'Υποβολή');
     _expectRouting(t, 0, 'Α1', judge: 1);
     _expectProjection(
       t,
       'review',
-      judgeSecret: [
-        criterion,
-        for (final item in items) "${item['label']} → ${item['value']} μονάδες",
-      ].join('\n'),
+      board: {
+        'title': criterion,
+        'top': 'Πρώτο',
+        'bottom': 'Τελευταίο',
+        'items': [
+          for (final item in items)
+            {
+              'label': item['label'],
+              'value': '${item['value']} μονάδες',
+              'right': false,
+            },
+        ],
+      },
     );
     await words.tap(t, 'Κλείδωμα');
     _expectProjection(t, 'handoff');

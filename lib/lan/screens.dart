@@ -6,6 +6,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../awake.dart';
+import 'board.dart';
 import 'bridge.dart';
 import '../judge.dart';
 import '../round_ui.dart';
@@ -703,18 +704,8 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
     final actions = (state['actions'] as List? ?? []).whereType<String>();
     final handoff = state['handoff'] == true;
     final ready = state['ready'] == true;
-    return [
-      if (state['game'] case final String game when game.isNotEmpty)
-        Text(game, style: text.headlineMedium),
-      if (state['phase'] case final String phase when phase.isNotEmpty)
-        Text(
-          [
-            phaseLabel(phase),
-            if (state['round'] case final String round) round,
-          ].join('  •  '),
-          style: text.titleLarge,
-        ),
-      if (team >= 0 && team < teams.length) Text('Ομάδα ${teams[team]}'),
+    final board = LanBoard.read(state['board']);
+    final score = [
       for (
         var index = 0;
         index < teams.length && index < scores.length;
@@ -728,6 +719,21 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
               ? const Icon(Icons.play_arrow)
               : null,
         ),
+    ];
+    return [
+      if (state['game'] case final String game when game.isNotEmpty)
+        Text(game, style: text.headlineMedium),
+      if (state['phase'] case final String phase when phase.isNotEmpty)
+        Text(
+          [
+            phaseLabel(phase),
+            if (state['round'] case final String round) round,
+          ].join('  •  '),
+          style: text.titleLarge,
+        ),
+      if (team >= 0 && team < teams.length) Text('Ομάδα ${teams[team]}'),
+      // An order needs the room, so the scores move below it.
+      if (board == null) ...score,
       if (state['seconds'] case final int seconds)
         RoundTimer(
           seconds: seconds,
@@ -740,6 +746,12 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
         ),
       if (state['prompt'] case final String prompt when prompt.isNotEmpty)
         Text(prompt, style: text.headlineSmall),
+      if (board != null)
+        BoardView(
+          board: board,
+          actions: actions,
+          onAction: (action) => _send(state, 'act', action),
+        ),
       const SizedBox(height: 16),
       if (handoff) ...[
         if (MediaQuery.accessibleNavigationOf(context))
@@ -791,13 +803,15 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
             runSpacing: 8,
             children: [
               for (final action in actions)
-                FilledButton.tonal(
-                  onPressed: () => _send(state, 'act', action),
-                  child: Text(action),
-                ),
+                if (board == null || !BoardView.owns(action))
+                  FilledButton.tonal(
+                    onPressed: () => _send(state, 'act', action),
+                    child: Text(action),
+                  ),
             ],
           ),
       ],
+      if (board != null) ...score,
     ];
   }
 }

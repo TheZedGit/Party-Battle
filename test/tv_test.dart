@@ -128,6 +128,15 @@ void main() {
         'seconds': 42,
         'active': 0,
         'prompt': {'answer': 'PRIVATE'},
+        'board': {
+          'title': 'Σειρά',
+          'top': 'Πρώτο',
+          'bottom': 'Τελευταίο',
+          'solution': ['PRIVATE'],
+          'items': [
+            {'label': 'Έβερεστ', 'answer': 'PRIVATE'},
+          ],
+        },
         'paused': false,
         'answers': ['PRIVATE'],
       });
@@ -144,6 +153,14 @@ void main() {
         'seconds': 42,
         'active': 0,
         'prompt': null,
+        'board': {
+          'title': 'Σειρά',
+          'top': 'Πρώτο',
+          'bottom': 'Τελευταίο',
+          'items': [
+            {'label': 'Έβερεστ'},
+          ],
+        },
         'paused': false,
       });
 

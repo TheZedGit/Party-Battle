@@ -144,6 +144,7 @@ class _Display {
         'seconds',
         'active',
         'prompt',
+        'board',
         'paused',
       ]),
     );

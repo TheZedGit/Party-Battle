@@ -58,6 +58,34 @@ const tvPage = r'''
   #turn { color: var(--muted); }
   #prompt { font-weight: 750; }
   #paused { color: #ffca58; font-weight: 750; }
+  #list { min-width: 0; text-align: center; }
+  #list p { margin: 0; overflow-wrap: anywhere; }
+  #list-title { font-size: clamp(1.1rem, 3.6vh, 3.2rem); font-weight: 750; }
+  .end { margin: 1.2vh 0 !important; color: var(--accent); font-weight: 750;
+    font-size: clamp(1rem, 2.9vh, 2.6rem); }
+  #list ul { list-style: none; margin: 0; padding: 0; }
+  #list li { display: flex; align-items: center; gap: 1vw; margin: .8vh 0;
+    border: .3vh solid #483963; border-radius: 1.4vh; background: #241e36;
+    padding: 1vh 1.4vw; text-align: left; font-weight: 750;
+    font-size: clamp(1.1rem, 3.5vh, 3.1rem); line-height: 1.2; }
+  #list li .label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  #list li .value { color: var(--muted); text-align: right; }
+  #list li .right { color: #66e5c2; }
+  #list li .wrong { color: #ff9277; }
+  @media (min-width: 541px) {
+    #board[data-list] { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+      grid-template-rows: auto auto auto 1fr; column-gap: 3vw; }
+    #board[data-list] .title, #board[data-list] #phase { grid-column: 1 / 3; }
+    #board[data-list] #phase { margin-bottom: 2vh; }
+    #board[data-list] #list { grid-column: 1; grid-row: 3 / 5; }
+    #board[data-list] .center { grid-column: 2; grid-row: 3; padding: 0 0 2vh; }
+    #board[data-list] .teams { grid-column: 2; grid-row: 4; align-content: start;
+      grid-template-columns: minmax(0, 1fr); }
+    #board[data-list] .team { grid-column: 1; padding: 1.4vh 1.4vw; }
+    #board[data-list] .team-name, #board[data-list] #turn { font-size: clamp(1rem, 3vh, 2.7rem); }
+    #board[data-list] .score { font-size: clamp(1.8rem, 6vh, 5.4rem); }
+    #board[data-list] #time { font-size: min(12vh, 9vw); padding: .6vh 2vw; }
+  }
   @media (max-width: 540px) and (orientation: portrait) {
     .team-name { font-size: clamp(1rem, 3vh, 1.7rem); }
   }
@@ -93,6 +121,12 @@ const tvPage = r'''
       <p id="turn" hidden></p>
       <p id="prompt" hidden></p>
     </div>
+    <div id="list" hidden>
+      <p id="list-title"></p>
+      <p class="end"><span aria-hidden="true">▲ </span><span id="list-top"></span></p>
+      <ul id="list-items"></ul>
+      <p class="end"><span aria-hidden="true">▼ </span><span id="list-bottom"></span></p>
+    </div>
   </section>
 </main>
 <script nonce="__NONCE__">
@@ -126,6 +160,36 @@ const tvPage = r'''
     show('notice-help', help);
     show('code', code || '');
   }
+  function cell(row, name, value) {
+    var part = document.createElement('span');
+    part.className = name;
+    part.textContent = value;
+    row.appendChild(part);
+    return part;
+  }
+  function showList(list) {
+    get('list').hidden = !list;
+    get('list-items').textContent = '';
+    if (!list) {
+      get('board').removeAttribute('data-list');
+      return;
+    }
+    get('board').setAttribute('data-list', '');
+    get('list-title').textContent = list.title;
+    get('list-top').textContent = list.top;
+    get('list-bottom').textContent = list.bottom;
+    for (var i = 0; i < list.items.length; i++) {
+      var item = list.items[i];
+      var row = document.createElement('li');
+      if (typeof item.right === 'boolean') {
+        cell(row, item.right ? 'right' : 'wrong', item.right ? '✓' : '✗')
+          .setAttribute('aria-label', item.right ? 'Σωστή θέση' : 'Λάθος θέση');
+      }
+      cell(row, 'label', item.label);
+      if (item.value) cell(row, 'value', item.value);
+      get('list-items').appendChild(row);
+    }
+  }
   function render(state) {
     lastSignal = Date.now();
     approved = true;
@@ -156,12 +220,14 @@ const tvPage = r'''
     get('paused').hidden = !state.paused;
     show('turn', state.teams[state.active] ? 'Παίζουν οι ' + state.teams[state.active] : '');
     show('prompt', state.prompt || '');
+    showList(state.board);
   }
   function offline() {
     status('Εκτός σύνδεσης', true);
     if (approved) {
       show('prompt', '');
       show('time', '');
+      showList(null);
     }
     notice('Χάθηκε η σύνδεση', 'Αναμονή νέου σήματος από τον Host…');
   }
@@ -194,6 +260,7 @@ const tvPage = r'''
         if (stream) stream.close();
         show('prompt', '');
         show('time', '');
+        showList(null);
         status('Εκτός σύνδεσης', true);
         notice('Η σύνδεση τερματίστηκε', 'Άνοιξε ξανά τη διεύθυνση που δείχνει ο Host.');
       }

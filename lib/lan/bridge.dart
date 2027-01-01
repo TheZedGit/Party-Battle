@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/widgets.dart';
 import '../awake.dart';
 import '../round_ui.dart';
+import 'board.dart';
 import 'wire.dart';
 import 'tv.dart';
 
@@ -25,6 +26,7 @@ class LanFrame extends StatefulWidget {
     this.judge,
     this.player,
     this.prompt,
+    this.board,
     this.secret,
     this.judgeSecret,
     this.judgeWords,
@@ -42,6 +44,9 @@ class LanFrame extends StatefulWidget {
   final int? seconds, active, judge;
   final String? player, prompt, secret, judgeSecret;
   final List<String>? judgeWords;
+
+  /// Public like [prompt].
+  final LanBoard? board;
   final Map<String, VoidCallback> actions, judgeActions;
   final void Function(int)? buzz;
   final bool paused;
@@ -391,6 +396,7 @@ class LanController extends ChangeNotifier {
       frame.judge,
       frame.player,
       frame.prompt,
+      frame.board?.toJson(),
       frame.secret,
       frame.judgeSecret,
       frame.judgeWords,
@@ -571,6 +577,7 @@ class LanController extends ChangeNotifier {
       'seconds': f?.seconds,
       'active': f?.active,
       'prompt': _masked ? null : f?.prompt,
+      'board': _masked ? null : f?.board?.toJson(),
       'paused': _masked,
     };
     _tv?.publish(public);

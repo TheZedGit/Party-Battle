@@ -97,6 +97,7 @@ void main() {
               'seconds',
               'paused',
               'prompt',
+              'board',
             ]),
           );
           final n = data['scores'][0] as int;
