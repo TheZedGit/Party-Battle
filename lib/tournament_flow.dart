@@ -617,22 +617,11 @@ class _TournamentFlowState extends State<TournamentFlow> {
         '\nΞεκινά η ομάδα ${current.teams[current.first]}',
         SetupGameBadge(game: gameInfo(current.game)),
       ),
-      ...standings(),
-      const Text('Νίκη +3 · Ισοπαλία +1 · Ήττα 0'),
-      if (current.cards.any((card) => card)) ...[
-        heading('Power Cards'),
-        for (var team = 0; team < 2; team++)
-          if (current.cards[team])
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.bolt_rounded),
-                title: Text(current.teams[team]),
-                subtitle: const Text(
-                  'Έξτρα πόντος αν σκοράρεις στην προσπάθεια που θα τη χρησιμοποιήσεις.',
-                ),
-              ),
-            ),
-      ],
+      TextButton.icon(
+        onPressed: () => showGameRules(context, game: gameInfo(current.game)),
+        icon: const Icon(Icons.help_outline_rounded),
+        label: const Text('Πώς παίζεται'),
+      ),
       if (!current.last) ...[
         heading('Προαιρετικό Contract'),
         const Text(
@@ -657,6 +646,22 @@ class _TournamentFlowState extends State<TournamentFlow> {
             key: const Key('tournament-contract-asymmetry'),
           ),
       ],
+      ...standings(),
+      const Text('Νίκη +3 · Ισοπαλία +1 · Ήττα 0'),
+      if (current.cards.any((card) => card)) ...[
+        heading('Power Cards'),
+        for (var team = 0; team < 2; team++)
+          if (current.cards[team])
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.bolt_rounded),
+                title: Text(current.teams[team]),
+                subtitle: const Text(
+                  'Έξτρα πόντος αν σκοράρεις στην προσπάθεια που θα τη χρησιμοποιήσεις.',
+                ),
+              ),
+            ),
+      ],
     ];
   }
 
@@ -677,7 +682,7 @@ class _TournamentFlowState extends State<TournamentFlow> {
       for (var team = 0; team < 2; team++)
         scoreCard(
           team,
-          '+${result.points[team]} βαθμοί τουρνουά',
+          '+${result.points[team]} ${result.points[team] == 1 ? 'βαθμός' : 'βαθμοί'} τουρνουά',
           result.scores[team],
         ),
       if (optIns.any((accepted) => accepted)) ...[
@@ -819,6 +824,20 @@ class _TournamentFlowState extends State<TournamentFlow> {
                           ),
                         ),
                       ),
+                      if (page == _Page.roster)
+                        TextButton.icon(
+                          onPressed: () => showGameRules(
+                            context,
+                            selection: selection.map(gameInfo).toList(),
+                          ),
+                          icon: const Icon(Icons.help_outline_rounded),
+                          label: const Text('Κανόνες επιλεγμένων παιχνιδιών'),
+                        ),
+                      if (page == _Page.briefing && !tournament!.last)
+                        Text(
+                          'Contract · ${optIns.where((enabled) => enabled).length}/2 ομάδες',
+                          textAlign: TextAlign.center,
+                        ),
                       Padding(
                         padding: const EdgeInsets.only(top: 6, bottom: 12),
                         child: FilledButton(

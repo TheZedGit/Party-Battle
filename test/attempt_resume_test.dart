@@ -73,9 +73,7 @@ void main() {
       await tap(t, 'Απάντησαν');
       await tap(t, 'Σωστό');
       await tap(t, 'Κλείδωμα');
-      await tap(t, 'Έτοιμοι');
-      await tap(t, 'Έναρξη');
-      await t.pump(const Duration(seconds: 3));
+      expect(find.text('Έτοιμοι'), findsNothing);
       expect(find.text('Medium'), findsOneWidget);
       expect(saved, {
         'index': 1,

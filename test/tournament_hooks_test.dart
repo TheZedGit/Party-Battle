@@ -53,9 +53,11 @@ void main() {
       ),
     );
     for (int question = 0; question < 3; question++) {
-      await words.tap(t, 'Έτοιμοι');
-      await words.tap(t, 'Έναρξη');
-      await t.pump(const Duration(seconds: 3));
+      if (question == 0) {
+        await words.tap(t, 'Έτοιμοι');
+        await words.tap(t, 'Έναρξη');
+        await t.pump(const Duration(seconds: 3));
+      }
       await words.tap(t, 'Χρόνος 10″');
       await words.tap(t, 'Απάντησαν');
       await words.tap(t, 'Σωστό');

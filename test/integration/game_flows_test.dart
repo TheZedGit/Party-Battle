@@ -45,20 +45,49 @@ void main() {
       Future<void> key(String name) => tap(find.byKey(Key(name)), settle: true);
       Future<void> press(String label) => tap(find.text(label));
       Future<void> wait(int seconds) => t.pump(Duration(seconds: seconds));
+      if (game == 'Rapid Quiz') {
+        await tap(find.text('Πώς παίζεται'), settle: true);
+        await tap(
+          find.widgetWithText(ExpansionTile, 'Rapid Quiz'),
+          settle: true,
+        );
+        expect(
+          find.textContaining('Η επόμενη ερώτηση της ίδιας σειράς'),
+          findsOneWidget,
+        );
+        await tap(find.text('Κατάλαβα'), settle: true);
+      }
       await key(game);
       if (game == 'Wordplay') await key('new-game');
       await key('continue');
+      if (game == 'Rapid Quiz') {
+        await tap(find.text('Κανόνες πριν την έναρξη'), settle: true);
+        expect(
+          find.textContaining('δηλώνουν ετοιμότητα και οι δύο ομάδες'),
+          findsOneWidget,
+        );
+        await press('Κατάλαβα');
+      }
       await key('play');
       expect(recovery.pending!['game'], game);
       final quiz = game == 'Rapid Quiz' || game == 'Rank It';
       for (var i = 0; i < entry.value; i++) {
-        if (game != 'Word Rush') await press(quiz ? 'Έτοιμοι' : 'Έτοιμος');
+        final rapidContinuation = game == 'Rapid Quiz' && i < 12 && i % 3 != 0;
+        if (game == 'Rapid Quiz' && i >= 12) {
+          await press('Έτοιμη ομάδα · Αστέρια');
+          await press('Έτοιμη ομάδα · Κεραυνοί');
+        } else if (game != 'Word Rush' && !rapidContinuation) {
+          await press(quiz ? 'Έτοιμοι' : 'Έτοιμος');
+        }
+        if (rapidContinuation) expect(find.text('Έναρξη'), findsNothing);
         if (game == 'Word Rush') {
           await press('Έτοιμη ομάδα · Αστέρια');
           await press('Έτοιμη ομάδα · Κεραυνοί');
         }
-        await press('Έναρξη');
-        await wait(3);
+        if (!rapidContinuation) {
+          await press('Έναρξη');
+          await wait(3);
+        }
         switch (game) {
           case 'Wordplay':
             await press('Σωστό');

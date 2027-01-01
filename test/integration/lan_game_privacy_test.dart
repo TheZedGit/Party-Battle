@@ -212,7 +212,7 @@ void main() {
         4,
         (i) => {
           'id': 'quiz-$i',
-          'level': buzzer ? 'Medium' : 'Easy',
+          'level': buzzer || i > 0 ? 'Medium' : 'Easy',
           'prompt': 'Ερώτηση $i',
           'answer': 'Απάντηση $i',
           'aliases': ['Συνώνυμο $i'],
@@ -223,7 +223,13 @@ void main() {
           : words.Fixture('Rapid Quiz', cards);
       await _open(t, QuizGame(session: session));
       _expectProjection(t, 'handoff');
-      await words.tap(t, 'Έτοιμοι');
+      if (buzzer) {
+        for (final team in session.teams) {
+          await words.tap(t, 'Έτοιμη ομάδα · $team');
+        }
+      } else {
+        await words.tap(t, 'Έτοιμοι');
+      }
       await _countdown(t);
       final card = session.exposed.single;
       final prompt = card['prompt'] as String;
@@ -279,7 +285,18 @@ void main() {
         judgeSecret: judgeSecret,
       );
       await words.tap(t, 'Κλείδωμα');
-      _expectProjection(t, 'handoff');
+      if (buzzer) {
+        _expectProjection(t, 'handoff');
+      } else {
+        final next = session.exposed.last;
+        expect(next['id'], isNot(card['id']));
+        _expectProjection(
+          t,
+          'read',
+          judgeSecret:
+              "${next['prompt']}\nΑπάντηση • ${next['answer']} / ${next['aliases'].single}",
+        );
+      }
     });
   }
 

@@ -22,6 +22,31 @@ String _key(String s) {
       );
 }
 
+bool matchesSurveyAnswer(RowData row, String input) {
+  final answer = _key(input);
+  final label = row['label'] as String;
+  if ([
+    label,
+    ...(row['aliases'] as List).cast<String>(),
+  ].any((value) => _key(value) == answer)) {
+    return true;
+  }
+  // The source uses an open-ended count. Accept a specific count in that bin.
+  if (_key(label) != 'πανω απο πεντε φορεσ') return false;
+  final count = answer.replaceFirst(RegExp(r' φορεσ$'), '');
+  if (RegExp(r'^\d+$').hasMatch(count)) return (int.tryParse(count) ?? 0) >= 6;
+  return const {
+    'εξι',
+    'επτα',
+    'εφτα',
+    'οκτω',
+    'οχτω',
+    'εννεα',
+    'εννια',
+    'δεκα',
+  }.contains(count);
+}
+
 bool eligibleSurvey(RowData card, String profile) {
   final rows = card['rows'], n = card['sampleSize'];
   if (rows is! List ||
@@ -119,6 +144,16 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
   bool get edited =>
       corrections.isNotEmpty ||
       marks.asMap().entries.any((e) => (e.value == 'Σωστό') != awarded[e.key]);
+  bool needsCorrectionWord(int i) =>
+      awarded[i] && (marks[i] == 'Λήξη' || marks[i] == 'Πάσο');
+  bool get missingCorrectionWord =>
+      rush &&
+      marks.asMap().keys.any(
+        (i) =>
+            needsCorrectionWord(i) && (disputeWords[i]?.trim().isEmpty ?? true),
+      );
+  bool get canLock =>
+      !missingCorrectionWord && (!edited || approvals.length == 2);
   List<dynamic> get rows => card['rows'];
   String get limit => switch (s.profile) {
     'Standard' => 'Τουλάχιστον 5 γράμματα',
@@ -227,16 +262,11 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
     if (phase != _Phase.type) return;
     final submitted = input.text.trim();
     if (submitted.isEmpty) return;
-    final answer = _key(submitted);
     input.clear();
     FocusManager.instance.primaryFocus?.unfocus();
     for (int i = 0; i < 5; i++) {
       final row = rows[i];
-      final names = <String>[
-        row['label'],
-        ...List<String>.from(row['aliases']),
-      ];
-      if (!names.any((label) => _key(label) == answer)) continue;
+      if (!matchesSurveyAnswer(row as RowData, submitted)) continue;
       if (revealed.containsKey(i)) {
         playCue(context, GameCue.wrong);
         miss('Έχει ήδη ανοίξει.');
@@ -273,7 +303,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
   }
 
   void lock() {
-    if (phase != _Phase.review || (edited && approvals.length < 2)) return;
+    if (phase != _Phase.review || !canLock) return;
     final tournament = TournamentScope.maybeOf(context);
     for (int i = 0; i < 2; i++) {
       final earned = points(i);
@@ -437,11 +467,17 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
           }),
         ),
       for (int i = 0; i < marks.length; i++)
-        if (marks[i] == 'Αμφισβήτηση')
+        if (marks[i] == 'Αμφισβήτηση' || needsCorrectionWord(i))
           TextFormField(
             key: ValueKey((round, i)),
             initialValue: disputeWords[i],
-            decoration: InputDecoration(labelText: 'Λέξη στη σειρά ${i + 1}'),
+            decoration: InputDecoration(
+              labelText: 'Λέξη στη σειρά ${i + 1}',
+              helperText: needsCorrectionWord(i)
+                  ? 'Ποια λέξη ακούστηκε πριν λήξει ο χρόνος;'
+                  : null,
+              helperMaxLines: 2,
+            ),
             onChanged: (word) => accept(() {
               disputeWords[i] = word;
               approvals.clear();
@@ -487,7 +523,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
       if (edited) approvalsPanel(),
     ],
     scoreBar(),
-    primary('Κλείδωμα σκορ', edited && approvals.length < 2 ? null : lock),
+    primary('Κλείδωμα σκορ', canLock ? lock : null),
   ];
   List<Widget> body() {
     switch (phase) {
@@ -669,8 +705,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
               if (phase == _Phase.live && marks.length == word) mark(label);
             },
         if (!rush && live) 'Δόθηκε απάντηση': openInput,
-        if (reviewing && (!edited || approvals.length == 2))
-          'Κλείδωμα σκορ': lock,
+        if (reviewing && canLock) 'Κλείδωμα σκορ': lock,
       },
       child: buildBoard(judgePanel),
     );

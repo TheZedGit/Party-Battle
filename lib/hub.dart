@@ -27,14 +27,17 @@ const games = [
   GameInfo(
     'Wordplay',
     'Περιέγραψε τη λέξη με περιορισμούς.',
-    '',
-
+    'Ο περιγραφέας και ο αντίπαλος κριτής κοιτάζουν την κάρτα. Οι συμπαίκτες μαντεύουν. Κάθε ομάδα παίζει δύο σειρές των 60″.\n\n'
+        'Πριν την έναρξη διάλεξε Easy, Medium ή Hard. Κάθε σωστή απάντηση δίνει αντίστοιχα 1, 2 ή 3 πόντους και η κάρτα έχει 3, 5 ή 7 απαγορεύσεις.\n\n'
+        'Μην πεις τον στόχο, απαγορευμένους όρους, κλίσεις, παράγωγα ή σύνθετα με την ίδια σημασία. Χωρίς κινήσεις, συλλαβές, αρχικά ή μετάφραση. Η παράβαση ακυρώνει μόνο την κάρτα. Από το τρίτο πάσο της σειράς χάνεις 3″ κάθε φορά.',
     Color(0xffbd9bff),
   ),
   GameInfo(
     'Rapid Quiz',
     'Γρήγορες ερωτήσεις και κοινό buzzer.',
-    'Δύο σειρές ανά ομάδα με τρεις ερωτήσεις η καθεμία. Ο κριτής διαβάζει και μετά ξεκινά τα 10″. Σωστή απάντηση ανεβάζει επίπεδο και δίνει 1, 2 ή 3 πόντους. Λάθος ή πάσο επαναφέρει το Easy. Στο τέλος τρεις κοινές ερωτήσεις με 10″ για buzzer και 5″ για απάντηση.',
+    'Rapid Fire • Δύο σειρές ανά ομάδα, με τρεις ερωτήσεις η καθεμία. Ο αντίπαλος κριτής κρατά το κινητό, διαβάζει και ξεκινά τα 10″. Η ενεργή ομάδα δίνει μία προφορική απάντηση.\n\n'
+        'Ο κριτής πατά «Απάντησαν», καταγράφει σωστό ή λάθος και κλειδώνει. Η επόμενη ερώτηση της ίδιας σειράς ανοίγει αμέσως. Σωστή απάντηση ανεβάζει επίπεδο και δίνει 1, 2 ή 3 πόντους. Λάθος ή πάσο επαναφέρει το Easy.\n\n'
+        'Fastest Finger • Στις τρεις κοινές ερωτήσεις δηλώνουν ετοιμότητα και οι δύο ομάδες. Έχουν 10″ για να πατήσουν buzzer. Η ομάδα που προλαβαίνει έχει 5″ για μία απάντηση και μπορεί να κερδίσει 2 πόντους.',
 
     Color(0xffffca58),
   ),
@@ -69,7 +72,9 @@ const games = [
   GameInfo(
     'Popular Answer',
     'Βρες τις δημοφιλέστερες απαντήσεις.',
-    'Βρείτε τις πέντε πιο δημοφιλείς απαντήσεις μέσα σε $popularAnswerSeconds″ ανά υποβολή. Στο πρώτο λάθος, επανάληψη ή λήξη, η άλλη ομάδα έχει μία ευκαιρία να ανοίξει κρυφή θέση.',
+    'Δύο πίνακες ανά ομάδα. Βρείτε τις πέντε πιο δημοφιλείς απαντήσεις μιας έρευνας. Έχετε $popularAnswerSeconds″ ανά προφορική απάντηση. Οι θέσεις δίνουν από 5 έως 1 πόντο.\n\n'
+        'Ο αντίπαλος κριτής πατά «Δόθηκε απάντηση» για να σταματήσει το ρολόι και καταχωρίζει αυτό που άκουσε. Κάθε σωστή απάντηση ανοίγει μια θέση και ξεκινά νέο χρόνο.\n\n'
+        'Στο πρώτο λάθος, επανάληψη ή λήξη, η άλλη ομάδα έχει $popularAnswerSeconds″ και μία ευκαιρία για κρυφή θέση. Μετά ο πίνακας κλείνει.',
 
     Color(0xffa6db76),
   ),
@@ -81,6 +86,80 @@ const games = [
     Color(0xff91adff),
   ),
 ];
+
+Future<void> showGameRules(
+  BuildContext context, {
+  GameInfo? game,
+  List<GameInfo>? selection,
+}) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  showDragHandle: true,
+  builder: (context) => SafeArea(
+    child: FractionallySizedBox(
+      heightFactor: .88,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text(
+              game?.title ?? 'Πώς παίζεται',
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                if (game case final info?)
+                  Text(
+                    info.rules,
+                    style: const TextStyle(fontSize: 16, height: 1.45),
+                  )
+                else ...[
+                  const Text(
+                    'Φτιάξτε δύο ομάδες και ορίστε ποιος κρατά το κινητό. '
+                    'Ο αντίπαλος κριτής καταγράφει ό,τι ακούστηκε πριν λήξει ο χρόνος. '
+                    'Ελέγξτε τις αμφισβητήσεις πριν κλειδώσετε το σκορ.',
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Διαλέξτε ένα παιχνίδι ή παίξτε 3–5 σε τουρνουά. '
+                    'Κάθε νίκη δίνει 3 βαθμούς τουρνουά και κάθε ισοπαλία 1 ανά ομάδα.',
+                  ),
+                  const SizedBox(height: 12),
+                  for (final info in selection ?? games)
+                    ExpansionTile(
+                      key: ValueKey(info.title),
+                      title: Text(info.title),
+                      subtitle: Text(info.subtitle),
+                      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          info.rules,
+                          style: const TextStyle(fontSize: 16, height: 1.45),
+                        ),
+                      ],
+                    ),
+                ],
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+            child: FilledButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Κατάλαβα'),
+            ),
+          ),
+        ],
+      ),
+    ),
+  ),
+);
 
 class GameGallery extends StatelessWidget {
   const GameGallery({
@@ -165,6 +244,14 @@ class GameGallery extends StatelessWidget {
                       const SizedBox(height: 16),
                       _TournamentBanner(onTap: () => tournament(context)),
                       if (!wide) const LanMenu(stretch: true),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          onPressed: () => showGameRules(context),
+                          icon: const Icon(Icons.help_outline_rounded),
+                          label: const Text('Πώς παίζεται'),
+                        ),
+                      ),
                       const SizedBox(height: 22),
                       Text(
                         'Παιχνίδια',

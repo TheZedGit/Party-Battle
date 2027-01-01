@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'game.dart';
 import 'game_art.dart';
 import 'catalog.dart';
-import 'hub.dart' show GameInfo, games;
+import 'hub.dart' show GameInfo, games, showGameRules;
 
 const _violet = Color(0xff6331c6);
 const _lavender = Color(0xffbd9bff);
@@ -283,42 +283,7 @@ class _LobbyState extends State<Lobby> {
     );
   }
 
-  void rules() => showModalBottomSheet<void>(
-    context: context,
-    useSafeArea: true,
-    isScrollControlled: true,
-    showDragHandle: true,
-    builder: (context) => SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            heading('Πώς παίζεται'),
-            const SizedBox(height: 12),
-            if (widget.info != null)
-              Text(
-                widget.info!.rules,
-                style: const TextStyle(height: 1.45, fontSize: 16),
-              )
-            else
-              const Text(
-                'Δύο ομάδες, δύο προσπάθειες για καθεμία. Σε κάθε προσπάθεια ένας περιγράφει και οι υπόλοιποι μαντεύουν για 60″. Ένας αντίπαλος βλέπει την κάρτα μαζί με τον παίκτη και κρίνει.\n\n'
-                'Απαγορεύονται η λέξη, οι όροι της κάρτας, κλίσεις, παράγωγα και σύνθετα με την ίδια σημασία. Χωρίς κινήσεις, συλλαβές, αρχικά ή μετάφραση. Μπορείς να πεις συνώνυμα που επιτρέπονται.\n\n'
-                'Easy · 3 όροι · 1 πόντος\nMedium · 5 όροι · 2 πόντοι\nHard · 7 όροι · 3 πόντοι\n\n'
-                'Η παράβαση ακυρώνει μόνο την κάρτα. Τα δύο πρώτα πάσο κάθε προσπάθειας είναι δωρεάν. Κάθε επόμενο κοστίζει 3″. Νικά η ομάδα με τους περισσότερους πόντους.',
-                style: TextStyle(height: 1.45, fontSize: 16),
-              ),
-            const SizedBox(height: 20),
-            FilledButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Κατάλαβα'),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
+  void rules() => showGameRules(context, game: widget.info ?? games.first);
 
   Widget heading(String text) => Text(
     text,
@@ -424,6 +389,12 @@ class _LobbyState extends State<Lobby> {
                       Text(
                         setupBlockReason,
                         key: const Key("setup-block-reason"),
+                      ),
+                    if (page == 2)
+                      TextButton.icon(
+                        onPressed: rules,
+                        icon: const Icon(Icons.help_outline_rounded),
+                        label: const Text('Κανόνες πριν την έναρξη'),
                       ),
                     button,
                     const SizedBox(height: 12),
@@ -622,7 +593,6 @@ class _LobbyState extends State<Lobby> {
       const Text(
         'Συμπλήρωσε διαφορετικά ονόματα ομάδων και μοναδικά ονόματα μέσα σε κάθε ομάδα.',
       ),
-    TextButton(onPressed: rules, child: const Text('Πώς παίζεται')),
   ];
 }
 

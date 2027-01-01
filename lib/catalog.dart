@@ -241,11 +241,29 @@ class Catalog {
       }
     }
     if (game == 'Rapid Quiz') _spreadQuestions(fresh);
+    if (game == 'Popular Answer') _spreadSurveyRatings(fresh);
     return [...fresh, ...repeats];
   }
 
-  // Keep the original level slots. Alternate knowledge and arithmetic within
-  // each level, cycling through the available arithmetic patterns.
+  void _spreadSurveyRatings(List<RowData> rows) {
+    final ratings = <RowData>[];
+    final other = <RowData>[];
+    for (final row in rows) {
+      final destination =
+          (row['question'] as String).startsWith('Πώς αξιολόγησαν')
+          ? ratings
+          : other;
+      destination.add(row);
+    }
+    var index = 0;
+    for (int i = 0; i < ratings.length || i < other.length; i++) {
+      if (i < other.length) rows[index++] = other[i];
+      if (i < ratings.length) rows[index++] = ratings[i];
+    }
+  }
+
+  // Preserve level slots while favoring knowledge questions and rotating
+  // through the available arithmetic patterns.
   void _spreadQuestions(List<RowData> rows) {
     final levels = <String, List<int>>{};
     for (var i = 0; i < rows.length; i++) {
@@ -264,7 +282,9 @@ class Catalog {
       while (groups.isNotEmpty) {
         final cycle = groups.keys.toList()..shuffle();
         for (final key in cycle) {
-          if (knowledge.moveNext()) rows[slots[index++]] = knowledge.current;
+          for (int i = 0; i < 2 && knowledge.moveNext(); i++) {
+            rows[slots[index++]] = knowledge.current;
+          }
           final options = groups[key]!;
           rows[slots[index++]] = options.removeAt(0);
           if (options.isEmpty) groups.remove(key);

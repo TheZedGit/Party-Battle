@@ -88,6 +88,12 @@ void main() {
                 'answer': 'Αθήνα',
                 'aliases': ['Αθήναι'],
               },
+              {
+                'id': 'rapid-medium',
+                'level': 'Medium',
+                'prompt': 'Επόμενη ερώτηση',
+                'answer': 'Νέα απάντηση',
+              },
             ]),
           ),
         ),
@@ -124,8 +130,11 @@ void main() {
       expect(frame().scores, [0, 0]);
       frame().judgeActions['Κλείδωμα']!();
       await tester.pump();
+      expect(frame().phase, 'read');
+      expect(frame().judgeSecret, contains('Νέα απάντηση'));
+      expect(frame().secret, isNull);
       expect(frame().scores, [1, 0]);
-      expect(frame().judgeSecret, isNull);
+      expect(frame().judgeSecret, isNot(contains('Αθήναι')));
     },
   );
 }

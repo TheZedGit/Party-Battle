@@ -41,6 +41,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
   bool success = false, expired = false;
   bool? initialDecision;
   final approvals = <int>{};
+  final readyTeams = <int>{};
   bool get changed => initialDecision != null && initialDecision != success;
   bool get canLock => !changed || approvals.length == s.teams.length;
   _Step phase = _Step.handoff;
@@ -87,6 +88,13 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
   void accept(VoidCallback update) {
     setState(update);
     checkpoint();
+  }
+
+  void readyTeam(int team) {
+    if (!buzzer || phase != _Step.handoff || !readyTeams.add(team)) return;
+    accept(() {
+      if (readyTeams.length == s.teams.length) phase = _Step.ready;
+    });
   }
 
   void begin() {
@@ -186,7 +194,9 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
       s.finish(List.of(scores));
       return;
     }
+    final sameRapidFireTurn = !rank && !buzzer && index % 3 != 0;
     accept(() {
+      readyTeams.clear();
       fastest = null;
       initialDecision = null;
       approvals.clear();
@@ -194,6 +204,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
       expired = false;
       phase = _Step.handoff;
     });
+    if (sameRapidFireTurn) reveal();
   }
 
   void move(int i, int to) {
@@ -277,7 +288,6 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
     final buzzing = !paused && phase == _Step.buzz;
     final judging = !paused && phase == _Step.judge;
     final reviewing = !paused && phase == _Step.review;
-    final hasPowerStart = rank || buzzer || index % 3 == 0;
     final active = phase == _Step.done || phase == _Step.buzz
         ? null
         : fastest ?? team;
@@ -295,7 +305,13 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
     return LanFrame(
       game: s.game,
       phase: phase.name,
-      revision: (index, orderVersion, success, approvals.length),
+      revision: (
+        index,
+        orderVersion,
+        success,
+        approvals.length,
+        readyTeams.length,
+      ),
       teams: s.teams,
       scores: scores,
       active: active,
@@ -336,12 +352,10 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
       onDisconnect: () => SessionTable.pauseOf(context),
       buzz: buzzing ? answer : null,
       actions: {
-        if (!paused && phase == _Step.handoff)
+        if (!paused && phase == _Step.handoff && !buzzer)
           'Έτοιμοι': () => accept(() => phase = _Step.ready),
         if (!paused && phase == _Step.ready)
-          'Έναρξη': hasPowerStart
-              ? () => powerStart.currentState?.start()
-              : begin,
+          'Έναρξη': () => powerStart.currentState?.start(),
         if (answering && rank) ...{
           for (int i = 0; i < order.length; i++) ...{
             if (i > 0) 'Πάνω • ${i + 1}': () => reorder(i, i - 1),
@@ -402,20 +416,27 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
               ? 'Βάλτε το κινητό ανάμεσα στις ομάδες. Πατήστε πρώτοι το όνομά σας μέσα σε 10″ και απαντήστε σε 5″.'
               : 'Διαβάζει ο κριτής της ομάδας ${s.teams[1 - team]}. Απαντά $player από την ομάδα ${s.teams[team]}. Ο κριτής ξεκινά τα 10″ μετά την ανάγνωση.',
         ),
-        if (phase == _Step.handoff)
+        if (phase == _Step.handoff && buzzer)
+          for (int i = 0; i < s.teams.length; i++)
+            button(
+              readyTeams.contains(i)
+                  ? '${s.teams[i]} · Έτοιμοι'
+                  : 'Έτοιμη ομάδα · ${s.teams[i]}',
+              readyTeams.contains(i) ? null : () => readyTeam(i),
+            )
+        else if (phase == _Step.handoff)
           button('Έτοιμοι', () => accept(() => phase = _Step.ready))
-        else if (rank || buzzer || index % 3 == 0)
+        else
           PowerStart(
             key: powerStart,
             attempt: attempt,
             teams: buzzer ? const [0, 1] : [team],
             onStart: begin,
-          )
-        else
-          button('Έναρξη', begin),
+          ),
       ],
       if (phase == _Step.buzz) ...[heading(card['prompt'])],
       if (phase == _Step.read) ...[
+        hint('Απαντά $player · $level · +$points'),
         heading(card['prompt']),
         button('Χρόνος 10″', () => answer()),
       ],
@@ -470,6 +491,8 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
               ),
           ],
           button('Κλείδωμα', canLock ? lock : null),
+          if (!rank && !buzzer && index % 3 < 2)
+            hint('Με το κλείδωμα ανοίγει η επόμενη ερώτηση της ίδιας ομάδας.'),
         ],
       ],
     ];

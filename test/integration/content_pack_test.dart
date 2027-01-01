@@ -25,7 +25,7 @@ void main() {
             if (knowledgeRemaining > 0 && numericRemaining > 0) {
               expect(
                 pattern == 'knowledge',
-                index.isEven,
+                index % 3 != 2,
                 reason: '$profile $level',
               );
             }
@@ -47,6 +47,21 @@ void main() {
           }
         }
       }
+    },
+  );
+  test(
+    'Popular Answer varies survey formats within the first board group',
+    () async {
+      final catalog = await Catalog.load();
+      final selected = {'Everyday Life', 'Food & Drinks', 'Sports'};
+      final cards = catalog.draw(
+        'Popular Answer',
+        'Standard',
+        categories: selected,
+      );
+      bool rating(Map<String, dynamic> row) =>
+          (row['question'] as String).startsWith('Πώς αξιολόγησαν');
+      expect(cards.take(4).map(rating), [false, true, false, true]);
     },
   );
   test(

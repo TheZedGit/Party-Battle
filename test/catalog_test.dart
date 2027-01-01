@@ -48,7 +48,7 @@ Map<String, Object> _quizCard(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test(
-    'fresh quiz cards alternate within each level until a kind runs out',
+    'fresh quiz cards favor knowledge and cycle arithmetic within each level',
     () async {
       final bank = await Catalog.load(
         bundle: _QuizBundle([
@@ -75,14 +75,14 @@ void main() {
 
       final easy = patterns('Easy');
       expect(easy[0], 'knowledge');
-      expect(easy[2], 'knowledge');
+      expect(easy[1], 'knowledge');
       final numeric = easy.where((pattern) => pattern != 'knowledge').toList();
       expect(numeric.take(3), unorderedEquals(['add', 'divide', 'multiply']));
       expect(numeric.skip(3), unorderedEquals(['add', 'divide', 'multiply']));
       expect(patterns('Medium'), [
         'knowledge',
-        'add',
         'knowledge',
+        'add',
         'knowledge',
       ]);
       expect(patterns('Hard').take(2), unorderedEquals(['add', 'divide']));
@@ -119,8 +119,8 @@ void main() {
       );
       expect(cards.map((card) => card['pattern']), [
         'knowledge',
-        'add',
         'knowledge',
+        'add',
         'knowledge',
         'divide',
       ]);

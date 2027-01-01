@@ -76,6 +76,19 @@ Future<void> readyRush(WidgetTester t, List<String> teams) async {
 }
 
 void main() {
+  test('Open-ended flight frequency accepts a count inside the survey bin', () {
+    final row = {
+      'label': 'Πάνω από πέντε φορές',
+      'aliases': ['6+'],
+    };
+    for (final answer in ['6', '6 φορές', 'έξι', 'επτά φορές', '12', '6+']) {
+      expect(matchesSurveyAnswer(row, answer), isTrue, reason: answer);
+    }
+    for (final answer in ['5', 'πέντε φορές', '6η', '6.5', '']) {
+      expect(matchesSurveyAnswer(row, answer), isFalse, reason: answer);
+    }
+  });
+
   test('survey rejects ties, malformed and unverified frequency tables', () {
     expect(eligibleSurvey(survey(), 'Standard'), isTrue);
     expect(eligibleSurvey(survey(), 'Casual'), isFalse);
@@ -177,6 +190,43 @@ void main() {
       expect(s.result, [1, 1]);
     },
   );
+  testWidgets(
+    'A Word Rush timeout overturned by captains needs the heard word',
+    (t) async {
+      final raw = jsonDecode(File('content/el/rush.json').readAsStringSync());
+      final s = Fixture(
+        'Word Rush',
+        List<Map<String, dynamic>>.from(raw['cards']),
+      );
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: WordsGame(session: s)),
+        ),
+      );
+      await readyRush(t, s.teams);
+      await tap(t, 'Έναρξη');
+      await t.pump(const Duration(seconds: 3));
+      await t.pump(const Duration(seconds: 30));
+      for (int i = 1; i < 10; i++) {
+        await tap(t, 'Πάσο');
+      }
+      await tap(t, '1. Α1 · Λήξη');
+      for (final team in s.teams) {
+        await tap(t, team);
+      }
+      final lock = find.widgetWithText(FilledButton, 'Κλείδωμα σκορ');
+      expect(t.widget<FilledButton>(lock).onPressed, isNull);
+      await t.enterText(find.byType(TextFormField), 'καρέκλα');
+      await t.pump();
+      expect(t.widget<FilledButton>(lock).onPressed, isNull);
+      for (final team in s.teams) {
+        await tap(t, team);
+      }
+      await tap(t, 'Κλείδωμα σκορ');
+      expect(find.textContaining('Ομάδα Α  ·  1'), findsOneWidget);
+    },
+  );
+
   testWidgets(
     'Popular Answer hides solutions, handles aliases, repeats and one steal',
     (t) async {

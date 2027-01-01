@@ -73,7 +73,10 @@ void main() {
       await tap(t, 'Έγκριση • $team');
     }
     await tap(t, 'Κλείδωμα');
-    expect(find.text('Έτοιμοι'), findsOneWidget);
+    expect(find.text('Έτοιμοι'), findsNothing);
+    expect(find.text('Έναρξη'), findsNothing);
+    expect(find.text('Χρόνος 10″'), findsOneWidget);
+    expect(s.revealed.length, 2);
   });
   testWidgets('Rapid Fire and buzzer handoffs, expiry, streak and score', (
     t,
@@ -85,9 +88,20 @@ void main() {
       ),
     );
     for (int i = 0; i < 15; i++) {
-      await tap(t, 'Έτοιμοι');
-      await tap(t, 'Έναρξη');
-      await t.pump(const Duration(seconds: 3));
+      if (i >= 12) {
+        expect(find.text('Έναρξη'), findsNothing);
+        await tap(t, 'Έτοιμη ομάδα · ${s.teams.first}');
+        expect(find.text('Έναρξη'), findsNothing);
+        await tap(t, 'Έτοιμη ομάδα · ${s.teams.last}');
+      } else if (i % 3 == 0) {
+        await tap(t, 'Έτοιμοι');
+      } else {
+        expect(find.text('Έτοιμοι'), findsNothing);
+      }
+      if (i >= 12 || i % 3 == 0) {
+        await tap(t, 'Έναρξη');
+        await t.pump(const Duration(seconds: 3));
+      }
       expect(s.revealed.length, i + 1);
       final card = s.revealed.last;
       expect(find.text(card['prompt']), findsOneWidget);
@@ -143,9 +157,20 @@ void main() {
       'Hard',
     ];
     for (int i = 0; i < 15; i++) {
-      await tap(t, 'Έτοιμοι');
-      await tap(t, 'Έναρξη');
-      await t.pump(const Duration(seconds: 3));
+      if (i >= 12) {
+        expect(find.text('Έναρξη'), findsNothing);
+        await tap(t, 'Έτοιμη ομάδα · ${s.teams.first}');
+        expect(find.text('Έναρξη'), findsNothing);
+        await tap(t, 'Έτοιμη ομάδα · ${s.teams.last}');
+      } else if (i % 3 == 0) {
+        await tap(t, 'Έτοιμοι');
+      } else {
+        expect(find.text('Έτοιμοι'), findsNothing);
+      }
+      if (i >= 12 || i % 3 == 0) {
+        await tap(t, 'Έναρξη');
+        await t.pump(const Duration(seconds: 3));
+      }
       if (i < levels.length) {
         expect(
           s.revealed.last['level'],

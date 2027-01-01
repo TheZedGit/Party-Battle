@@ -156,7 +156,13 @@ void main() {
       );
       Future<void> tap(String label) => words.tap(t, label);
       expect(judge, findsNothing);
-      if (quiz) await tap('Έτοιμοι');
+      if (buzzer) {
+        for (final team in s.teams) {
+          await tap('Έτοιμη ομάδα · $team');
+        }
+      } else if (quiz) {
+        await tap('Έτοιμοι');
+      }
       if (game == 'Word Rush') await words.readyRush(t, s.teams);
       await tap('Έναρξη');
       expect(judge, findsNothing);

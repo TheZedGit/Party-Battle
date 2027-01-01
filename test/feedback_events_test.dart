@@ -54,9 +54,11 @@ void main() {
     }
 
     for (final skip in [true, false]) {
-      await press('Έτοιμοι');
-      await press('Έναρξη');
-      await t.pump(const Duration(seconds: 3));
+      if (skip) {
+        await press('Έτοιμοι');
+        await press('Έναρξη');
+        await t.pump(const Duration(seconds: 3));
+      }
       await press('Χρόνος 10″');
       if (skip) {
         await press('Πάσο');
