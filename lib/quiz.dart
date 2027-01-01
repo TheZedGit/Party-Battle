@@ -33,6 +33,8 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
   final scores = [0, 0];
   int index = 0, streak = 0;
   int orderVersion = 0;
+  final rankList = GlobalKey<ReorderableListState>();
+  int? lifted;
   final powerStart = GlobalKey<PowerStartState>();
   int rapidPoints = 0;
   int? fastest;
@@ -207,8 +209,22 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
     if (sameRapidFireTurn) reveal();
   }
 
+  void cancelDrag() {
+    lifted = null;
+    rankList.currentState?.cancelReorder();
+  }
+
+  /// The lifted row is drawn above the pause cover, so it must not stay there.
+  void cancelDragAfterFrame() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) cancelDrag();
+    });
+  }
+
   void move(int i, int to) {
     if (phase != _Step.answer) return;
+    // A row held during another move would land by outdated positions.
+    cancelDrag();
     accept(() {
       order.insert(to, order.removeAt(i));
       orderVersion++;
@@ -228,40 +244,73 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
   Widget button(String text, VoidCallback? onPressed) =>
       FilledButton(onPressed: onPressed, child: Text(text));
   Widget get time => RoundTimer(seconds: seconds);
-  Widget ranking() => Column(
-    children: [
-      for (int i = 0; i < order.length; i++)
-        Card(
-          key: Key('position-$i'),
-          margin: const EdgeInsets.symmetric(horizontal: 4),
-          child: Row(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Text('${i + 1}'),
+  Widget ranking(bool paused) => ReorderableList(
+    key: rankList,
+    shrinkWrap: true,
+    physics: const NeverScrollableScrollPhysics(),
+    itemCount: order.length,
+    onReorderStart: (i) {
+      lifted = i;
+      if (paused) cancelDragAfterFrame();
+    },
+    // Apply on release, so submitting or lifting the next row cannot outrun
+    // the drop animation.
+    onReorderEnd: (gap) {
+      final from = lifted;
+      cancelDrag();
+      if (from == null) return;
+      final to = gap > from ? gap - 1 : gap;
+      if (to != from) move(from, to);
+    },
+    onReorderItem: (_, _) {},
+    proxyDecorator: (child, _, _) => Transform.scale(scale: 1.03, child: child),
+    itemBuilder: (_, i) => KeyedSubtree(
+      key: ObjectKey(order[i]),
+      child: Card(
+        key: Key('position-$i'),
+        margin: const EdgeInsets.symmetric(horizontal: 4),
+        child: Row(
+          children: [
+            ReorderableDragStartListener(
+              index: i,
+              child: Container(
+                color: Colors.transparent,
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.drag_indicator, size: 20),
+                    Text('${i + 1}'),
+                  ],
+                ),
               ),
-              Expanded(
+            ),
+            Expanded(
+              child: ReorderableDelayedDragStartListener(
+                index: i,
                 child: Text(
                   order[i]['label'],
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
-              IconButton(
-                padding: EdgeInsets.zero,
-                tooltip: 'Πάνω • ${order[i]['label']}',
-                onPressed: i == 0 ? null : () => move(i, i - 1),
-                icon: const Icon(Icons.arrow_upward),
-              ),
-              IconButton(
-                padding: EdgeInsets.zero,
-                tooltip: 'Κάτω • ${order[i]['label']}',
-                onPressed: i == order.length - 1 ? null : () => move(i, i + 1),
-                icon: const Icon(Icons.arrow_downward),
-              ),
-            ],
-          ),
+            ),
+            IconButton(
+              padding: EdgeInsets.zero,
+              tooltip: 'Πάνω • ${order[i]['label']}',
+              onPressed: i == 0 ? null : () => move(i, i - 1),
+              icon: const Icon(Icons.arrow_upward),
+            ),
+            IconButton(
+              padding: EdgeInsets.zero,
+              tooltip: 'Κάτω • ${order[i]['label']}',
+              onPressed: i == order.length - 1 ? null : () => move(i, i + 1),
+              icon: const Icon(Icons.arrow_downward),
+            ),
+          ],
         ),
-    ],
+      ),
+    ),
   );
   Widget zone(int i) => Expanded(
     child: RotatedBox(
@@ -301,6 +350,8 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
     void reorder(int from, int to) {
       if (version == orderVersion) move(from, to);
     }
+
+    if (paused && lifted != null) cancelDragAfterFrame();
 
     return LanFrame(
       game: s.game,
@@ -387,11 +438,12 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
                 seconds: seconds,
               )
             : null,
+        paused,
       ),
     );
   }
 
-  Widget buildBoard(Widget? judgePanel) {
+  Widget buildBoard(Widget? judgePanel, bool paused) {
     if (phase == _Step.countdown)
       return RoundTimer(seconds: seconds, showSecondsMark: false);
     if (phase == _Step.done) return const SizedBox.shrink();
@@ -411,7 +463,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
         hint('$level  ·  +$points'),
         hint(
           rank
-              ? 'Δώστε το κινητό στον παίκτη. Βάλτε τα στοιχεία στη σωστή σειρά με τα βέλη. Στα 30″ κλειδώνει αυτόματα.'
+              ? 'Δώστε το κινητό στον παίκτη. Βάλτε τα στοιχεία στη σωστή σειρά με σύρσιμο ή με τα βέλη. Στα 30″ κλειδώνει αυτόματα.'
               : buzzer
               ? 'Βάλτε το κινητό ανάμεσα στις ομάδες. Πατήστε πρώτοι το όνομά σας μέσα σε 10″ και απαντήστε σε 5″.'
               : 'Διαβάζει ο κριτής της ομάδας ${s.teams[1 - team]}. Απαντά $player από την ομάδα ${s.teams[team]}. Ο κριτής ξεκινά τα 10″ μετά την ανάγνωση.',
@@ -444,7 +496,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
         if (buzzer) heading(s.teams[fastest!]),
         if (rank) ...[
           hint(card['criterion']),
-          ranking(),
+          ranking(paused),
         ] else
           heading(card['prompt']),
       ],
