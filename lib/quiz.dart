@@ -235,11 +235,13 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
                 ),
               ),
               IconButton(
+                padding: EdgeInsets.zero,
                 tooltip: 'Πάνω • ${order[i]['label']}',
                 onPressed: i == 0 ? null : () => move(i, i - 1),
                 icon: const Icon(Icons.arrow_upward),
               ),
               IconButton(
+                padding: EdgeInsets.zero,
                 tooltip: 'Κάτω • ${order[i]['label']}',
                 onPressed: i == order.length - 1 ? null : () => move(i, i + 1),
                 icon: const Icon(Icons.arrow_downward),
@@ -379,15 +381,16 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
       return RoundTimer(seconds: seconds, showSecondsMark: false);
     if (phase == _Step.done) return const SizedBox.shrink();
     final content = <Widget>[
-      if (phase != _Step.buzz)
+      if (phase != _Step.buzz && !(rank && phase == _Step.answer))
         hint('${s.teams[0]}  ${scores[0]}   •   ${scores[1]}  ${s.teams[1]}'),
-      hint(title),
-      Center(
-        child: RoundGameBadge(
-          game: s.game,
-          tint: Color(rank ? 0xff91adff : 0xffffca58),
+      if (!(rank && phase == _Step.answer)) hint(title),
+      if (!(rank && phase == _Step.answer))
+        Center(
+          child: RoundGameBadge(
+            game: s.game,
+            tint: Color(rank ? 0xff91adff : 0xffffca58),
+          ),
         ),
-      ),
       if (phase == _Step.handoff || phase == _Step.ready) ...[
         heading(buzzer ? 'Και οι δύο ομάδες' : '${s.teams[team]} • $player'),
         hint('$level  ·  +$points'),
@@ -396,7 +399,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
               ? 'Δώστε το κινητό στον παίκτη. Βάλτε τα στοιχεία στη σωστή σειρά με τα βέλη. Στα 30″ κλειδώνει αυτόματα.'
               : buzzer
               ? 'Βάλτε το κινητό ανάμεσα στις ομάδες. Πατήστε πρώτοι το όνομά σας μέσα σε 10″ και απαντήστε σε 5″.'
-              : 'Δώστε το κινητό στον κριτή της ομάδας ${s.teams[1 - team]}. Διαβάστε την ερώτηση δυνατά και μετά ξεκινήστε το 10″.',
+              : 'Διαβάζει ο κριτής της ομάδας ${s.teams[1 - team]}. Απαντά $player από την ομάδα ${s.teams[team]}. Ο κριτής ξεκινά τα 10″ μετά την ανάγνωση.',
         ),
         if (phase == _Step.handoff)
           button('Έτοιμοι', () => accept(() => phase = _Step.ready))
@@ -419,6 +422,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
         if (buzzer) heading(s.teams[fastest!]),
         if (rank) ...[
           hint(card['criterion']),
+          hint('Στοιχεία: ${order.length} · Χρησιμοποίησε τα βέλη'),
           ranking(),
         ] else
           heading(card['prompt']),
@@ -474,18 +478,20 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
         if (phase == _Step.answer || phase == _Step.buzz) time,
         Expanded(
           child: Center(
-            child: SingleChildScrollView(
-              key: ValueKey(phase),
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final item in content)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      child: item,
-                    ),
-                ],
+            child: Scrollbar(
+              child: SingleChildScrollView(
+                key: ValueKey(phase),
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final item in content)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: item,
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

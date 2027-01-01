@@ -827,10 +827,10 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
                   children: [
                     Container(
                       width: double.infinity,
-                      margin: const EdgeInsets.symmetric(vertical: 12),
+                      margin: const EdgeInsets.symmetric(vertical: 4),
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 20,
+                        horizontal: 8,
+                        vertical: 8,
                       ),
                       decoration: BoxDecoration(
                         color: const Color(0xff241e36),
@@ -851,18 +851,18 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 4),
                             Text(
                               c.target,
                               textAlign: TextAlign.center,
                               style: const TextStyle(
-                                fontSize: 32,
-                                height: 1.15,
+                                fontSize: 28,
+                                height: 1.12,
                                 fontWeight: FontWeight.w900,
                               ),
                             ),
                             if (c.sense != null) Text(c.sense!),
-                            const Divider(height: 32, color: Color(0xff534868)),
+                            const Divider(height: 14, color: Color(0xff534868)),
                             const Text(
                               'ΜΗΝ ΠΕΙΣ',
                               style: TextStyle(
@@ -871,7 +871,7 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: 4),
                             Wrap(
                               alignment: WrapAlignment.center,
                               spacing: 6,
@@ -880,8 +880,8 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
                                 for (final word in c.forbidden)
                                   Container(
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 8,
+                                      horizontal: 8,
+                                      vertical: 4,
                                     ),
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(14),
@@ -891,7 +891,7 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
                                       word,
                                       style: const TextStyle(
                                         fontWeight: FontWeight.w600,
-                                        fontSize: 20,
+                                        fontSize: 17,
                                       ),
                                     ),
                                   ),
@@ -909,6 +909,7 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
           if (lan.localJudgeAllowed)
             JudgePanel(
               card: c.target,
+              compact: true,
               words: [c.target, ...c.forbidden],
               seconds: g.remaining,
             ),

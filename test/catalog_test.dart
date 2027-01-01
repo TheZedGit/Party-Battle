@@ -217,7 +217,7 @@ void main() {
         await tap('content-origin');
         await t.tap(find.text('Ελληνικό').last);
         await t.pumpAndSettle();
-        expect(find.text(popularAnswerFilterHint), findsOneWidget);
+        expect(find.byKey(const Key('setup-block-reason')), findsOneWidget);
         expect(
           t.widget<FilledButton>(find.byKey(const Key('continue'))).onPressed,
           isNull,
@@ -269,7 +269,10 @@ void main() {
           expect(projection().secret, isNull);
           expect(projection().judgeSecret, isNull);
           await enterAnswer(aliasOrLabel(0));
-          expect(entry(0), findsOneWidget);
+          expect(
+            find.textContaining('Θέση 1 · ${rows[0]['label']} · +5'),
+            findsOneWidget,
+          );
           expect(entry(1), findsNothing);
           expect(projection().secret, "1. ${rows[0]['label']}");
           await enterAnswer(rows[0]['label'] as String);

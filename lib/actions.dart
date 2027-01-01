@@ -210,6 +210,14 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
   );
   Widget get timer => RoundTimer(seconds: seconds);
 
+  String get reboundTopic {
+    final prompt = card['prompt'] as String;
+    return prompt.replaceFirst(
+      RegExp(r'^Πες (τρία|τρεις|τρεις διαφορετικές) ', caseSensitive: false),
+      '',
+    );
+  }
+
   List<Widget> livePrompt() {
     final showTwist = twist && seconds <= 30;
     if (head)
@@ -224,12 +232,9 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
       ];
     if (ten)
       return [
-        panel([title(card['prompt'])]),
-        note(
-          rebound
-              ? 'Μία νέα απάντηση που δεν ακούστηκε.'
-              : 'Τρεις διαφορετικές απαντήσεις. Διορθώσεις μέχρι τη λήξη.',
-        ),
+        panel([title(rebound ? reboundTopic : card['prompt'])]),
+        if (!rebound)
+          note('Τρεις διαφορετικές απαντήσεις. Διορθώσεις μέχρι τη λήξη.'),
       ];
     return [
       panel([
@@ -238,6 +243,8 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
         if (card['modifier'] != null) note(card['modifier']),
         if (twist && !showTwist) note('Ανατροπή σε ${seconds - 30}″'),
         if (showTwist) title(card['twist']),
+        if (twist && !showTwist)
+          note('Καθιστά • Μιμήσου την πρώτη πράξη με τα χέρια και τον κορμό.'),
         if (!twist || showTwist) note('Καθιστά • ${card['seatedAction']}'),
       ]),
     ];
@@ -331,9 +338,9 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
     _Stage.rebound => [
       title('Comeback Rebound'),
       note(s.teams[team]),
-      panel([title(card['prompt'])]),
-      note('Μία νέα έγκυρη απάντηση σε 5″ για +1.'),
-      button('Έναρξη 5″', () => play(5)),
+      panel([title(reboundTopic)]),
+      note('Μία νέα έγκυρη απάντηση σε $reboundSeconds″ για +1.'),
+      button('Έναρξη $reboundSeconds″', () => play(reboundSeconds)),
     ],
     _Stage.live => livePrompt(),
     _Stage.review => review(),
@@ -355,11 +362,15 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
             card['action'],
             if (card['modifier'] != null) card['modifier'],
             if (twistReady) card['twist'],
+            if (twist && !twistReady)
+              'Καθιστά • Μιμήσου την πρώτη πράξη με τα χέρια και τον κορμό.',
             if (!twist || twistReady) 'Καθιστά • ${card['seatedAction']}',
           ].join('\n')
         : null;
     final publicPrompt = ten && (live || offer)
-        ? card['prompt'] as String
+        ? (rebound
+              ? 'Μία νέα απάντηση · $reboundTopic'
+              : card['prompt'] as String)
         : null;
     final judgeWords = live
         ? switch (s.game) {
@@ -419,7 +430,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
       },
       judgeActions: {
         if (reading) 'Έναρξη 10″': () => play(10),
-        if (offer) 'Έναρξη 5″': () => play(5),
+        if (offer) 'Έναρξη $reboundSeconds″': () => play(reboundSeconds),
         if (live) ...{
           if (head) 'Σωστό': () => choose('Σωστό'),
           if (ten) (rebound ? 'Σωστό' : 'Τρεις σωστές'): () => choose('Σωστό'),
@@ -433,6 +444,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
         judgeWords != null && lan.localJudgeAllowed
             ? JudgePanel(
                 game: s.game,
+                compact: true,
                 card: '$turn:$draw:$rebound',
                 words: judgeWords,
                 seconds: seconds,
@@ -445,6 +457,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
   Widget buildBoard(Widget? judgePanel) => phase == _Stage.live
       ? TimedBoard(
           timer: timer,
+          status: [if (rebound) note('Μία νέα απάντηση · ${s.teams[team]}')],
           content: livePrompt(),
           judge: judgePanel,
           actions: [

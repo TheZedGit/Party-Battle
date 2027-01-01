@@ -127,7 +127,7 @@ void main() {
     );
     expect(find.text('Comeback Rebound'), findsOneWidget);
     expect(find.text('Original'), findsOneWidget);
-    await tap(t, 'Έναρξη 5″');
+    await tap(t, 'Έναρξη 15″');
     await tap(t, 'Σωστό');
     await tap(t, 'Κλείδωμα σκορ');
     expect(saved, {
@@ -165,6 +165,9 @@ void main() {
           ),
         ),
       );
+      for (final team in ['Team A', 'Team B']) {
+        await tap(t, 'Έτοιμη ομάδα · $team');
+      }
       await tap(t, 'Έναρξη');
       await t.pump(const Duration(seconds: 3));
       expect(revealed, [cards.first]);

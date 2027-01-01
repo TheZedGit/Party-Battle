@@ -1,3 +1,5 @@
+import 'words_test.dart' show readyRush;
+
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -111,6 +113,7 @@ void main() {
     tournament = match();
     expect(tournament.contracts, [false, false]);
     final winner = tournament.first;
+    await readyRush(tester, tournament.teams);
     await tapKey(PowerStart.startKey);
     for (final team in tournament.teams) {
       await tester.pumpAndSettle();
@@ -146,10 +149,11 @@ void main() {
     tournament = match();
     expect(tournament.cards, [false, false]);
     for (var duel = 1; duel < 4; duel++) {
+      await readyRush(tester, tournament.teams);
       await tapKey(PowerStart.startKey);
       await tester.pump(const Duration(seconds: 3));
       for (var answer = 0; answer < 10; answer++) {
-        await tester.pump(const Duration(seconds: 5));
+        await tester.pump(const Duration(seconds: 15));
       }
       await button('Κλείδωμα σκορ');
     }

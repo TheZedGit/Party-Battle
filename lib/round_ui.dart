@@ -102,10 +102,12 @@ class TimedBoard extends StatelessWidget {
     required this.content,
     required this.actions,
     this.judge,
+    this.status = const [],
   });
   final Widget timer;
   final List<Widget> content, actions;
   final Widget? judge;
+  final List<Widget> status;
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (_, box) {
@@ -128,9 +130,12 @@ class TimedBoard extends StatelessWidget {
             Center(
               child: FittedBox(fit: BoxFit.scaleDown, child: timer),
             ),
+            ...status,
             Expanded(
               child: Center(
-                child: SingleChildScrollView(child: group(content)),
+                child: Scrollbar(
+                  child: SingleChildScrollView(child: group(content)),
+                ),
               ),
             ),
             if (judge != null) judge!,

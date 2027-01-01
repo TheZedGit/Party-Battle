@@ -34,9 +34,16 @@ void _expectRouting(WidgetTester t, int? active, String? player, {int? judge}) {
 }
 
 const _safeActionLabels = {
-  'Έτοιμος', 'Έτοιμοι', 'Έναρξη', 'Easy', 'Medium', 'Hard',
+  'Έτοιμος',
+  'Έτοιμοι',
+  'Έναρξη',
+  'Έτοιμη ομάδα · Ομάδα Α',
+  'Έτοιμη ομάδα · Ομάδα Β',
+  'Easy',
+  'Medium',
+  'Hard',
   'Σωστό', 'Λάθος', 'Πάσο', 'Παράβαση', 'Εγκατάλειψη', 'Αμφισβήτηση',
-  'Έναρξη 10″', 'Έναρξη 5″', 'Τρεις σωστές', 'Χρόνος 10″',
+  'Έναρξη 10″', 'Έναρξη 15″', 'Τρεις σωστές', 'Χρόνος 10″',
   'Απάντηση', 'Υποβολή', 'Κλέψιμο', 'Δόθηκε απάντηση',
   'Αλλαγή απόφασης', 'Κλείδωμα', 'Κλείδωμα σκορ',
   // The Rank It fixture has two movable positions.
@@ -336,6 +343,7 @@ void main() {
     );
     await _open(t, WordsGame(session: session));
     _expectProjection(t, 'ready');
+    await words.readyRush(t, session.teams);
     await _countdown(t);
     for (var i = 0; i < 10; i++) {
       _expectRouting(t, i % 2, i.isEven ? 'Α1' : 'Β1');
@@ -387,7 +395,7 @@ void main() {
         'live',
         prompt: prompt,
         actorSecret: '1. Λέξη 0',
-        judgeSecret: 'Σωστό! +5',
+        judgeSecret: 'Σωστό! Θέση 1 · Λέξη 0 · +5',
       );
       await answer('Λέξη 0');
       _expectRouting(t, 1, 'Β1');
@@ -407,7 +415,7 @@ void main() {
         'review',
         prompt: prompt,
         actorSecret: '1. Λέξη 0\n2. Λέξη 1',
-        judgeSecret: 'Σωστό! +4',
+        judgeSecret: 'Σωστό! Θέση 2 · Λέξη 1 · +4',
       );
       await words.tap(t, 'Κλείδωμα σκορ');
       _expectProjection(t, 'ready');

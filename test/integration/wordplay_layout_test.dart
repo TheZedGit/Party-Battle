@@ -125,4 +125,40 @@ void main() {
       expect(t.takeException(), isNull);
     },
   );
+  testWidgets('Hard Wordplay shows all seven restrictions at 360 by 640', (
+    t,
+  ) async {
+    await t.binding.setSurfaceSize(const Size(360, 640));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    final d = Deck.fromJson(
+      File('content/el/wordplay.json').readAsStringSync(),
+    );
+    final g = MatchGame(d, d.categories.take(3).toSet(), 'Standard');
+    await t.pumpWidget(
+      MaterialApp(
+        home: TableGame(
+          game: g,
+          teams: const ['Άλφα', 'Βήτα'],
+          players: const [
+            ['Α1', 'Α2'],
+            ['Β1', 'Β2'],
+          ],
+          onExit: () {},
+        ),
+      ),
+    );
+    await words.tap(t, 'Έτοιμος');
+    final hard = find.textContaining('Hard');
+    await t.ensureVisible(hard);
+    await t.tap(hard);
+    await t.pump();
+    await words.tap(t, 'Έναρξη');
+    await t.pump(const Duration(seconds: 3));
+    final card = g.current!;
+    expect(card.forbidden, hasLength(7));
+    for (final word in card.forbidden) {
+      expect(find.text(word).hitTestable(), findsOneWidget, reason: word);
+    }
+    expect(find.text('Σωστό').hitTestable(), findsOneWidget);
+  });
 }

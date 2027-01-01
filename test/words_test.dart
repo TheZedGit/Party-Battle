@@ -63,6 +63,18 @@ Future<void> tap(WidgetTester t, String label) async {
   await t.pump();
 }
 
+Future<void> readyRush(WidgetTester t, List<String> teams) async {
+  expect(
+    t
+        .widget<FilledButton>(find.widgetWithText(FilledButton, 'Έναρξη'))
+        .onPressed,
+    isNull,
+  );
+  for (final team in teams) {
+    await tap(t, 'Έτοιμη ομάδα · $team');
+  }
+}
+
 void main() {
   test('survey rejects ties, malformed and unverified frequency tables', () {
     expect(eligibleSurvey(survey(), 'Standard'), isTrue);
@@ -101,6 +113,7 @@ void main() {
       );
       expect(s.exposed, isEmpty);
       for (int duel = 0; duel < 4; duel++) {
+        await readyRush(t, s.teams);
         await tap(t, 'Έναρξη');
         await t.pump(const Duration(seconds: 3));
         expect(find.text(s.cards[duel]['prompt']), findsOneWidget);
@@ -109,6 +122,9 @@ void main() {
         await t.tap(find.text('Σωστό'));
         await t.pump();
         await t.pump(const Duration(seconds: 5));
+        expect(find.text('10″'), findsOneWidget);
+        expect(find.textContaining('2/10'), findsOneWidget);
+        await t.pump(const Duration(seconds: 10));
         for (int k = 0; k < 8; k++) {
           await tap(t, 'Πάσο');
         }
@@ -133,6 +149,7 @@ void main() {
       );
       final lock = find.widgetWithText(FilledButton, 'Κλείδωμα σκορ');
       for (int duel = 0; duel < 4; duel++) {
+        await readyRush(t, s.teams);
         await tap(t, 'Έναρξη');
         await t.pump(const Duration(seconds: 3));
         for (int word = 0; word < 10; word++) {
@@ -181,10 +198,11 @@ void main() {
       for (int i = 0; i < 4; i++) {
         await tap(t, 'Έναρξη');
         await t.pump(const Duration(seconds: 3));
-        expect(find.textContaining('Τεχνητό δείγμα'), findsOneWidget);
-        expect(find.textContaining('100'), findsOneWidget);
         expect(find.textContaining('fixture'), findsNothing);
         expect(find.textContaining('Λέξη 0'), findsNothing);
+        expect(find.text('20″'), findsOneWidget);
+        await t.pump(const Duration(seconds: 11));
+        expect(find.text('9″'), findsOneWidget);
         await answer(' ΟΡΟΣ  0 ');
         expect(find.textContaining('Λέξη 0'), findsOneWidget);
         expect(find.textContaining('Λέξη 1'), findsNothing);
@@ -196,6 +214,38 @@ void main() {
         await tap(t, 'Κλείδωμα σκορ');
       }
       expect(s.result, [18, 18]);
+    },
+  );
+  testWidgets(
+    'Popular Answer captains approve a correction for a submitted answer',
+    (t) async {
+      final s = Fixture(
+        'Popular Answer',
+        List.generate(4, (i) => survey()..['id'] = 'test-$i'),
+      );
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: WordsGame(session: s)),
+        ),
+      );
+      await tap(t, 'Έναρξη');
+      await t.pump(const Duration(seconds: 3));
+      await tap(t, 'Δόθηκε απάντηση');
+      await t.enterText(find.byType(TextField), 'Όροος 0');
+      await tap(t, 'Έλεγχος');
+      await tap(t, 'Κλέψιμο');
+      await t.pump(const Duration(seconds: 20));
+      await tap(t, 'Χωρίς πόντους');
+      await t.pumpAndSettle();
+      await tap(t, 'Θέση 1 · Λέξη 0');
+      await t.pumpAndSettle();
+      final lock = find.widgetWithText(FilledButton, 'Κλείδωμα σκορ');
+      expect(t.widget<FilledButton>(lock).onPressed, isNull);
+      await tap(t, s.teams.first);
+      expect(t.widget<FilledButton>(lock).onPressed, isNull);
+      await tap(t, s.teams.last);
+      await tap(t, 'Κλείδωμα σκορ');
+      expect(find.text('${s.teams.first}  ·  5  (+0)'), findsOneWidget);
     },
   );
 }

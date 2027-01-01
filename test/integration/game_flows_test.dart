@@ -53,6 +53,10 @@ void main() {
       final quiz = game == 'Rapid Quiz' || game == 'Rank It';
       for (var i = 0; i < entry.value; i++) {
         if (game != 'Word Rush') await press(quiz ? 'Έτοιμοι' : 'Έτοιμος');
+        if (game == 'Word Rush') {
+          await press('Έτοιμη ομάδα · Αστέρια');
+          await press('Έτοιμη ομάδα · Κεραυνοί');
+        }
         await press('Έναρξη');
         await wait(3);
         switch (game) {

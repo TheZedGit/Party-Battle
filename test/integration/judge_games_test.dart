@@ -157,6 +157,7 @@ void main() {
       Future<void> tap(String label) => words.tap(t, label);
       expect(judge, findsNothing);
       if (quiz) await tap('Έτοιμοι');
+      if (game == 'Word Rush') await words.readyRush(t, s.teams);
       await tap('Έναρξη');
       expect(judge, findsNothing);
       await t.pump(const Duration(seconds: 3));
@@ -188,6 +189,7 @@ void main() {
         }
         expect(judge, findsNothing);
         await tap('Κλείδωμα σκορ');
+        await words.readyRush(t, s.teams);
         await tap('Έναρξη');
         await t.pump(const Duration(seconds: 3));
         expect(t.widget<JudgePanel>(judge).previous, isEmpty);
@@ -199,7 +201,7 @@ void main() {
         expect(t.widget<TextField>(input).controller!.text, 'Όρος 0');
         await t.enterText(input, 'Όρος 1');
         await tap('Έλεγχος');
-        expect(find.text('Λέξη 1  ·  23'), findsOneWidget);
+        expect(find.textContaining('Θέση 2 · Λέξη 1 · +4'), findsOneWidget);
         expect(find.text('Λέξη 0  ·  31'), findsNothing);
       } else {
         await speak(t, 'Συνώνυμο');

@@ -20,11 +20,13 @@ class JudgePanel extends StatefulWidget {
     this.onCandidate,
     this.previous,
     this.onWord,
+    this.compact = false,
   });
 
   static bool get awaitingPermission =>
       _JudgePanelState._owner?._checkingPermission ?? false;
 
+  final bool compact;
   final String card;
   final List<String> words;
   final int seconds;
@@ -401,6 +403,21 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
     children: [
       LayoutBuilder(
         builder: (context, box) {
+          if (widget.compact &&
+              _mic == _MicState.idle &&
+              box.maxWidth >= MediaQuery.textScalerOf(context).scale(296)) {
+            return Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                ),
+                onPressed: widget.seconds > 0 ? _start : null,
+                icon: const Icon(Icons.mic_none, size: 16),
+                label: const Text('Έναρξη μικροφώνου'),
+              ),
+            );
+          }
           if (box.maxWidth < MediaQuery.textScalerOf(context).scale(296)) {
             final listening = _id != null;
             final label = listening
@@ -470,7 +487,7 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
                 const Text(
                   'Χειροκίνητος έλεγχος: η αναγνώριση Whisper εκτός σύνδεσης δεν είναι διαθέσιμη. Έλεγξε την άδεια μικροφώνου.',
                 ),
-              ..._hints(),
+              if (!widget.compact || _mic != _MicState.idle) ..._hints(),
             ],
           ),
         ),

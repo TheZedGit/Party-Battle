@@ -100,6 +100,13 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
   String player(int team) =>
       s.players[team][(rush ? round : round ~/ 2) % s.players[team].length];
   final marks = <String>[];
+  final disputeWords = <int, String>{};
+  final readyTeams = <int>{};
+  final unmatched = <({int team, String answer})>[];
+  final corrections = <int, int>{};
+  int get answerSeconds => rush ? wordRushSeconds : popularAnswerSeconds;
+  String get turnLabel => '${s.teams[active]} · ${player(active)}';
+
   final previousWords = <String>{};
   String? heardWord;
   final awarded = <bool>[];
@@ -110,6 +117,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
   bool stealing = false;
   String feedback = '';
   bool get edited =>
+      corrections.isNotEmpty ||
       marks.asMap().entries.any((e) => (e.value == 'Σωστό') != awarded[e.key]);
   List<dynamic> get rows => card['rows'];
   String get limit => switch (s.profile) {
@@ -154,7 +162,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
   }
 
   void start() {
-    if (phase != _Phase.ready) return;
+    if (phase != _Phase.ready || (rush && readyTeams.length != 2)) return;
     phase = _Phase.countdown;
     startClock(3, () {
       s.seen(card);
@@ -165,7 +173,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
 
   void nextAnswer() {
     phase = _Phase.live;
-    startClock(rush ? 5 : 10, () {
+    startClock(answerSeconds, () {
       if (rush) {
         mark('Λήξη');
       } else {
@@ -217,7 +225,9 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
 
   void checkAnswer() {
     if (phase != _Phase.type) return;
-    final answer = _key(input.text);
+    final submitted = input.text.trim();
+    if (submitted.isEmpty) return;
+    final answer = _key(submitted);
     input.clear();
     FocusManager.instance.primaryFocus?.unfocus();
     for (int i = 0; i < 5; i++) {
@@ -234,7 +244,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
       }
       revealed[i] = active;
       playCue(context, GameCue.correct);
-      feedback = 'Σωστό! +${5 - i}';
+      feedback = 'Σωστό! Θέση ${i + 1} · ${row['label']} · +${5 - i}';
       if (stealing || revealed.length == 5) {
         accept(() => phase = _Phase.review);
       } else {
@@ -243,6 +253,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
       return;
     }
     playCue(context, GameCue.wrong);
+    unmatched.add((team: active, answer: submitted));
     miss('Εκτός πεντάδας.');
   }
 
@@ -254,9 +265,11 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
           .where((e) => e.value && (lead + e.key) % 2 == team)
           .length;
     }
-    return revealed.entries
-        .where((e) => e.value == team)
-        .fold<int>(0, (sum, e) => sum + 5 - e.key);
+    return [
+      ...revealed.entries,
+      for (final entry in corrections.entries)
+        MapEntry(entry.value, unmatched[entry.key].team),
+    ].where((e) => e.value == team).fold<int>(0, (sum, e) => sum + 5 - e.key);
   }
 
   void lock() {
@@ -280,6 +293,10 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
       phase = _Phase.ready;
       approvals.clear();
       marks.clear();
+      disputeWords.clear();
+      readyTeams.clear();
+      unmatched.clear();
+      corrections.clear();
       previousWords.clear();
       heardWord = null;
       awarded.clear();
@@ -344,6 +361,34 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
     ];
   }
 
+  Widget surveySlots() => Text(
+    [
+      for (int i = 0; i < 5; i++)
+        '${i + 1} ${revealed.containsKey(i) ? '✓' : '–'}',
+    ].join('    '),
+    textAlign: TextAlign.center,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+  );
+
+  Widget approvalsPanel() => Column(
+    children: [
+      note('Οι αρχηγοί εγκρίνουν τη διόρθωση'),
+      for (int i = 0; i < 2; i++)
+        CheckboxListTile(
+          title: Text(s.teams[i]),
+          value: approvals.contains(i),
+          onChanged: (v) => accept(() {
+            if (v == true) {
+              approvals.add(i);
+            } else {
+              approvals.remove(i);
+            }
+          }),
+        ),
+    ],
+  );
+
   List<Widget> surveyBoard() => [
     for (int i = 0; i < 5; i++)
       Card(
@@ -391,26 +436,55 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
             approvals.clear();
           }),
         ),
-      if (edited) ...[
-        note('Οι αρχηγοί εγκρίνουν τη διόρθωση'),
-        for (int i = 0; i < 2; i++)
-          CheckboxListTile(
-            title: Text(s.teams[i]),
-            value: approvals.contains(i),
-            onChanged: (v) => accept(() {
-              if (v!) {
-                approvals.add(i);
-              } else {
-                approvals.remove(i);
-              }
+      for (int i = 0; i < marks.length; i++)
+        if (marks[i] == 'Αμφισβήτηση')
+          TextFormField(
+            key: ValueKey((round, i)),
+            initialValue: disputeWords[i],
+            decoration: InputDecoration(labelText: 'Λέξη στη σειρά ${i + 1}'),
+            onChanged: (word) => accept(() {
+              disputeWords[i] = word;
+              approvals.clear();
             }),
           ),
-      ],
+      if (edited) approvalsPanel(),
     ] else ...[
       heading(card['question']),
       surveySample(),
       ...surveyBoard(),
       surveySource(),
+      if (unmatched.isNotEmpty)
+        note(
+          'Διορθώστε μόνο ό,τι είχε ήδη καταχωριστεί πριν κλείσει ο πίνακας.',
+        ),
+      for (int i = 0; i < unmatched.length; i++)
+        DropdownButtonFormField<int>(
+          key: ValueKey((round, i, corrections[i])),
+          initialValue: corrections[i] ?? -1,
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: '${s.teams[unmatched[i].team]} · ${unmatched[i].answer}',
+          ),
+          items: [
+            const DropdownMenuItem(value: -1, child: Text('Χωρίς πόντους')),
+            for (int j = 0; j < 5; j++)
+              if (!revealed.containsKey(j) &&
+                  (!corrections.containsValue(j) || corrections[i] == j))
+                DropdownMenuItem(
+                  value: j,
+                  child: Text('Θέση ${j + 1} · ${rows[j]['label']}'),
+                ),
+          ],
+          onChanged: (value) => accept(() {
+            approvals.clear();
+            if (value == null || value < 0) {
+              corrections.remove(i);
+            } else {
+              corrections[i] = value;
+            }
+          }),
+        ),
+      if (edited) approvalsPanel(),
     ],
     scoreBar(),
     primary('Κλείδωμα σκορ', edited && approvals.length < 2 ? null : lock),
@@ -424,20 +498,31 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
             rush ? '${player(lead)}  •  ${player(1 - lead)}' : s.teams[lead],
           ),
           if (rush) ...[
-            note(
-              'Ξεκινά ο παίκτης ${player(lead)}. Πέντε λέξεις ο καθένας, εναλλάξ.',
-            ),
+            note('Ξεκινά ${player(lead)}. Πέντε λέξεις ο καθένας, εναλλάξ.'),
             note(limit),
             note(card['validityRule']),
             note(
-              'Μετρήστε γράμματα στο βασικό λήμμα χωρίς παύλες. Ο κριτής πατά αμέσως την απόφαση. Ο επόμενος έχει 5″.',
+              'Μετρήστε γράμματα στο βασικό λήμμα χωρίς παύλες. Ο κριτής πατά αμέσως την απόφαση. Ο επόμενος έχει $wordRushSeconds″.',
             ),
+            for (int i = 0; i < 2; i++)
+              CheckboxListTile(
+                title: Text('Έτοιμη ομάδα · ${s.teams[i]}'),
+                value: readyTeams.contains(i),
+                onChanged: (value) => setState(() {
+                  if (value == true) {
+                    readyTeams.add(i);
+                  } else {
+                    readyTeams.remove(i);
+                  }
+                }),
+              ),
           ] else ...[
+            surveySample(),
             note(
-              'Απαντά ο παίκτης ${player(lead)}. Βρείτε τις πέντε δημοφιλέστερες απαντήσεις.',
+              'Απαντά ${player(lead)}. Βρείτε τις πέντε δημοφιλέστερες απαντήσεις.',
             ),
             note(
-              'Ο κριτής σταματά το 10″ μόλις ακούσει την απάντηση και μετά την καταχωρίζει. Στο πρώτο λάθος, η άλλη ομάδα έχει μία ευκαιρία.',
+              'Ο κριτής σταματά τα $popularAnswerSeconds″ μόλις ακούσει την απάντηση και μετά την καταχωρίζει. Στο πρώτο λάθος, η άλλη ομάδα έχει μία ευκαιρία.',
             ),
           ],
           PowerStart(
@@ -445,34 +530,19 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
             attempt: round,
             teams: rush ? const [0, 1] : [lead],
             onStart: start,
+            enabled: !rush || readyTeams.length == 2,
           ),
         ];
       case _Phase.countdown:
         return [RoundTimer(seconds: seconds, showSecondsMark: false)];
       case _Phase.live:
         return [
-          LinearProgressIndicator(value: seconds / (rush ? 5 : 10)),
-          Center(
-            child: RoundGameBadge(
-              game: s.game,
-              tint: Color(rush ? 0xff66e5c2 : 0xffa6db76),
-            ),
-          ),
           heading(rush ? card['prompt'] : card['question']),
-          if (rush) ...[
-            note(limit),
-            note('Λέξη ${marks.length + 1} / 10  ·  ${s.teams[active]}'),
-            heading(player(active)),
-          ] else ...[
-            surveySample(),
-            note('${s.teams[active]}  ·  ${player(active)}'),
-            ...surveyBoard(),
-          ],
+          if (rush) note(limit),
         ];
       case _Phase.type:
         return [
           note(card['question']),
-          surveySample(),
           TextField(
             controller: input,
             autofocus: true,
@@ -481,13 +551,12 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
             decoration: const InputDecoration(labelText: 'Τελική απάντηση'),
             onSubmitted: (_) => checkAnswer(),
           ),
-          primary('Έλεγχος', checkAnswer),
         ];
       case _Phase.steal:
         return [
           note(feedback),
           heading(s.teams[1 - lead]),
-          note('Μία ευκαιρία σε 10″'),
+          note('Μία ευκαιρία σε $popularAnswerSeconds″'),
           primary('Κλέψιμο', startSteal),
         ];
       case _Phase.review:
@@ -525,6 +594,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
     final judgePanel = live && lan.hostJudgeAllowed
         ? JudgePanel(
             game: s.game,
+            compact: true,
             card: '$round:$word:${revealed.length}:$stealing',
             words: rush
                 ? [
@@ -553,7 +623,14 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
     return LanFrame(
       game: s.game,
       phase: phase.name,
-      revision: (round, word, revealed.length, stealing, approvals.length),
+      revision: (
+        round,
+        word,
+        revealed.length,
+        stealing,
+        approvals.length,
+        readyTeams.length,
+      ),
       teams: s.teams,
       scores: scores,
       active: actor,
@@ -579,7 +656,9 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
       paused: paused,
       onDisconnect: () => SessionTable.pauseOf(context),
       actions: {
-        if (!paused && phase == _Phase.ready)
+        if (!paused &&
+            phase == _Phase.ready &&
+            (!rush || readyTeams.length == 2))
           'Έναρξη': () => powerStart.currentState?.start(),
         if (steal) 'Κλέψιμο': startSteal,
       },
@@ -600,14 +679,44 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
   Widget buildBoard(Widget? judgePanel) => phase == _Phase.live
       ? TimedBoard(
           timer: RoundTimer(seconds: seconds),
-          content: [
-            note("${rush ? 'Μονομαχία' : 'Πίνακας'} ${round + 1} / 4"),
-            ...body(),
+          status: [
+            Text(
+              rush ? '$turnLabel · ${marks.length + 1}/10' : turnLabel,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            if (!rush) surveySlots(),
+            if (!rush && feedback.isNotEmpty)
+              Text(
+                feedback,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
           ],
+          content: body(),
           actions: rush
               ? rushButtons()
               : [primary('Δόθηκε απάντηση', openInput)],
           judge: judgePanel,
+        )
+      : phase == _Phase.type
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: body(),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: primary('Έλεγχος', checkAnswer),
+            ),
+          ],
         )
       : Center(
           child: SingleChildScrollView(

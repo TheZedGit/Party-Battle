@@ -62,7 +62,7 @@ void main() {
         expect(find.text('Smart Judge'), findsNothing);
         await t.pump(const Duration(seconds: 1));
         expect(find.text(game.current!.target), findsOneWidget);
-        expect(find.text('Smart Judge'), findsOneWidget);
+        expect(find.text('Έναρξη μικροφώνου'), findsOneWidget);
         if (i == 0) {
           expect(calls, isEmpty);
           final card = game.current!;

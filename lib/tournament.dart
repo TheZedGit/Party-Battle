@@ -212,11 +212,13 @@ class PowerStart extends StatefulWidget {
     required this.attempt,
     required this.teams,
     required this.onStart,
+    this.enabled = true,
   });
 
   final int attempt;
   final List<int> teams;
   final VoidCallback onStart;
+  final bool enabled;
 
   static const startKey = Key('power-start');
   static const handoffKey = Key('power-handoff');
@@ -235,7 +237,7 @@ class PowerStartState extends State<PowerStart> {
   int? _startedAttempt;
 
   Future<void> start() async {
-    if (_busy || _startedAttempt == widget.attempt) return;
+    if (!widget.enabled || _busy || _startedAttempt == widget.attempt) return;
     final match = TournamentScope.maybeOf(context);
     final attempt = widget.attempt;
     final eligible = [
@@ -340,7 +342,9 @@ class PowerStartState extends State<PowerStart> {
   @override
   Widget build(BuildContext context) => FilledButton(
     key: PowerStart.startKey,
-    onPressed: _busy || _startedAttempt == widget.attempt ? null : start,
+    onPressed: !widget.enabled || _busy || _startedAttempt == widget.attempt
+        ? null
+        : start,
     child: const Text('Έναρξη'),
   );
 }

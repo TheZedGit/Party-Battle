@@ -54,6 +54,8 @@ class ContentFilterControls extends StatelessWidget {
             FilterChip(
               label: Text(categoryLabels[name] ?? name),
               selected: selected.contains(name),
+              showCheckmark: false,
+              labelStyle: const TextStyle(fontWeight: FontWeight.w600),
               onSelected: selected.length == 5 && !selected.contains(name)
                   ? null
                   : (value) => onCategory(name, value),
@@ -164,6 +166,36 @@ class _LobbyState extends State<Lobby> {
         ...names,
       ].where(names.contains).toSet().take(3),
     );
+  }
+
+  String get setupBlockReason {
+    if (selected.length < 3) return 'Επίλεξε τουλάχιστον 3 κατηγορίες.';
+    if (widget.info?.title != 'Popular Answer')
+      return 'Δεν υπάρχουν αρκετές κάρτες με αυτά τα φίλτρα.';
+    final count = widget.catalog!.count(
+      'Popular Answer',
+      profile,
+      categories: selected,
+      filters: filters,
+    );
+    for (final category in catalogCategoryOptions) {
+      if (selected.contains(category)) continue;
+      for (final removed in selected.length == 5 ? selected : <String?>[null]) {
+        final options = {...selected, category}..remove(removed);
+        if (widget.catalog!.ready(
+          'Popular Answer',
+          profile,
+          categories: options,
+          filters: filters,
+        )) {
+          final name = categoryLabels[category] ?? category;
+          return removed == null
+              ? '$count/4 πίνακες. Πρόσθεσε: $name.'
+              : '$count/4 πίνακες. Αντικατάστησε «${categoryLabels[removed] ?? removed}» με «$name».';
+        }
+      }
+    }
+    return '$count/4 πίνακες. $popularAnswerFilterHint';
   }
 
   bool get enough =>
@@ -388,6 +420,11 @@ class _LobbyState extends State<Lobby> {
                       ),
                     ),
                     const SizedBox(height: 8),
+                    if (page == 1 && !enough)
+                      Text(
+                        setupBlockReason,
+                        key: const Key("setup-block-reason"),
+                      ),
                     button,
                     const SizedBox(height: 12),
                   ],
@@ -487,13 +524,7 @@ class _LobbyState extends State<Lobby> {
         style: const TextStyle(fontWeight: FontWeight.bold),
       ),
       if (widget.info != null) ...[
-        if (!enough)
-          Text(
-            widget.info!.title == 'Popular Answer' && selected.length >= 3
-                ? popularAnswerFilterHint
-                : 'Δεν υπάρχουν αρκετές κάρτες με αυτές τις επιλογές.',
-          )
-        else if (needsRepeats)
+        if (enough && needsRepeats)
           const Text('Ενδέχεται να επαναληφθούν κάρτες.'),
       ] else ...[
         if (!enough)
