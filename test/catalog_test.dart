@@ -130,12 +130,55 @@ void main() {
       ]);
     },
   );
+  test('a Rank It match never repeats a topic while others exist', () async {
+    final bank = await Catalog.load();
+    final categories = catalogCategoryOptions.toList();
+    for (var run = 0; run < 24; run++) {
+      // Every second match follows another one with the same choices.
+      final match = run ~/ 2;
+      if (run.isEven) bank.restoreHistory({});
+      final cards = bank.draw(
+        'Rank It',
+        catalogProfiles[match % 3],
+        categories: {for (var i = 0; i < 3; i++) categories[(match + i) % 8]},
+      );
+      // The match takes the first two cards of every level.
+      final taken = [
+        for (final level in ['Easy', 'Medium', 'Hard', 'Expert'])
+          ...cards.where((card) => card['level'] == level).take(2),
+      ];
+      expect(taken, hasLength(8));
+      expect(taken.map((card) => card['topic']).toSet(), hasLength(8));
+      taken.forEach(bank.mark);
+    }
+  });
+  test('Rank It is ready for either origin in every category triple', () async {
+    final bank = await Catalog.load();
+    final all = catalogCategoryOptions.toList();
+    for (final profile in catalogProfiles) {
+      for (final origin in ContentOrigin.values) {
+        for (var i = 0; i < 6; i++)
+          for (var j = i + 1; j < 7; j++)
+            for (var k = j + 1; k < 8; k++)
+              expect(
+                bank.ready(
+                  'Rank It',
+                  profile,
+                  categories: {all[i], all[j], all[k]},
+                  filters: ContentFilters(origin: origin),
+                ),
+                isTrue,
+                reason: '$profile $origin ${all[i]} ${all[j]} ${all[k]}',
+              );
+      }
+    }
+  });
   test('real bundles cover all profiles, fresh before repeats', () async {
     final bank = await Catalog.load();
     for (final p in ['Casual', 'Standard', 'Competitive']) {
       for (final entry in {
         'Rapid Quiz': 215,
-        'Rank It': 56,
+        'Rank It': 36,
         'Head Guess': 72,
         'Ten Seconds': 50,
         'Charades': 61,

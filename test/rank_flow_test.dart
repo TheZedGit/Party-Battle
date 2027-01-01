@@ -26,6 +26,7 @@ Session _session() => Session(
         'bottom': 'Το χαμηλότερο',
         'direction': 'descending',
         'unit': 'm',
+        'evidence': 'Wikidata',
         'items': [
           for (final MapEntry(:key, :value) in _heights.entries)
             {'label': key, 'value': value, 'shown': 'ύψος $value μ.'},
@@ -96,6 +97,7 @@ void main() {
       findsNothing,
     );
     expect(_board(t).where((text) => text.contains('ύψος')), isEmpty);
+    expect(find.textContaining('Πηγή'), findsNothing);
   });
 
   testWidgets('the order stays open for the whole time', (t) async {
@@ -129,6 +131,7 @@ void main() {
     }
     await _tap(t, 'Υποβολή');
     expect(find.text('Χωρίς πόντο'), findsOneWidget);
+    expect(find.text('Πηγή: Wikidata'), findsOneWidget);
     for (final height in _heights.values) {
       expect(find.text('ύψος $height μ.'), findsOneWidget);
     }

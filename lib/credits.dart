@@ -63,8 +63,9 @@ class _CreditsPageState extends State<CreditsPage> {
                             'Τα PB-original-01 και PB-original-02 περιέχουν '
                             'πρωτότυπες κάρτες Party Battle, με προσχέδια '
                             'που δημιουργήθηκαν με βοήθεια τεχνητής '
-                            'νοημοσύνης. Δεν έχουν εισαχθεί δεδομένα από '
-                            'WordNet ή Wikidata.',
+                            'νοημοσύνης. Οι κάρτες του Rank It και του '
+                            'Popular Answer βασίζονται στις πηγές που '
+                            'αναφέρονται παρακάτω.',
                             style: TextStyle(
                               color: theme.colorScheme.onPrimaryContainer,
                             ),
@@ -108,6 +109,18 @@ class _CreditsPageState extends State<CreditsPage> {
                       );
                     },
                     child: const Text('Άδειες Whisper, Silero και ggml'),
+                  ),
+                  const SizedBox(height: 20),
+                  const _Heading('Rank It'),
+                  const SizedBox(height: 8),
+                  const SelectableText(
+                    'Οι τιμές προέρχονται από το Wikidata '
+                    '(https://www.wikidata.org) και, για τα τρόφιμα, από το '
+                    'USDA FoodData Central (https://fdc.nal.usda.gov). Και οι '
+                    'δύο βάσεις διατίθενται με CC0 1.0 '
+                    '(https://creativecommons.org/publicdomain/zero/1.0/). '
+                    'Ελέγχθηκαν στις 2 Ιανουαρίου 2027. Η επιλογή, τα ελληνικά '
+                    'κείμενα και οι στρογγυλοποιήσεις έγιναν για το Party Battle.',
                   ),
                   const SizedBox(height: 20),
                   const _Heading('Popular Answer'),

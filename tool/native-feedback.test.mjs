@@ -62,7 +62,7 @@ test('content checker rejects unlisted files and extra Flutter declarations', (t
   const fixture = mkdtempSync(join(tmpdir(), 'party-battle-feedback-'))
   t.after(() => rmSync(fixture, { recursive: true, force: true }))
   mkdirSync(join(fixture, 'tool'))
-  for (const path of ['content', 'editorial', 'assets/sfx', 'pubspec.yaml', 'tool/content.mjs', 'tool/numeric.mjs']) {
+  for (const path of ['content', 'editorial', 'assets/sfx', 'pubspec.yaml', 'tool/content.mjs', 'tool/numeric.mjs', 'tool/rank.mjs']) {
     cpSync(new URL(path, root), join(fixture, path), { recursive: true })
   }
   const check = () => spawnSync(process.execPath, ['tool/content.mjs', '--check'], {

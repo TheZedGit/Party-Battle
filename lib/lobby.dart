@@ -96,8 +96,10 @@ class ContentFilterControls extends StatelessWidget {
       ),
       const SizedBox(height: 8),
       Text(
-        'Οι δεκαετίες φιλτράρουν τα σενάρια Rapid Quiz και Rank It '
-        'και τις έρευνες του Popular Answer. Επίλεξε Mixed για όλες τις περιόδους.',
+        'Οι δεκαετίες φιλτράρουν τα σενάρια του Rapid Quiz '
+        'και τις έρευνες του Popular Answer. Το Rank It δεν χωρίζεται σε '
+        'δεκαετίες και παίζεται με Mixed ή Timeless. Επίλεξε Mixed για όλες '
+        'τις περιόδους.',
         style: Theme.of(context).textTheme.bodySmall,
       ),
     ],

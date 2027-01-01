@@ -242,7 +242,31 @@ class Catalog {
     }
     if (game == 'Rapid Quiz') _spreadQuestions(fresh);
     if (game == 'Popular Answer') _spreadSurveyRatings(fresh);
-    return [...fresh, ...repeats];
+    final cards = [...fresh, ...repeats];
+    return game == 'Rank It' ? _spreadTopics(cards, fresh.length) : cards;
+  }
+
+  // A match takes the first two cards of every level. A topic has cards on two
+  // levels, so choose the eight together. Unseen cards still come first.
+  List<RowData> _spreadTopics(List<RowData> cards, int fresh) {
+    final topics = <String>{};
+    final taken = <RowData>{};
+    for (final level in ['Easy', 'Medium', 'Hard', 'Expert']) {
+      for (var n = 0; n < 2; n++) {
+        RowData? choice;
+        for (final (i, row) in cards.indexed) {
+          if (row['level'] != level || taken.contains(row)) continue;
+          if (choice != null && i >= fresh) break;
+          final repeated = topics.contains(row['topic'] ?? _key(row));
+          if (!repeated || choice == null) choice = row;
+          if (!repeated) break;
+        }
+        if (choice == null) continue;
+        taken.add(choice);
+        topics.add((choice['topic'] ?? _key(choice)) as String);
+      }
+    }
+    return [...taken, ...cards.where((row) => !taken.contains(row))];
   }
 
   void _spreadSurveyRatings(List<RowData> rows) {

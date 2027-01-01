@@ -569,6 +569,12 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
           end(Icons.arrow_upward, top),
           for (int i = 0; i < solution.length; i++) answerRow(i),
           end(Icons.arrow_downward, bottom),
+          if (card['evidence'] case final String source)
+            Text(
+              'Πηγή: $source',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 14),
+            ),
         ] else ...[
           hint(card['prompt']),
           heading('Απάντηση • $acceptedAnswer'),

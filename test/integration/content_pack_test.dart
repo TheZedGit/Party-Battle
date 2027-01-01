@@ -95,7 +95,11 @@ void main() {
                 );
               }
               for (final era in ContentPeriod.values.skip(2)) {
-                for (final game in ['Rapid Quiz', 'Rank It']) {
+                // Rank It facts belong to no decade.
+                for (final (game, ready) in [
+                  ('Rapid Quiz', true),
+                  ('Rank It', false),
+                ]) {
                   expect(
                     catalog.ready(
                       game,
@@ -103,7 +107,7 @@ void main() {
                       categories: selected,
                       filters: ContentFilters(period: era),
                     ),
-                    isTrue,
+                    ready,
                     reason: '$game $p $era $selected',
                   );
                 }

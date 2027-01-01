@@ -76,6 +76,9 @@ void main() {
     expect(find.text('Άδειες Whisper, Silero και ggml'), findsOneWidget);
     expect(find.textContaining('PB-original-01'), findsOneWidget);
     expect(find.textContaining('PB-original-02'), findsOneWidget);
+    for (final source in ['wikidata.org', 'fdc.nal.usda.gov', 'CC0 1.0']) {
+      expect(find.textContaining(source), findsOneWidget);
+    }
   });
 
   testWidgets('Long credit URLs fit a narrow screen with larger text', (

@@ -176,7 +176,8 @@ class _Model {
         }
       case 'Rank It':
         final value = quizValue(game, attempt, 0);
-        // Probability of a complete order of 3–6 items in 30 seconds.
+        // Assumed chance of a complete order of 3–6 items, not yet measured
+        // with the longer team discussion.
         if (hit(lead, 0, .91 - .13 * difficulty - .16 * (value - 1))) {
           base[lead] = value;
         }
