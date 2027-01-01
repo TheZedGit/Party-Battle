@@ -9,6 +9,7 @@ import UIKit
   private var feedback: GameFeedback?
   private var judgeSpeech: JudgeSpeech?
   private var saveChannel: FlutterMethodChannel?
+  private var screenChannel: FlutterMethodChannel?
 
   override func application(
     _ application: UIApplication,
@@ -46,6 +47,18 @@ import UIKit
       }
     }
     saveChannel = channel
+    let screen = FlutterMethodChannel(
+      name: "party_battle/screen", binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    screen.setMethodCallHandler { call, reply in
+      guard call.method == "keepOn", let on = call.arguments as? Bool else {
+        reply(FlutterMethodNotImplemented)
+        return
+      }
+      UIApplication.shared.isIdleTimerDisabled = on
+      reply(nil)
+    }
+    screenChannel = screen
   }
 }
 

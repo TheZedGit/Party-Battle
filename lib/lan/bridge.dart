@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/widgets.dart';
+import '../awake.dart';
 import 'wire.dart';
 import 'tv.dart';
 
@@ -49,6 +50,14 @@ class LanFrame extends StatefulWidget {
 }
 
 class _FrameState extends State<LanFrame> with WidgetsBindingObserver {
+  static const _idlePhases = {
+    'games',
+    'content',
+    'roster',
+    'finalScore',
+    'result',
+    'done',
+  };
   bool foreground = true;
   @override
   void initState() {
@@ -59,6 +68,7 @@ class _FrameState extends State<LanFrame> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    keepAwake(this, false);
     lan.clear(this);
     super.dispose();
   }
@@ -67,6 +77,7 @@ class _FrameState extends State<LanFrame> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     foreground = state == AppLifecycleState.resumed;
     if (!foreground) {
+      keepAwake(this, false);
       lan.suspend(this, pause: true);
     } else {
       setState(() {});
@@ -78,6 +89,10 @@ class _FrameState extends State<LanFrame> with WidgetsBindingObserver {
     final current = ModalRoute.isCurrentOf(context) ?? true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      keepAwake(
+        this,
+        foreground && !widget.paused && !_idlePhases.contains(widget.phase),
+      );
       if (current && foreground) {
         lan.publish(this, widget);
       } else {
@@ -189,6 +204,7 @@ class LanController extends ChangeNotifier {
     await server.start(ip, _receive, _lost);
     _ip = ip;
     _server = server;
+    keepAwake(this, true);
     _session = base64Url.encode(List.generate(16, (_) => _random.nextInt(256)));
     _clock
       ..reset()
@@ -203,6 +219,7 @@ class LanController extends ChangeNotifier {
     _clock.stop();
     final server = _server, tv = _tv;
     _server = null;
+    keepAwake(this, false);
     _tv = null;
     peers.clear();
     displays.clear();

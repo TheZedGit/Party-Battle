@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../awake.dart';
 import 'bridge.dart';
 import '../judge.dart';
 import '../round_ui.dart';
@@ -432,6 +433,7 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    keepAwake(this, false);
     _signalTimer?.cancel();
     final client = _client;
     _client = null;
@@ -523,6 +525,7 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
       _busy = true;
       _notice = null;
       _client = client;
+      keepAwake(this, true);
       _pairing = (name, address, fingerprint);
       _action = 0;
     });
@@ -564,6 +567,7 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
       }
     } catch (_) {
       if (mounted && _client == client) {
+        keepAwake(this, false);
         setState(() {
           _client = null;
           _state = null;
@@ -578,6 +582,7 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
 
   void _disconnect(String? notice) {
     _signalTimer?.cancel();
+    keepAwake(this, false);
     _mic.clear();
     final client = _client;
     setState(() {

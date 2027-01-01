@@ -84,3 +84,16 @@ test('content checker rejects unlisted files and extra Flutter declarations', (t
   assert.equal(unexpectedDeclaration.status, 1)
   assert.match(unexpectedDeclaration.stderr, /Unexpected Flutter asset/)
 })
+
+test('both platforms expose the keep-screen-on channel used by Dart', () => {
+  const dart = read('lib/awake.dart')
+  const android = read(androidDir + 'MainActivity.kt')
+  const ios = read('ios/Runner/AppDelegate.swift')
+  for (const source of [dart, android, ios]) {
+    assert.match(source, /party_battle\/screen/)
+    assert.match(source, /keepOn/)
+  }
+  assert.match(android, /addFlags\(WindowManager\.LayoutParams\.FLAG_KEEP_SCREEN_ON\)/)
+  assert.match(android, /clearFlags\(WindowManager\.LayoutParams\.FLAG_KEEP_SCREEN_ON\)/)
+  assert.match(ios, /isIdleTimerDisabled = on/)
+})

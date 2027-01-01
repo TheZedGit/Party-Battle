@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -34,6 +35,7 @@ class MainActivity : FlutterActivity() {
     private var feedback: GameFeedback? = null
     private var channel: MethodChannel? = null
     private var saveChannel: MethodChannel? = null
+    private var screenChannel: MethodChannel? = null
     private var listening: Listening? = null
     private var permissionSession: Listening? = null
     private var permissionReply: MethodChannel.Result? = null
@@ -47,6 +49,20 @@ class MainActivity : FlutterActivity() {
             setMethodCallHandler { call, result ->
                 if (call.method == "directory") {
                     result.success(noBackupFilesDir.absolutePath)
+                } else {
+                    result.notImplemented()
+                }
+            }
+        }
+        screenChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "party_battle/screen").apply {
+            setMethodCallHandler { call, result ->
+                if (call.method == "keepOn") {
+                    if (call.arguments == true) {
+                        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    } else {
+                        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    }
+                    result.success(null)
                 } else {
                     result.notImplemented()
                 }
@@ -109,6 +125,9 @@ class MainActivity : FlutterActivity() {
         channel = null
         saveChannel?.setMethodCallHandler(null)
         saveChannel = null
+        screenChannel?.setMethodCallHandler(null)
+        screenChannel = null
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

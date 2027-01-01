@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +17,7 @@ void main() {
     'Charades': 6,
     'Ten Seconds': 8,
     'Word Rush': 4,
+    'Popular Answer': 4,
   }.entries) {
     final game = entry.key;
     testWidgets('$game • gallery → lobby → all rounds → result → gallery', (
@@ -27,6 +30,13 @@ void main() {
       );
       final bank = (await t.runAsync(Catalog.load))!;
       final recovery = Recovery(null, deck, bank);
+      final surveys =
+          jsonDecode(
+                (await t.runAsync(
+                  () => rootBundle.loadString('content/el/survey.json'),
+                ))!,
+              )['cards']
+              as List;
       await t.pumpWidget(
         PartyBattle(deck: deck, catalog: bank, recovery: recovery),
       );
@@ -76,7 +86,9 @@ void main() {
         if (game == 'Rapid Quiz' && i >= 12) {
           await press('Έτοιμη ομάδα · Αστέρια');
           await press('Έτοιμη ομάδα · Κεραυνοί');
-        } else if (game != 'Word Rush' && !rapidContinuation) {
+        } else if (game != 'Word Rush' &&
+            game != 'Popular Answer' &&
+            !rapidContinuation) {
           await press(quiz ? 'Έτοιμοι' : 'Έτοιμος');
         }
         if (rapidContinuation) expect(find.text('Έναρξη'), findsNothing);
@@ -107,6 +119,20 @@ void main() {
             for (var k = 0; k < 10; k++) {
               await press(k < 2 ? 'Σωστό' : 'Πάσο');
             }
+          case 'Popular Answer':
+            final board = surveys.singleWhere(
+              (card) =>
+                  find.text(card['question'] as String).evaluate().isNotEmpty,
+            );
+            await press('Δόθηκε απάντηση');
+            await t.enterText(
+              find.byType(TextField),
+              board['rows'][0]['label'] as String,
+            );
+            await press('Έλεγχος');
+            await wait(20);
+            await press('Κλέψιμο');
+            await wait(20);
           case 'Rapid Quiz':
             if (i < 12) {
               await press('Χρόνος 10″');
@@ -128,7 +154,7 @@ void main() {
           expect(
             checkpoint[quiz
                 ? 'index'
-                : game == 'Word Rush'
+                : game == 'Word Rush' || game == 'Popular Answer'
                 ? 'round'
                 : 'turn'],
             i + 1,
@@ -146,6 +172,7 @@ void main() {
         'Charades': 6,
         'Ten Seconds': 8,
         'Word Rush': 4,
+        'Popular Answer': 10,
       }[game]!;
       expect(find.text('$score'), findsNWidgets(2));
       await press(game == 'Wordplay' ? 'Νέα παρτίδα' : 'Επιλογή παιχνιδιού');
