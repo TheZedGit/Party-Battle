@@ -7,6 +7,7 @@ import 'credits.dart';
 import 'lan/bridge.dart';
 import 'lan/screens.dart';
 import 'quiz.dart';
+import 'round_ui.dart';
 import 'session.dart';
 import 'round_rules.dart';
 import 'settings.dart';
@@ -709,11 +710,14 @@ class _SessionTableState extends State<SessionTable>
                 style: TextStyle(fontSize: 27, fontWeight: FontWeight.w900),
               ),
               const SizedBox(height: 12),
-              if (!confirming)
+              if (!confirming) ...[
+                SecretCardWarning(game: session.game),
+                const SizedBox(height: 12),
                 FilledButton(
                   onPressed: () => setState(() => hidden = false),
                   child: const Text('Συνέχεια'),
                 ),
+              ],
             ],
           ),
         ),
