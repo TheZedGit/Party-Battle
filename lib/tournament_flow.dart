@@ -14,6 +14,7 @@ import 'lobby.dart'
 import 'main.dart' show TableGame;
 import 'session.dart';
 import 'settings.dart';
+import 'team_symbol.dart';
 import 'tournament.dart';
 
 enum _Page { games, content, roster, briefing, table, recap, finalScore }
@@ -50,6 +51,7 @@ class _TournamentFlowState extends State<TournamentFlow> {
   ContentFilters filters = const ContentFilters();
   final selection = <String>[];
   final teams = [..._defaultTeams];
+  final symbols = [...defaultTeamSymbols];
   final players = List.generate(
     2,
     (team) => [
@@ -253,7 +255,10 @@ class _TournamentFlowState extends State<TournamentFlow> {
     tournament = Tournament(
       games: List.of(selection),
       profile: profile,
-      teams: teams.map((label) => label.trim()).toList(),
+      teams: [
+        for (var team = 0; team < 2; team++)
+          teamLabel(symbols[team], teams[team]),
+      ],
       players: [
         for (final roster in players)
           roster.map((label) => label.trim()).toList(),
@@ -361,6 +366,7 @@ class _TournamentFlowState extends State<TournamentFlow> {
     tournament = null;
     optIns.fillRange(0, 2, false);
     teams.setAll(0, _defaultTeams);
+    symbols.setAll(0, defaultTeamSymbols);
     for (var team = 0; team < 2; team++) {
       players[team]
         ..clear()
@@ -532,6 +538,13 @@ class _TournamentFlowState extends State<TournamentFlow> {
             label: 'Ομάδα ${_teamLetters[team]}',
             value: teams[team],
             onChanged: (text) => teams[team] = text,
+          ),
+          const SizedBox(height: 8),
+          TeamSymbolPicker(
+            id: 'tournament-team-$team',
+            team: team,
+            symbols: symbols,
+            onChanged: (symbol) => setState(() => symbols[team] = symbol),
           ),
           for (final (index, name) in players[team].indexed)
             nameField(

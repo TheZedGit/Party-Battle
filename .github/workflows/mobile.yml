@@ -23,9 +23,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
-      - run: node --test tool/content.test.mjs tool/release.test.mjs tool/upgrade.test.mjs tool/android-build.test.mjs tool/native-feedback.test.mjs tool/native-voice.test.mjs tool/android-whisper.test.mjs tool/ios-whisper.test.mjs tool/sfx.test.mjs tool/identity.test.mjs
+      - run: node --test tool/content.test.mjs tool/release.test.mjs tool/upgrade.test.mjs tool/android-build.test.mjs tool/native-feedback.test.mjs tool/native-voice.test.mjs tool/android-whisper.test.mjs tool/ios-whisper.test.mjs tool/sfx.test.mjs tool/identity.test.mjs tool/tv.test.mjs
       - run: node tool/content.mjs --check
       - run: python3 -m unittest discover -s tool -p test_voice_assets.py
+      - run: python3 -m unittest discover -s tool -p test_ios_simulator_test.py
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
@@ -240,7 +241,7 @@ jobs:
         run: |
           set -euo pipefail
           xcrun simctl getenv "$DEVICE" SIMULATOR_RUNTIME_VERSION
-          flutter test -d "$DEVICE" integration_test/mobile_recovery_test.dart --reporter expanded -v 2>&1 |
+          python3 tool/ios_simulator_test.py "$DEVICE" integration_test/mobile_recovery_test.dart 2>&1 |
             awk '/Xcode build|[Ss]ervice protocol|VM [Ss]ervice|simctl launch|[Ff]ailed|[Ee]rror:|Exception|Native private|Native feedback|tests passed|test passed|[Ww]aiting for|Lost connection|[Cc]rash|[Tt]imed out/ {
               if (length($0) < 500) { print; fflush() }
             }'

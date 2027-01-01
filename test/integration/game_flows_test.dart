@@ -84,8 +84,8 @@ void main() {
       for (var i = 0; i < entry.value; i++) {
         final rapidContinuation = game == 'Rapid Quiz' && i < 12 && i % 3 != 0;
         if (game == 'Rapid Quiz' && i >= 12) {
-          await press('Έτοιμη ομάδα · Αστέρια');
-          await press('Έτοιμη ομάδα · Κεραυνοί');
+          await press('Έτοιμη ομάδα · ★ Αστέρια');
+          await press('Έτοιμη ομάδα · ◆ Κεραυνοί');
         } else if (game != 'Word Rush' &&
             game != 'Popular Answer' &&
             !rapidContinuation) {
@@ -93,8 +93,8 @@ void main() {
         }
         if (rapidContinuation) expect(find.text('Έναρξη'), findsNothing);
         if (game == 'Word Rush') {
-          await press('Έτοιμη ομάδα · Αστέρια');
-          await press('Έτοιμη ομάδα · Κεραυνοί');
+          await press('Έτοιμη ομάδα · ★ Αστέρια');
+          await press('Έτοιμη ομάδα · ◆ Κεραυνοί');
         }
         if (!rapidContinuation) {
           await press('Έναρξη');
