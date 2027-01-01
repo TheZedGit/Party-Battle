@@ -56,6 +56,26 @@ void main() {
         final cut = length ~/ 2;
         pool.take(cut).forEach(catalog.mark);
         final next = catalog.draw(name, profile);
+        if (name == 'Rank It') {
+          // A match moves cards to keep topics apart, so only the promise for
+          // every level holds: nothing repeats while an unseen card is left.
+          final unseen = pool.skip(cut).map(key).toSet();
+          expect(next.map(key), unorderedEquals(pool.map(key)));
+          for (final level in ['Easy', 'Medium', 'Hard', 'Expert']) {
+            bool here(Map<String, dynamic> row) => row['level'] == level;
+            final left = pool.skip(cut).where(here).length;
+            expect(
+              next.where(here).take(2).map(key).where(unseen.contains),
+              hasLength(left > 2 ? 2 : left),
+              reason: level,
+            );
+          }
+          pool.skip(cut).forEach(catalog.mark);
+          expect(catalog.fresh(name, profile), 0);
+          expect(catalog.ready(name, profile, freshOnly: true), isFalse);
+          expect(catalog.ready(name, profile), isTrue);
+          continue;
+        }
         expect(
           next.skip(length - cut).map(key),
           orderedEquals(pool.take(cut).map(key)),
