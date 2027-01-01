@@ -29,22 +29,28 @@ class TeamSymbolPicker extends StatelessWidget {
   final ValueChanged<String> onChanged;
 
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: 8,
-    children: [
-      for (final MapEntry(key: symbol, value: name) in teamSymbols.entries)
-        ChoiceChip(
-          key: Key('$id-symbol-$symbol'),
-          showCheckmark: false,
-          label: Text(
-            symbol,
-            semanticsLabel: 'Σύμβολο ομάδας ${team == 0 ? 'Α' : 'Β'}: $name',
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    // No spacing: each chip already sits in a 48 pt tap target.
+    child: Wrap(
+      children: [
+        for (final MapEntry(key: symbol, value: name) in teamSymbols.entries)
+          ChoiceChip(
+            key: Key('$id-symbol-$symbol'),
+            showCheckmark: false,
+            padding: const EdgeInsets.all(4),
+            labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+            label: Text(
+              symbol,
+              style: const TextStyle(fontSize: 20),
+              semanticsLabel: 'Σύμβολο ομάδας ${team == 0 ? 'Α' : 'Β'}: $name',
+            ),
+            selected: symbols[team] == symbol,
+            onSelected: symbols[1 - team] == symbol
+                ? null
+                : (_) => onChanged(symbol),
           ),
-          selected: symbols[team] == symbol,
-          onSelected: symbols[1 - team] == symbol
-              ? null
-              : (_) => onChanged(symbol),
-        ),
-    ],
+      ],
+    ),
   );
 }

@@ -102,6 +102,23 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  testWidgets('all six symbols share one row on a narrow phone', (t) async {
+    await lobby(t);
+    final boxes = [
+      for (final symbol in ['★', '◆', '●', '▲', '■', '✚'])
+        t.getRect(_key('team-0-symbol-$symbol')),
+    ];
+    expect({for (final box in boxes) box.top}, hasLength(1));
+    for (final box in boxes) {
+      expect(box.width, greaterThanOrEqualTo(48));
+      expect(box.height, greaterThanOrEqualTo(48));
+    }
+    expect(
+      t.getTopLeft(_key('player-0-0')).dy - boxes.first.bottom,
+      greaterThanOrEqualTo(8),
+    );
+  });
+
   testWidgets('a tournament keeps the symbols in every game', (t) async {
     final catalog = await t.runAsync(Catalog.load);
     await t.pumpWidget(
