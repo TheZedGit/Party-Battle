@@ -137,7 +137,7 @@ void main() {
       expect(payload, isNot(contains('PRIVATE')));
       expect(jsonDecode(payload), {
         'game': 'Wordplay',
-        'phase': 'Παίζουν',
+        'phase': 'Σε εξέλιξη',
         'round': '2 / 4',
         'teams': ['Κορυφές', 'Κύματα'],
         'scores': [12, 10],
