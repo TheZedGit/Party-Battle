@@ -2,6 +2,9 @@ const wordRushSeconds = 30;
 const popularAnswerSeconds = 20;
 const reboundSeconds = 30;
 
+/// Time for a team to talk over 3–4 or 5–6 options.
+int rankItSeconds(int attempt) => attempt < 4 ? 90 : 120;
+
 const _openingOffsets = {
   'Wordplay': [0, 1, 1, 0],
   'Head Guess': [0, 1, 1, 0],

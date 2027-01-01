@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:party_battle/catalog.dart';
 import 'package:party_battle/game.dart';
 import 'package:party_battle/main.dart';
+import 'package:party_battle/round_rules.dart';
 import 'package:party_battle/recovery.dart';
 
 void main() {
@@ -145,7 +146,7 @@ void main() {
             if (i.isEven) {
               await press('Υποβολή');
             } else {
-              await wait(30);
+              await wait(rankItSeconds(i));
             }
         }
         await press(quiz ? 'Κλείδωμα' : 'Κλείδωμα σκορ');
