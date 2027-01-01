@@ -11,10 +11,10 @@
     "tool/rank.mjs": "333d165a22f0be5d15af6002b1e131528d0f731aac13ea40ed996505161686ba",
     "editorial/head.txt": "675451942e6026caa778a83f516b3c2b4cc53f0eceb3741328e514d8044c2911",
     "editorial/wordplay.txt": "90ef6918d0c8b82a0f74aee23eb3315367b48246e6c06625323233ceb93f0be7",
-    "editorial/actions.json": "cf2bfb05c69bb3bfad8fc195017a0a03c6468607a8255f68c176326592e0e71f",
+    "editorial/actions.json": "66782736969ce3872451515510ac56283e4296c9ea53cd49ce69b8561692688f",
     "editorial/rush.json": "5c900c90e9d14b59da32836cde1232763ec15ce9ae906d916b6025e3471439d7",
     "tool/numeric.mjs": "68ef3da7b3224a4ee868aa83c36446c75f6de8a8b4c652e6524c8c580f857f27",
-    "editorial/knowledge.txt": "0cbdedd9ff2b631c357e7797b1d98f94b2463ba5020b112d4a634d39e638a28c",
+    "editorial/knowledge.txt": "c37c423bc33cb53452d54de9b589628f1c411077bc8f12010e8d37592e5678fe",
     "editorial/survey.json": "cdc12358af2f06f6e860e2fe6fc41b75b147240a995585b68af0f452e13b4e81",
     "editorial/survey-intake.json": "d8ee948554e8053256b22e5c6a1da2f46b2e661aa37d749c6dfbd2b8185b5f6d"
   },
@@ -33,7 +33,7 @@
     "content/el/actions.json": {
       "rows": 282,
       "keys": 282,
-      "sha256": "e2e046ca66c2746a0326fd75cd2a2f61d835861283b105578d4c2a59437a2ce5"
+      "sha256": "3a522a280ab86235184b7f19cb9dd7b49b3f58f8e7888d7b6213a2f4e3d27bb1"
     },
     "content/el/rush.json": {
       "rows": 52,
@@ -41,9 +41,9 @@
       "sha256": "74c35106fa23d8af744bcbd8e5032a16031d8086f21a8afade0a6e30f16849f7"
     },
     "content/el/quiz.json": {
-      "rows": 1605,
-      "keys": 535,
-      "sha256": "30f28c5dacb881a1cf333ca6b86db214bbbe0ac69f37e51fd59f6ddcb52e1e04"
+      "rows": 1797,
+      "keys": 599,
+      "sha256": "b92b335d8fed370f997ab8114c668a55941aa7f4789a8346c0e4f91bd4b02257"
     },
     "content/el/rank.json": {
       "rows": 294,

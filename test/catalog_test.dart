@@ -192,7 +192,7 @@ void main() {
     final bank = await Catalog.load();
     for (final p in ['Casual', 'Standard', 'Competitive']) {
       for (final entry in {
-        'Rapid Quiz': 215,
+        'Rapid Quiz': 239,
         'Rank It': 36,
         'Head Guess': {'Casual': 56, 'Standard': 58, 'Competitive': 57}[p]!,
         'Ten Seconds': 50,

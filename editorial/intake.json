@@ -32,7 +32,7 @@
   "editorial/actions.json": {
     "source": "PB-original-02",
     "origin": "project-original",
-    "sha256": "cf2bfb05c69bb3bfad8fc195017a0a03c6468607a8255f68c176326592e0e71f"
+    "sha256": "66782736969ce3872451515510ac56283e4296c9ea53cd49ce69b8561692688f"
   },
   "editorial/rush.json": {
     "source": "PB-original-02",
@@ -47,7 +47,7 @@
   "editorial/knowledge.txt": {
     "source": "PB-original-02",
     "origin": "project-original",
-    "sha256": "0cbdedd9ff2b631c357e7797b1d98f94b2463ba5020b112d4a634d39e638a28c"
+    "sha256": "c37c423bc33cb53452d54de9b589628f1c411077bc8f12010e8d37592e5678fe"
   },
   "editorial/rank.json": {
     "source": "WD-CC0, USDA-CC0",

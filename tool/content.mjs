@@ -225,8 +225,10 @@ function lines(name) {
 const idFor = (prefix, s) => prefix + hash(norm(s)).slice(0, 12)
 function additions() {
   const extra = { quiz: numeric(categories) }
-  for (const [category, level, answer, ...questions] of lines('knowledge')) {
+  for (const [category, level, answers, ...questions] of lines('knowledge')) {
     assert.equal(questions.length, 3)
+    // The first answer is shown. Others that count follow a slash.
+    const [answer, others] = answers.split('/')
     const repeatKey = idFor('pb2-k-', answer)
     for (const [i, prompt] of questions.entries()) {
       extra.quiz.push({
@@ -244,7 +246,7 @@ function additions() {
             τέρμα: ['εστία'],
             σουρωτήρι: ['τρυπητό'],
             ζάρι: ['ζάρια'],
-          }[answer] ?? [],
+          }[answer] ?? others?.split(',') ?? [],
         evidence: 'Συντακτικό κλειδί κοινής έννοιας · ' + answer,
       })
     }
@@ -466,7 +468,8 @@ export function validate(packs) {
       if (f === 'rush' || r.game === 'Ten Seconds') {
         text(r.prompt)
         text(r.validityRule)
-        unique(r.examples, f === 'rush' ? 30 : 3)
+        // A rebound still needs a new answer after the first three.
+        unique(r.examples, f === 'rush' ? 30 : 5)
         if (f === 'rush') {
           const words = r.examples.map(norm)
           for (const word of words)

@@ -93,6 +93,7 @@ test('reject unknown sources, drafts labelled released, bad identities and incom
     (p) => p.wordplay.cards[0].profiles.Standard.pop(),
     (p) => p.rush.cards[0].examples.fill('ίδιο'),
     (p) => (p.actions.cards[0].seatedAction = ''),
+    (p) => (p.actions.cards.find((c) => c.game === 'Ten Seconds').examples.length = 4),
     (p) => (p.quiz.cards[0].link = 'https://invalid.example'),
     (p) => (p.survey = p.quiz),
   ]) {
