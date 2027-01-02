@@ -25,6 +25,8 @@ function run(name, env, fixture = '') {
       ...process.env,
       ANDROID_HOME: '/tmp/sdk',
       RUNNER_TEMP: '/tmp',
+      OLDER_TAG: 'android-42',
+      NEWER_TAG: 'v0.5.0',
       OLDER: '42',
       NEWER: '43',
       APP_ID: 'gr.partybattle.app',
@@ -39,23 +41,25 @@ function run(name, env, fixture = '') {
 
 const downloadFixture = 'gh() { printf "%s\\n" "$*"; }';
 
-test('downloads both run-number release assets with explicit repository', () => {
+test('downloads both tagged release assets with explicit repository', () => {
   const result = run('Download release APKs', { GH_REPO: 'owner/repo' }, downloadFixture);
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /release download android-42 --repo owner\/repo --pattern Party-Battle\.apk --output \/tmp\/older\.apk/);
-  assert.match(result.stdout, /release download android-43 --repo owner\/repo --pattern Party-Battle\.apk --output \/tmp\/newer\.apk/);
+  assert.match(result.stdout, /release download v0\.5\.0 --repo owner\/repo --pattern Party-Battle\.apk --output \/tmp\/newer\.apk/);
 });
 
-test('rejects invalid Android version codes before requesting release assets', () => {
-  for (const [older, newer] of [['0', '2'], ['1', '1'], ['3', '2'], ['1.5', '2'], ['-1', '2'],
-    ['01', '2'], ['1', '2100000001'], ['1', '99999999999999999999'], ['1', '$(echo injected)']]) {
-    const result = run('Download release APKs', { OLDER: older, NEWER: newer }, downloadFixture);
+test('rejects invalid release tags before requesting release assets', () => {
+  for (const [older, newer] of [['', 'v0.5.0'], ['79', 'v0.5.0'], ['android-0', 'v0.5.0'], ['android-079', 'v0.5.0'],
+    ['v0.5', 'v0.6.0'], ['v0.5.0', 'v0.5.0'], ['v0.5.0', '--clobber'], ['android-79', '$(echo injected)']]) {
+    const result = run('Download release APKs', { OLDER_TAG: older, NEWER_TAG: newer }, downloadFixture);
     assert.equal(result.status, 1, `Accepted ${older}, ${newer}: ${result.stderr}`);
     assert.doesNotMatch(result.stdout, /release download/);
   }
 });
 
 const metadataFixture = `
+GITHUB_ENV=$(mktemp)
+trap 'cat "$GITHUB_ENV"; rm -f "$GITHUB_ENV"' EXIT
 apksigner() {
   [[ $1 == verify && $2 == --print-certs-pem ]] || return 99
   [[ \${BAD_SIGNATURE:-0} == 0 ]] || return 1
@@ -74,16 +78,17 @@ aapt2() {
 }
 `;
 
-test('requires both APKs to carry the pinned signer, package and expected version', () => {
+test('requires both APKs to carry the pinned signer, the package and a rising version code', () => {
   const certificate = new X509Certificate(rootCertificates[0]);
   const pin = certificate.fingerprint256.toLowerCase().replaceAll(':', '');
   const signer = { CERT_PIN: pin, SIGNER_PEM: certificate.toString() };
   const supported = run('Verify APK provenance and metadata', signer, metadataFixture);
   assert.equal(supported.status, 0, supported.stderr);
+  assert.match(supported.stdout, /^OLDER=42\nNEWER=43$/m);
   for (const env of [{ CERT_PIN: 'b'.repeat(64) }, { FIXTURE_CERT: '' },
     { FIXTURE_CERT: '-----BEGIN CERTIFICATE-----\ninvalid\n-----END CERTIFICATE-----' },
     { EXTRA_SIGNER: '1' }, { BAD_SIGNATURE: '1' },
-    { FIXTURE_PACKAGE: 'gr.wrong.app' }, { FIXTURE_VERSION: '44' }]) {
+    { FIXTURE_PACKAGE: 'gr.wrong.app' }, { FIXTURE_VERSION: '42' }, { FIXTURE_VERSION: '41' }, { FIXTURE_VERSION: 'x' }]) {
     const result = run('Verify APK provenance and metadata', { ...signer, ...env }, metadataFixture);
     assert.equal(result.status, 1, `Accepted ${JSON.stringify(env)}: ${result.stderr}`);
   }

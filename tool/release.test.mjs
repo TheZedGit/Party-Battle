@@ -61,6 +61,9 @@ test('only the isolated signing job on main can read the Android signing secrets
   assert.match(sign, /gr\.partybattle\.app/);
   assert.match(sign, /versionCode/);
   assert.match(sign, /versionName/);
+  assert.match(sign, /version_name: \$\{\{ steps\.sign\.outputs\.version_name \}\}/);
+  assert.match(sign, /id: sign\r?\n/);
+  assert.match(sign, /echo "version_name=\$version_name" >> "\$GITHUB_OUTPUT"/);
   assert.match(sign, /sha256sum Party-Battle\.apk > Party-Battle\.apk\.sha256/);
   assert.match(sign, /name: Party-Battle-Android/);
   assert.equal(workflow.match(/secrets\.ANDROID_KEYSTORE_/g)?.length, 2);
@@ -79,9 +82,9 @@ test('publication uses only the signed artifacts and serializes immutable releas
   assert.doesNotMatch(publish, /actions\/checkout|Party-Battle-unsigned|unsigned\.apk|ANDROID_KEYSTORE_|--clobber/);
   assert.match(publish, /sha256sum --check Party-Battle\.apk\.sha256/);
   assert.match(publish, /gh api --paginate/);
-  assert.match(publish, /release_number >= GITHUB_RUN_NUMBER/);
   assert.match(publish, /git\/matching-refs\/tags/);
-  assert.match(publish, /tag="android-\$GITHUB_RUN_NUMBER"/);
+  assert.match(publish, /VERSION: \$\{\{ needs\.sign_android\.outputs\.version_name \}\}/);
+  assert.match(publish, /tag="v\$VERSION"/);
   assert.match(publish, /gh release create "\$tag" Party-Battle\.apk Party-Battle\.apk\.sha256/);
   assert.match(publish, /--target "\$GITHUB_SHA" --latest/);
   assert.match(publish, /Εγκατάσταση/);
@@ -155,7 +158,7 @@ function ./apksigner {
   assert.equal(invalid.status, 7, invalid.stderr);
 });
 
-test('publication validates the assets and skips an already published higher run', (context) => {
+test('publication names the release after the app version and never repeats or lowers it', (context) => {
   const bash = findBash();
   if (!bash && process.platform === 'win32') {
     context.skip('Git Bash is unavailable');
@@ -176,45 +179,55 @@ test('publication validates the assets and skips an already published higher run
 gh() {
   case "$1 $2" in
     'api --paginate') printf '%s\\n' "$RELEASE_TAGS" ;;
-    'api repos/test/repo/git/matching-refs/tags/android-19') printf '%s\\n' "$EXISTING_TAG" ;;
+    'api repos/test/repo/git/matching-refs/tags/v0.10.0') printf '%s\\n' "$EXISTING_TAG" ;;
     'release create') printf '%s\\n' "$@"; cat ;;
     *) return 2 ;;
   esac
 }
 `;
-    const execute = (tags, existingTag = '') => spawnSync(bash, ['--noprofile', '--norc', '-e', '-o', 'pipefail', '-s'], {
+    const execute = (tags, existingTag = '', version = '0.10.0') => spawnSync(bash, ['--noprofile', '--norc', '-e', '-o', 'pipefail', '-s'], {
       cwd: fixture,
       encoding: 'utf8',
       input: fakeGh + run,
       env: {
         ...process.env,
         GITHUB_REPOSITORY: 'test/repo',
-        GITHUB_RUN_NUMBER: '19',
+        GITHUB_RUN_NUMBER: '80',
+        VERSION: version,
         GITHUB_SHA: '0123456789abcdef0123456789abcdef01234567',
         RELEASE_TAGS: tags,
         EXISTING_TAG: existingTag,
       },
     });
 
-    const first = execute('v100\nandroid-9\nandroid-18');
+    const first = execute('v100\nandroid-79\nv0.9.0\nv0.9.12');
     assert.equal(first.status, 0, first.stderr);
-    assert.match(first.stdout, /release\r?\ncreate\r?\nandroid-19\r?\nParty-Battle\.apk\r?\nParty-Battle\.apk\.sha256/);
+    assert.match(first.stdout, /release\r?\ncreate\r?\nv0\.10\.0\r?\nParty-Battle\.apk\r?\nParty-Battle\.apk\.sha256/);
     assert.match(first.stdout, /--target\r?\n0123456789abcdef0123456789abcdef01234567\r?\n--latest/);
 
-    for (const tag of ['android-19', 'android-105']) {
-      const stale = execute(`android-9\n${tag}`);
-      assert.equal(stale.status, 0, stale.stderr);
-      assert.match(stale.stdout, /Skipping android-19/);
+    assert.match(first.stdout, /--title\r?\nParty Battle v0\.10\.0\r?\n/);
+
+    for (const tag of ['v0.10.0', 'v0.10.1', 'v1.0.0']) {
+      const stale = execute(`v0.9.0\n${tag}\nandroid-79`);
+      assert.equal(stale.status, 1, stale.stderr);
+      assert.ok(stale.stdout.includes(`${tag} is already published`), stale.stdout);
+      assert.match(stale.stdout, /pubspec\.yaml/);
       assert.doesNotMatch(stale.stdout, /release\r?\ncreate/);
     }
 
-    const collision = execute('android-18', 'refs/tags/android-19');
+    for (const version of ['', '1.0', '01.0.0', '1.0.0-beta', '1.0.0\nx']) {
+      const invalid = execute('android-79', '', version);
+      assert.equal(invalid.status, 1, `Accepted ${JSON.stringify(version)}`);
+      assert.doesNotMatch(invalid.stdout, /release\r?\ncreate/);
+    }
+
+    const collision = execute('v0.9.0', 'refs/tags/v0.10.0');
     assert.equal(collision.status, 1, collision.stderr);
     assert.match(collision.stdout, /already exists/);
     assert.doesNotMatch(collision.stdout, /release\r?\ncreate/);
 
     writeFileSync(join(fixture, 'Party-Battle.apk'), 'modified APK');
-    const corrupt = execute('android-18');
+    const corrupt = execute('v0.9.0');
     assert.equal(corrupt.status, 1, corrupt.stderr);
     assert.match(corrupt.stdout, /Party-Battle\.apk: FAILED/);
     assert.doesNotMatch(corrupt.stdout, /release\r?\ncreate/);

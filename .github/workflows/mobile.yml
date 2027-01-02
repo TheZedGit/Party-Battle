@@ -85,6 +85,7 @@ jobs:
       contents: read
     outputs:
       signed_artifact_id: ${{ steps.signed.outputs.artifact-id }}
+      version_name: ${{ steps.sign.outputs.version_name }}
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
@@ -92,6 +93,7 @@ jobs:
           path: unsigned
           merge-multiple: true
       - name: Sign and verify the release APK
+        id: sign
         shell: bash
         env:
           KS_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -137,6 +139,7 @@ jobs:
           fi
           printf 'Verified APK %s version %s (%s)\n' "$package" "$version_name" "$version_code"
           sha256sum Party-Battle.apk > Party-Battle.apk.sha256
+          echo "version_name=$version_name" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         id: signed
         with:
@@ -167,18 +170,21 @@ jobs:
         working-directory: signed
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.sign_android.outputs.version_name }}
         run: |
           sha256sum --check Party-Battle.apk.sha256
-          tag="android-$GITHUB_RUN_NUMBER"
+          if [[ ! "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::The app version must look like 0.5.0."
+            exit 1
+          fi
+          tag="v$VERSION"
           release_tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
             --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name')
           while IFS= read -r release_tag; do
-            if [[ "$release_tag" =~ ^android-([1-9][0-9]{0,9})$ ]]; then
-              release_number=${BASH_REMATCH[1]}
-              if (( release_number >= GITHUB_RUN_NUMBER )); then
-                echo "Skipping $tag because $release_tag is already published."
-                exit 0
-              fi
+            if [[ "$release_tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ \
+              && "$(printf '%s\n' "$tag" "$release_tag" | sort -V | tail -n 1)" == "$release_tag" ]]; then
+              echo "::error::$release_tag is already published. Raise the version in pubspec.yaml."
+              exit 1
             fi
           done <<< "$release_tags"
           existing_tag=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" \
@@ -189,7 +195,7 @@ jobs:
           fi
           gh release create "$tag" Party-Battle.apk Party-Battle.apk.sha256 \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
-            --title "Party Battle Android ($GITHUB_RUN_NUMBER)" --notes-file - <<'NOTES'
+            --title "Party Battle $tag" --notes-file - <<'NOTES'
           **Εγκατάσταση** — Κατέβασε το `Party-Battle.apk` και άνοιξέ το στο Android. Αν σου ζητηθεί, επίτρεψε την εγκατάσταση από την εφαρμογή με την οποία άνοιξες το αρχείο.
 
           **Ενημέρωση** — Εγκατάστησε το νέο APK πάνω στην προηγούμενη έκδοση από τα Releases. Η παλιά δοκιμαστική εφαρμογή από τα Actions παραμένει χωριστή. Ολοκλήρωσε ενεργή παρτίδα πριν αλλάξεις πακέτο περιεχομένου.
