@@ -21,6 +21,10 @@ class _PausedStore implements SaveStore {
   Future<void> close() async {}
   @override
   Future<Map<String, dynamic>?> read() async => null;
+  @override
+  Future<Map<String, Map<String, int>>> readHistory() async => {};
+  @override
+  Future<void> addHistory(String deck, Map<String, int> cards) async {}
 }
 
 void main() {

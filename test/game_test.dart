@@ -74,7 +74,29 @@ void main() {
     expect(counts.values, unorderedEquals([3, 3, 3]));
     expect(seen.toSet().length, 72);
     expect(deck.fresh(selected), 0);
-    expect(game.current!.id, seen.first);
+    // Only a card of the older half may return, in an order nobody knows.
+    expect(seen.take(36), contains(game.current!.id));
+  });
+
+  test('a target returns only after the rest of the pool in one match', () {
+    for (var run = 0; run < 20; run++) {
+      deck.restoreHistory({});
+      MatchGame draw(int cards) {
+        final match = MatchGame(deck, selected, 'Standard')..start(1);
+        for (var i = 1; i < cards; i++) {
+          match.mark(Outcome.correct);
+        }
+        return match;
+      }
+
+      draw(72);
+      expect(deck.fresh(selected), 0);
+      final match = draw(72);
+      expect({
+        for (final e in match.entries) e.card.id,
+        match.current!.id,
+      }, hasLength(72));
+    }
   });
 
   test('13 cards from 3 categories split 5/4/4', () {

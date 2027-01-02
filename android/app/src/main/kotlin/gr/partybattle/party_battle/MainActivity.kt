@@ -100,7 +100,7 @@ class MainActivity : FlutterActivity() {
                 val now = SystemClock.elapsedRealtime()
                 val deadline = call.argument<Int>("ms")?.let { requested ->
                     val limit = call.argument<Number>("deadline")?.toLong() ?: Long.MAX_VALUE
-                    minOf(limit, now + requested.coerceIn(0, 60000))
+                    minOf(limit, now + requested.coerceIn(0, 90000))
                 }
                 when (call.method) {
                     "start" -> start(id, deadline, result)

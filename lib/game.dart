@@ -117,16 +117,23 @@ class Deck {
     String profile,
     int level,
     ContentFilters filters,
+    int start,
   ) {
-    final options = _eligible(selected, filters).toList()..shuffle(_random);
-    // New cards tie at age zero. Break those ties by category exposure,
-    // preserving the random shuffle for equally represented categories.
-    final pick = options.reduce((a, b) {
-      final ageA = _seen[a.id] ?? 0;
-      final ageB = _seen[b.id] ?? 0;
-      if (ageA != ageB) return ageA < ageB ? a : b;
-      return (counts[a.category] ?? 0) <= (counts[b.category] ?? 0) ? a : b;
-    });
+    final cards = _eligible(selected, filters).toList();
+    var options = cards.where((c) => !_seen.containsKey(c.id)).toList();
+    if (options.isEmpty) {
+      // Any card of the half that was played longest ago may return.
+      // Cards of this match, revealed after its start, wait for the others.
+      final rest = cards.where((c) => _seen[c.id]! <= start).toList();
+      options = rest.isEmpty ? cards : rest;
+      options.sort((a, b) => _seen[a.id]!.compareTo(_seen[b.id]!));
+      options = options.sublist(0, (options.length + 1) ~/ 2);
+    }
+    // Prefer the category shown least, at random among equals.
+    options.shuffle(_random);
+    final pick = options.reduce(
+      (a, b) => (counts[a.category] ?? 0) <= (counts[b.category] ?? 0) ? a : b,
+    );
     counts.update(pick.category, (n) => n + 1, ifAbsent: () => 1);
     _seen[pick.id] = ++_serial;
     return WordCard._(pick, profile, level);
@@ -151,6 +158,9 @@ class MatchGame {
   final int _first;
   final ContentFilters filters;
   final _counts = <String, int>{};
+
+  /// The last reveal before this match.
+  final int _start;
   final _scores = [0, 0];
   final _entries = <Entry>[];
 
@@ -161,6 +171,7 @@ class MatchGame {
     int? first,
     this.filters = const ContentFilters(),
   }) : _selected = Set.unmodifiable(categories),
+       _start = _deck._serial,
        _first = first ?? _deck._random.nextInt(2) {
     if (!_profiles.contains(profile)) throw ArgumentError.value(profile);
     if (_selected.length < 3 ||
@@ -250,7 +261,14 @@ class MatchGame {
       _current = null;
       _phase = _Phase.review;
     } else {
-      _current = _deck._draw(_selected, _counts, profile, _level, filters);
+      _current = _deck._draw(
+        _selected,
+        _counts,
+        profile,
+        _level,
+        filters,
+        _start,
+      );
     }
   }
 

@@ -19,16 +19,16 @@ Future<void> sqliteFlow(
   final path = '${directory.path}/test-match.sqlite';
   late SaveStore storage;
   late Recovery journal;
+  late Catalog bank;
   Future<void> launch() async {
     final deck = Deck.fromJson(
       (await t.runAsync(
         () => rootBundle.loadString('content/el/wordplay.json'),
       ))!,
     );
-    final bank = (await t.runAsync(Catalog.load))!;
+    bank = (await t.runAsync(Catalog.load))!;
     storage = (await t.runAsync(() => SaveStore.openAt(factory, path)))!;
-    final data = await t.runAsync(storage.read);
-    journal = Recovery(storage, deck, bank, initial: data);
+    journal = (await t.runAsync(() => Recovery.open(storage, deck, bank)))!;
     await t.pumpWidget(
       PartyBattle(deck: deck, catalog: bank, recovery: journal),
     );
@@ -84,7 +84,8 @@ Future<void> sqliteFlow(
     await close();
     await launch();
     expect(journal.pending!['attempt'], locked);
-    expect(journal.pending!['catalogHistory'], hasLength(2));
+    final played = bank.history;
+    expect(played, hasLength(2));
     await key('resume-match');
     expect(find.text('Έτοιμος'), findsOneWidget);
     expect(find.text('Κλείδωμα σκορ'), findsNothing);
@@ -92,6 +93,11 @@ Future<void> sqliteFlow(
     await key('confirm-exit');
     await flush();
     expect(await t.runAsync(storage.read), isNull);
+    // The match is over, but its cards are still known after a restart.
+    await close();
+    await launch();
+    expect(journal.pending, isNull);
+    expect(bank.history, played);
   } finally {
     await close();
   }

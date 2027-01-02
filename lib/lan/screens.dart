@@ -545,6 +545,7 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
             if (_mic.accept(message)) setState(() {});
             return;
           }
+          JudgePanel.enterTurn(_turn(message));
           final probe = _mic.probe(message);
           if (probe != null) client.send(probe);
           _expectSignal();
@@ -582,7 +583,12 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
     }
   }
 
+  /// What stays the same on this phone until another team plays.
+  static Object _turn(Map<String, dynamic> state) =>
+      (state['session'], state['game'], state['round'], state['active']);
+
   void _disconnect(String? notice) {
+    JudgePanel.enterTurn(null);
     _signalTimer?.cancel();
     keepAwake(this, false);
     _mic.clear();
@@ -793,6 +799,7 @@ class _JoinScreenState extends State<_JoinScreen> with WidgetsBindingObserver {
           JudgePanel(
             game: state['game'] as String,
             card: "${state['session']}:${state['epoch']}",
+            turn: _turn(state),
             words: words.cast<String>(),
             seconds: state['seconds'] as int,
             leaseRemaining: _mic.remaining,

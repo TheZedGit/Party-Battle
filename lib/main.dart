@@ -128,7 +128,7 @@ class _PartyBattleState extends State<PartyBattle> {
         ),
         seen: (card) {
           widget.catalog.mark(card);
-          journal?.recordReveal();
+          journal?.recordReveals();
         },
         finish: (_) => journal?.clear(),
         resume: attempt,
@@ -918,6 +918,7 @@ class _TableGameState extends State<TableGame> with WidgetsBindingObserver {
           if (lan.localJudgeAllowed)
             JudgePanel(
               card: c.target,
+              turn: (g, g.turn),
               compact: true,
               words: [c.target, ...c.forbidden],
               seconds: g.remaining,

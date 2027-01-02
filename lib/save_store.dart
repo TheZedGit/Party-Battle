@@ -12,6 +12,10 @@ class SaveStore {
   static const _table = 'save_slot';
   static const _version = 1;
   static const _lifetime = Duration(hours: 24);
+  static const _history = 'seen_card';
+
+  /// How long a card counts as recently played.
+  static const recent = Duration(days: 30);
 
   final Database _database;
   final DateTime Function() _now;
@@ -40,7 +44,8 @@ class SaveStore {
     final database = await factory.openDatabase(
       filename,
       options: OpenDatabaseOptions(
-        version: 1,
+        version: 2,
+        onUpgrade: (db, from, to) => _createHistory(db),
         onCreate: (db, version) async {
           await db.execute('''
             CREATE TABLE $_table (
@@ -49,10 +54,49 @@ class SaveStore {
               payload TEXT NOT NULL
             )
           ''');
+          await _createHistory(db);
         },
       ),
     );
     return SaveStore._(database, now);
+  }
+
+  static Future<void> _createHistory(Database db) => db.execute('''
+    CREATE TABLE $_history (
+      deck TEXT NOT NULL,
+      card TEXT NOT NULL,
+      reveal INTEGER NOT NULL,
+      seen_at INTEGER NOT NULL,
+      PRIMARY KEY (deck, card)
+    )
+  ''');
+
+  /// Recently played cards of every deck, each with its place in reveal order.
+  Future<Map<String, Map<String, int>>> readHistory() => _enqueue(() async {
+    final limit = _now().subtract(recent).millisecondsSinceEpoch;
+    await _database.delete(_history, where: 'seen_at <= ?', whereArgs: [limit]);
+    final decks = <String, Map<String, int>>{};
+    for (final row in await _database.query(_history)) {
+      (decks[row['deck'] as String] ??= {})[row['card'] as String] =
+          row['reveal'] as int;
+    }
+    return decks;
+  });
+
+  Future<void> addHistory(String deck, Map<String, int> cards) {
+    final seenAt = _now().millisecondsSinceEpoch;
+    return _enqueue(() async {
+      final batch = _database.batch();
+      for (final MapEntry(:key, :value) in cards.entries) {
+        batch.insert(_history, {
+          'deck': deck,
+          'card': key,
+          'reveal': value,
+          'seen_at': seenAt,
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
+      }
+      await batch.commit(noResult: true);
+    });
   }
 
   Future<Map<String, dynamic>?> read() => _enqueue(

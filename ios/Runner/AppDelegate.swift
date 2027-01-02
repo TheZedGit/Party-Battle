@@ -206,7 +206,7 @@ private final class JudgeSpeech {
       reply(false)
       return
     }
-    var deadline = DispatchTime.now() + .milliseconds(min(milliseconds, 60_000))
+    var deadline = DispatchTime.now() + .milliseconds(min(milliseconds, 90_000))
     if let limit = arguments["deadline"] as? Int {
       guard limit > 0, limit < Int.max / 1_000_000 else { reply(false); return }
       deadline = min(deadline, DispatchTime(uptimeNanoseconds: UInt64(limit) * 1_000_000))

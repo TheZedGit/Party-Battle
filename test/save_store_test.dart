@@ -86,6 +86,49 @@ void main() {
     expect(await store.read(), isNull);
   });
 
+  test('remembers the cards of every deck for thirty days', () async {
+    await store.write({'version': 1});
+    await store.addHistory('catalog', {'a': 0, 'b': 1});
+    await store.addHistory('wordplay', {'a': 1});
+    now = now.add(const Duration(days: 20));
+    await store.addHistory('catalog', {'a': 2, 'c': 3});
+    await store.clear();
+    await store.close();
+    store = await SaveStore.openAt(
+      databaseFactoryFfi,
+      filename,
+      now: () => now,
+    );
+    expect(await store.readHistory(), {
+      'catalog': {'a': 2, 'b': 1, 'c': 3},
+      'wordplay': {'a': 1},
+    });
+    now = now.add(const Duration(days: 10));
+    expect(await store.readHistory(), {
+      'catalog': {'a': 2, 'c': 3},
+    });
+  });
+
+  test('keeps the saved match of a version without card history', () async {
+    await store.write({'version': 1, 'score': 7});
+    await store.close();
+    final old = await databaseFactoryFfi.openDatabase(filename);
+    await old.execute('DROP TABLE seen_card');
+    await old.setVersion(1);
+    await old.close();
+    store = await SaveStore.openAt(
+      databaseFactoryFfi,
+      filename,
+      now: () => now,
+    );
+    expect(await store.read(), {'version': 1, 'score': 7});
+    expect(await store.readHistory(), isEmpty);
+    await store.addHistory('catalog', {'a': 0});
+    expect(await store.readHistory(), {
+      'catalog': {'a': 0},
+    });
+  });
+
   test('deletes corrupt and incompatible payloads safely', () async {
     final raw = await databaseFactoryFfi.openDatabase(
       filename,
