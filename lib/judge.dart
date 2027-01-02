@@ -43,7 +43,7 @@ class JudgePanel extends StatefulWidget {
   final ValueChanged<String>? onWord;
 
   /// The turn this card belongs to. Opening the microphone once covers every
-  /// card of the same turn.
+  /// card of the same turn. A steal or a rebound is a turn of the other team.
   final Object? turn;
 
   @override

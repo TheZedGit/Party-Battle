@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:party_battle/actions.dart';
 import 'package:party_battle/judge.dart';
 import 'package:party_battle/quiz.dart';
+import 'package:party_battle/words.dart';
 
 import 'actions_test.dart' as actions;
 import 'words_test.dart' as words;
@@ -190,6 +191,101 @@ void main() {
     await question();
     expect(starts, hasLength(3), reason: 'the other team opens its own');
     expect(open, findsOneWidget);
+  });
+
+  // One turn can pass to the other team. That team opens its own microphone.
+  Future<void> opensOnce(WidgetTester t) async {
+    final before = starts.length;
+    expect(open, findsOneWidget, reason: 'closed for the other team');
+    await words.tap(t, 'Έναρξη μικροφώνου');
+    await t.pump();
+    expect(starts, hasLength(before + 1));
+  }
+
+  testWidgets('every buzzer question starts with the microphone closed', (
+    t,
+  ) async {
+    final s = words.Fixture('Rapid Quiz', [
+      for (final (level, count) in [('Easy', 12), ('Medium', 7), ('Hard', 4)])
+        for (var i = 0; i < count; i++)
+          {
+            'id': '$level-$i',
+            'level': level,
+            'prompt': 'Ερώτηση $level $i',
+            'answer': 'Απάντηση',
+          },
+    ]);
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: QuizGame(session: s)),
+      ),
+    );
+    for (var i = 0; i < 15; i++) {
+      if (i >= 12) {
+        for (final team in s.teams) {
+          await words.tap(t, 'Έτοιμη ομάδα · $team');
+        }
+      } else if (i % 3 == 0) {
+        await words.tap(t, 'Έτοιμοι');
+      }
+      if (i >= 12 || i % 3 == 0) {
+        await words.tap(t, 'Έναρξη');
+        await t.pump(const Duration(seconds: 3));
+      }
+      await words.tap(t, i < 12 ? 'Χρόνος 10″' : s.teams[i % 2]);
+      await t.pump();
+      if (i >= 12) await opensOnce(t);
+      await words.tap(t, 'Απάντησαν');
+      await words.tap(t, 'Σωστό');
+      await words.tap(t, 'Κλείδωμα');
+    }
+    expect(starts, hasLength(3));
+  });
+
+  testWidgets('the rebound team opens its own microphone', (t) async {
+    final s = actions.Fixture('Ten Seconds');
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: ActionGame(session: s)),
+      ),
+    );
+    final rebound = find.text('Comeback Rebound');
+    // The first team scores. Every later card is missed, until the team that
+    // leads misses and the other one gets its chance.
+    for (var turn = 0; turn < 8 && rebound.evaluate().isEmpty; turn++) {
+      for (final label in ['Έτοιμος', 'Έναρξη']) {
+        await words.tap(t, label);
+      }
+      await t.pump(const Duration(seconds: 3));
+      await words.tap(t, 'Έναρξη 10″');
+      await t.pump();
+      await opensOnce(t);
+      await words.tap(t, turn == 0 ? 'Τρεις σωστές' : 'Πάσο');
+      await words.tap(t, 'Κλείδωμα σκορ');
+    }
+    expect(rebound, findsOneWidget);
+    await words.tap(t, 'Έναρξη 30″');
+    await t.pump();
+    await opensOnce(t);
+  });
+
+  testWidgets('the stealing team opens its own microphone', (t) async {
+    final s = words.Fixture(
+      'Popular Answer',
+      List.generate(4, (i) => words.survey()..['id'] = 'test-$i'),
+    );
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: WordsGame(session: s)),
+      ),
+    );
+    await words.tap(t, 'Έναρξη');
+    await t.pump(const Duration(seconds: 3));
+    await opensOnce(t);
+    await t.pump(const Duration(seconds: 20));
+    await words.tap(t, 'Κλέψιμο');
+    await t.pump();
+    await opensOnce(t);
   });
 
   testWidgets('Head Guess keeps listening from word to word', (t) async {
