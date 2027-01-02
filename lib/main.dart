@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'catalog.dart';
+import 'cue_flash.dart';
 import 'lan/screens.dart';
 import 'judge.dart';
 import 'hub.dart';
@@ -13,6 +14,7 @@ import 'package:flutter/services.dart';
 import 'game.dart';
 import 'round_rules.dart';
 import 'round_ui.dart';
+import 'saving_cover.dart';
 import 'recovery.dart';
 import 'settings.dart';
 import 'lobby.dart';
@@ -345,7 +347,7 @@ class _PartyBattleState extends State<PartyBattle> {
     darkTheme: theme(Brightness.dark),
     themeMode: settings.value.theme,
     builder: (context, child) => journal == null
-        ? child!
+        ? CueFlash(child: child!)
         : ListenableBuilder(
             listenable: Listenable.merge([journal!.failed, journal!.saving]),
             builder: (context, _) => Column(
@@ -363,19 +365,9 @@ class _PartyBattleState extends State<PartyBattle> {
                     ),
                   ),
                 Expanded(
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      ExcludeSemantics(
-                        excluding: journal!.saving.value,
-                        child: child!,
-                      ),
-                      if (journal!.saving.value)
-                        const Material(
-                          key: Key('saving-match'),
-                          child: Center(child: Text('Αποθήκευση…')),
-                        ),
-                    ],
+                  child: SavingCover(
+                    saving: journal!.saving.value,
+                    child: CueFlash(child: child!),
                   ),
                 ),
               ],

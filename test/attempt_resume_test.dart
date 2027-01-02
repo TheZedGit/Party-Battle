@@ -66,14 +66,13 @@ void main() {
           ], checkpoint: (data) => saved = data),
         ),
       );
-      await tap(t, 'Έτοιμοι');
       await tap(t, 'Έναρξη');
       await t.pump(const Duration(seconds: 3));
       await tap(t, 'Χρόνος 10″');
       await tap(t, 'Απάντησαν');
       await tap(t, 'Σωστό');
       await tap(t, 'Κλείδωμα');
-      expect(find.text('Έτοιμοι'), findsNothing);
+      expect(find.text('Έναρξη'), findsNothing);
       expect(find.text('Medium'), findsOneWidget);
       expect(saved, {
         'index': 1,
@@ -88,9 +87,8 @@ void main() {
           session: session('Rapid Quiz', [fresh, medium], resume: saved),
         ),
       );
-      expect(find.text('Έτοιμοι'), findsOneWidget);
+      expect(find.text('Έναρξη'), findsOneWidget);
       expect(find.text('Medium'), findsNothing);
-      await tap(t, 'Έτοιμοι');
       await tap(t, 'Έναρξη');
       await t.pump(const Duration(seconds: 3));
       expect(find.text('Fresh medium'), findsOneWidget);

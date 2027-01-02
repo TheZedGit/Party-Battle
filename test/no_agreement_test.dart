@@ -124,7 +124,6 @@ void main() {
       finish: (_) {},
     );
     await open(t, QuizGame(session: s));
-    await tap(t, 'Έτοιμοι');
     await tap(t, 'Έναρξη');
     await t.pump(const Duration(seconds: 3));
     for (final label in [

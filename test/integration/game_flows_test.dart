@@ -89,7 +89,7 @@ void main() {
           await press('Έτοιμη ομάδα · ◆ Κεραυνοί');
         } else if (game != 'Word Rush' &&
             game != 'Popular Answer' &&
-            !rapidContinuation) {
+            game != 'Rapid Quiz') {
           await press(quiz ? 'Έτοιμοι' : 'Έτοιμος');
         }
         if (rapidContinuation) expect(find.text('Έναρξη'), findsNothing);

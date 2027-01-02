@@ -160,7 +160,7 @@ void main() {
         for (final team in s.teams) {
           await tap('Έτοιμη ομάδα · $team');
         }
-      } else if (quiz) {
+      } else if (quiz && game == 'Rank It') {
         await tap('Έτοιμοι');
       }
       if (game == 'Word Rush') await words.readyRush(t, s.teams);

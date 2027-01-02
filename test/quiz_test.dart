@@ -56,7 +56,6 @@ void main() {
         home: Scaffold(body: QuizGame(session: s)),
       ),
     );
-    await tap(t, 'Έτοιμοι');
     await tap(t, 'Έναρξη');
     await t.pump(const Duration(seconds: 3));
     for (final label in [
@@ -74,7 +73,6 @@ void main() {
       await tap(t, 'Έγκριση • $team');
     }
     await tap(t, 'Κλείδωμα');
-    expect(find.text('Έτοιμοι'), findsNothing);
     expect(find.text('Έναρξη'), findsNothing);
     expect(find.text('Χρόνος 10″'), findsOneWidget);
     expect(s.revealed.length, 2);
@@ -94,10 +92,6 @@ void main() {
         await tap(t, 'Έτοιμη ομάδα · ${s.teams.first}');
         expect(find.text('Έναρξη'), findsNothing);
         await tap(t, 'Έτοιμη ομάδα · ${s.teams.last}');
-      } else if (i % 3 == 0) {
-        await tap(t, 'Έτοιμοι');
-      } else {
-        expect(find.text('Έτοιμοι'), findsNothing);
       }
       if (i >= 12 || i % 3 == 0) {
         await tap(t, 'Έναρξη');
@@ -163,10 +157,6 @@ void main() {
         await tap(t, 'Έτοιμη ομάδα · ${s.teams.first}');
         expect(find.text('Έναρξη'), findsNothing);
         await tap(t, 'Έτοιμη ομάδα · ${s.teams.last}');
-      } else if (i % 3 == 0) {
-        await tap(t, 'Έτοιμοι');
-      } else {
-        expect(find.text('Έτοιμοι'), findsNothing);
       }
       if (i >= 12 || i % 3 == 0) {
         await tap(t, 'Έναρξη');

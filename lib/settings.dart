@@ -7,6 +7,7 @@ import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart';
 
 import 'credits.dart';
+import 'cue_flash.dart';
 import 'voice/session.dart';
 
 enum GameCue { correct, wrong, timeout, power, reward, warning }
@@ -190,6 +191,9 @@ const _feedback = MethodChannel('party_battle/feedback');
 
 void playCue(BuildContext context, GameCue cue) {
   if (!context.mounted) return;
+  if (cue == GameCue.correct || cue == GameCue.wrong) {
+    CueFlash.show(context, correct: cue == GameCue.correct);
+  }
   final value = context
       .getInheritedWidgetOfExactType<SettingsScope>()
       ?.notifier
