@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'catalog.dart';
 import 'game.dart';
@@ -15,7 +16,10 @@ class Recovery {
     this.catalog, {
     RowData? initial,
     bool unavailable = false,
-  }) {
+  }) : _stored = {
+         _words: _latest(deck.history),
+         _cards: _latest(catalog.history),
+       } {
     failed.value = unavailable;
     if (initial != null) {
       if (initial['version'] == 1 && initial['pack'] == pack) {
@@ -39,22 +43,58 @@ class Recovery {
 
   static Future<Recovery> load(Deck deck, Catalog catalog) async {
     try {
-      final store = await SaveStore.open();
-      return Recovery(store, deck, catalog, initial: await store?.read());
+      return await open(await SaveStore.open(), deck, catalog);
     } catch (_) {
       return Recovery(null, deck, catalog, unavailable: true);
     }
   }
 
-  void restoreHistory() {
-    final data = pending!;
-    deck.restoreHistory(Map<String, int>.from(data['wordHistory']));
-    catalog.restoreHistory(Map<String, int>.from(data['catalogHistory']));
+  /// Brings back the cards played recently, also in matches that are over.
+  static Future<Recovery> open(
+    SaveStore? store,
+    Deck deck,
+    Catalog catalog,
+  ) async {
+    final initial = await store?.read();
+    final history = await store?.readHistory() ?? const {};
+    deck.restoreHistory(history[_words] ?? const {});
+    catalog.restoreHistory(history[_cards] ?? const {});
+    return Recovery(store, deck, catalog, initial: initial);
   }
 
-  void recordReveal() {
-    final current = pending;
-    if (current != null) save(current);
+  static const _words = 'wordplay', _cards = 'catalog';
+  static int _latest(Map<String, int> seen) => seen.values.fold(-1, max);
+
+  /// The last reveal of each deck that was handed to the store.
+  final Map<String, int> _stored;
+
+  /// Matches saved up to version 0.5 carry the history inside them.
+  void restoreHistory() {
+    final data = pending!;
+    if (data['wordHistory'] case final Map seen when deck.history.isEmpty) {
+      deck.restoreHistory(Map<String, int>.from(seen));
+    }
+    if (data['catalogHistory'] case final Map seen
+        when catalog.history.isEmpty) {
+      catalog.restoreHistory(Map<String, int>.from(seen));
+    }
+    recordReveals();
+  }
+
+  void recordReveals() {
+    for (final (name, seen) in [
+      (_words, deck.history),
+      (_cards, catalog.history),
+    ]) {
+      final stored = _stored[name]!;
+      final cards = {
+        for (final MapEntry(:key, :value) in seen.entries)
+          if (value > stored) key: value,
+      };
+      if (cards.isEmpty) continue;
+      _stored[name] = _latest(cards);
+      _track(store?.addHistory(name, cards), lock: false);
+    }
   }
 
   static Tournament restoreTournament(RowData data) {
@@ -222,22 +262,16 @@ class Recovery {
   void save(RowData state) {
     // Snapshot synchronously, before callbacks mutate the next attempt.
     final data =
-        jsonDecode(
-              jsonEncode({
-                ...state,
-                'version': 1,
-                'pack': pack,
-                'wordHistory': deck.history,
-                'catalogHistory': catalog.history,
-              }),
-            )
+        jsonDecode(jsonEncode({...state, 'version': 1, 'pack': pack}))
             as RowData;
     final lock = _boundary(pending) != _boundary(data);
     pending = data;
     _track(store?.write(data), lock: lock);
+    recordReveals();
   }
 
   void clear() {
+    recordReveals();
     pending = null;
     _track(store?.clear(), lock: true);
   }

@@ -241,8 +241,14 @@ class Catalog {
         if (index < group.length) fresh.add(group[index]);
       }
     }
-    if (game == 'Rapid Quiz') _spreadQuestions(fresh);
-    if (game == 'Popular Answer') _spreadSurveyTopics(fresh);
+    // Mix the half that was played longest ago, so that a second round of the
+    // same cards is not a copy of the first. Later cards keep their order.
+    final older = repeats.sublist(0, repeats.length ~/ 2)..shuffle();
+    for (final cards in [fresh, older]) {
+      if (game == 'Rapid Quiz') _spreadQuestions(cards);
+      if (game == 'Popular Answer') _spreadSurveyTopics(cards);
+    }
+    repeats.setAll(0, older);
     final cards = [...fresh, ...repeats];
     return game == 'Rank It' ? _spreadTopics(cards, fresh.length) : cards;
   }

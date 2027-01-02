@@ -128,7 +128,7 @@ class _PartyBattleState extends State<PartyBattle> {
         ),
         seen: (card) {
           widget.catalog.mark(card);
-          journal?.recordReveal();
+          journal?.recordReveals();
         },
         finish: (_) => journal?.clear(),
         resume: attempt,

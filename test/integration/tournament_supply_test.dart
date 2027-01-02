@@ -76,9 +76,16 @@ void main() {
           expect(catalog.ready(name, profile), isTrue);
           continue;
         }
-        expect(
-          next.skip(length - cut).map(key),
-          orderedEquals(pool.take(cut).map(key)),
+        // The older half of the repeats is mixed, the rest keeps its order.
+        void expectOldestFirst(List<String> repeats, List<String> played) {
+          final half = played.length ~/ 2;
+          expect(repeats.take(half), unorderedEquals(played.take(half)));
+          expect(repeats.skip(half), orderedEquals(played.skip(half)));
+        }
+
+        expectOldestFirst(
+          next.skip(length - cut).map(key).toList(),
+          pool.take(cut).map(key).toList(),
         );
         expect(
           next.take(length - cut).map(key),
@@ -88,13 +95,10 @@ void main() {
         expect(catalog.fresh(name, profile), 0);
         expect(catalog.ready(name, profile, freshOnly: true), isFalse);
         expect(catalog.ready(name, profile), isTrue);
-        expect(
-          catalog.draw(name, profile).map(key),
-          orderedEquals([
-            ...pool.take(cut).map(key),
-            ...next.take(length - cut).map(key),
-          ]),
-        );
+        expectOldestFirst(catalog.draw(name, profile).map(key).toList(), [
+          ...pool.take(cut).map(key),
+          ...next.take(length - cut).map(key),
+        ]);
       }
     });
 
@@ -119,8 +123,9 @@ void main() {
         }
         expect(ids.length, greaterThan(count));
         expect(ids.take(count).toSet(), hasLength(count));
+        // At least half of the cards pass before one of them returns.
         for (var i = count; i < ids.length; i++) {
-          expect(ids[i], ids[i - count]);
+          expect(ids.sublist(i - count ~/ 2, i), isNot(contains(ids[i])));
         }
       },
     );

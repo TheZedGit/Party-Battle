@@ -74,7 +74,8 @@ void main() {
     expect(counts.values, unorderedEquals([3, 3, 3]));
     expect(seen.toSet().length, 72);
     expect(deck.fresh(selected), 0);
-    expect(game.current!.id, seen.first);
+    // Only a card of the older half may return, in an order nobody knows.
+    expect(seen.take(36), contains(game.current!.id));
   });
 
   test('13 cards from 3 categories split 5/4/4', () {
