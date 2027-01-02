@@ -162,7 +162,10 @@ void main() {
         ),
       ),
     );
-    expect(find.textContaining('Βαθμός 4 ή 5 στα 5'), findsOneWidget);
+    expect(
+      find.text('Τεχνητό δείγμα · Δείγμα: 100 · Βαθμός 4 ή 5 στα 5'),
+      findsOneWidget,
+    );
     await tap(t, 'Έναρξη');
     await t.pump(const Duration(seconds: 3));
     await t.pump(const Duration(seconds: 20));

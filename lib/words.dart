@@ -499,8 +499,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
     [
       card['population'],
       'Δείγμα: ${card['sampleSize']}',
-      if (card['measure'] case final String measure)
-        '$measure, όσες επιλογές θέλει ο καθένας',
+      ?card['measure'],
     ].join(' · '),
   );
 

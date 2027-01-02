@@ -62,6 +62,18 @@ void main() {
           );
           final board = cards.take(4).toList();
           expect(board.map((c) => c['topic']).toSet(), hasLength(4));
+          // What people like gives away what they dislike. Only Competitive
+          // has too few subjects to keep the two kinds of music apart.
+          final subjects = board.map(
+            (c) => (c['id'] as String)
+                .replaceFirst(RegExp(r'-(wo)?men$'), '')
+                .replaceFirst(RegExp(r'-no$'), ''),
+          );
+          expect(
+            subjects.toSet(),
+            hasLength(profile == 'Competitive' ? 3 : 4),
+            reason: '$subjects',
+          );
           board.forEach(catalog.mark);
         }
       }
