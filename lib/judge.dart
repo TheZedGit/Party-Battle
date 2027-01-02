@@ -50,6 +50,18 @@ class JudgePanel extends StatefulWidget {
   State<JudgePanel> createState() => _JudgePanelState();
 }
 
+/// Leaving the app closes the microphone for the turn, also while no card is
+/// in play. Coming back never starts a recording without a new press.
+class _LeaveWatcher with WidgetsBindingObserver {
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed &&
+        state != AppLifecycleState.inactive) {
+      JudgePanel.enterTurn(null);
+    }
+  }
+}
+
 class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
   static const _channel = MethodChannel('party_battle/judge');
   static int _sequence = 0;
@@ -60,6 +72,7 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
   /// The turn whose microphone was opened. It records only while a card is in
   /// play, never while the judge reads a question or an answer aloud.
   static Object? _openTurn;
+  static _LeaveWatcher? _leaving;
   static final _letter = RegExp(r'\p{L}', unicode: true);
 
   _MicState _mic = _MicState.idle;
@@ -223,6 +236,9 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
     final id = 'judge-${++_sequence}';
     _id = id;
     _openTurn = widget.turn;
+    if (_leaving == null) {
+      WidgetsBinding.instance.addObserver(_leaving = _LeaveWatcher());
+    }
     _owner = this;
     _channel.setMethodCallHandler(_onNativeCall);
     setState(() {

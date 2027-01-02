@@ -56,10 +56,23 @@ class Recovery {
     Catalog catalog,
   ) async {
     final initial = await store?.read();
-    final history = await store?.readHistory() ?? const {};
+    var history = const <String, Map<String, int>>{};
+    var failed = false;
+    try {
+      history = await store?.readHistory() ?? history;
+    } catch (_) {
+      // The saved match is worth more than the history.
+      failed = true;
+    }
     deck.restoreHistory(history[_words] ?? const {});
     catalog.restoreHistory(history[_cards] ?? const {});
-    return Recovery(store, deck, catalog, initial: initial);
+    return Recovery(
+      store,
+      deck,
+      catalog,
+      initial: initial,
+      unavailable: failed,
+    );
   }
 
   static const _words = 'wordplay', _cards = 'catalog';

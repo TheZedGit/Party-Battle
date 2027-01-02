@@ -100,6 +100,23 @@ void main() {
     expect(open, findsOneWidget);
   });
 
+  testWidgets('leaving the app closes it for the turn', (t) async {
+    final turn = Object();
+    await show(t, card: 'a', turn: turn);
+    await press(t, open);
+    // The pause screen has replaced the card by the time the app is hidden.
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await show(t);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await show(t, card: 'a', turn: turn);
+    expect(starts, hasLength(1));
+    expect(open, findsOneWidget);
+  });
+
   testWidgets('a refused microphone is not asked for again', (t) async {
     allowed = false;
     final turn = Object();

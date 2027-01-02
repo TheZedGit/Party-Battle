@@ -69,6 +69,19 @@ void main() {
     expect(deck.history.keys, [target]);
   });
 
+  test('a match opens even if the history cannot be read', () async {
+    journal.save({'mode': 'single'});
+    await store.close();
+    final file = path.join(directory.path, 'resume.sqlite');
+    final raw = await databaseFactoryFfi.openDatabase(file);
+    await raw.execute('DROP TABLE seen_card');
+    await raw.close();
+    await launch();
+    expect(journal.pending?['mode'], 'single');
+    expect(journal.store, isNotNull);
+    expect(journal.failed.value, isTrue);
+  });
+
   test('a match saved by version 0.5 hands its history over', () async {
     await store.write({
       'version': 1,
