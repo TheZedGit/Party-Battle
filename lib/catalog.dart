@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:crypto/crypto.dart';
 
+import 'package:flutter/foundation.dart' show mergeSort;
 import 'package:flutter/services.dart';
 
 import 'session.dart';
@@ -241,7 +242,7 @@ class Catalog {
       }
     }
     if (game == 'Rapid Quiz') _spreadQuestions(fresh);
-    if (game == 'Popular Answer') _spreadSurveyRatings(fresh);
+    if (game == 'Popular Answer') _spreadSurveyTopics(fresh);
     final cards = [...fresh, ...repeats];
     return game == 'Rank It' ? _spreadTopics(cards, fresh.length) : cards;
   }
@@ -273,20 +274,19 @@ class Catalog {
     return [...taken, ...cards.where((row) => !taken.contains(row))];
   }
 
-  void _spreadSurveyRatings(List<RowData> rows) {
-    final ratings = <RowData>[];
-    final other = <RowData>[];
+  // Take one board of every topic before any topic returns. Topics with more
+  // boards go first, so that the next match has different topics too.
+  void _spreadSurveyTopics(List<RowData> rows) {
+    final topics = <String, List<RowData>>{};
     for (final row in rows) {
-      final destination =
-          (row['question'] as String).startsWith('Πώς αξιολόγησαν')
-          ? ratings
-          : other;
-      destination.add(row);
+      topics.putIfAbsent(row['topic'] ?? _key(row), () => []).add(row);
     }
-    var index = 0;
-    for (int i = 0; i < ratings.length || i < other.length; i++) {
-      if (i < other.length) rows[index++] = other[i];
-      if (i < ratings.length) rows[index++] = ratings[i];
+    final order = topics.values.toList();
+    for (var index = 0; index < rows.length;) {
+      mergeSort(order, compare: (a, b) => b.length.compareTo(a.length));
+      for (final topic in order.where((t) => t.isNotEmpty)) {
+        rows[index++] = topic.removeLast();
+      }
     }
   }
 

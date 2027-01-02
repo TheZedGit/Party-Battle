@@ -111,6 +111,70 @@ void main() {
       expect(eligibleSurvey(m, 'Standard'), isFalse);
     }
   });
+  Map<String, dynamic> rated(List<int> counts) => survey(counts)
+    ..['onePerPerson'] = false
+    ..['measure'] = 'Βαθμός 4 ή 5 στα 5';
+
+  test('ratings may pass the sample and take the level from the top five', () {
+    expect(eligibleSurvey(rated([90, 80, 70, 60, 50]), 'Casual'), isTrue);
+    expect(eligibleSurvey(rated([60, 50, 40, 30, 20, 99]), 'Casual'), isFalse);
+    final half = [80, 70, 60, 50, 40, 39, 39, 39, 39, 39, 39];
+    expect(eligibleSurvey(rated(half), 'Standard'), isTrue);
+    final wide = [90, 89, 88, 87, 86, 85, 85, 85, 85, 85, 85];
+    expect(eligibleSurvey(rated(wide), 'Competitive'), isTrue);
+    for (final m in [
+      rated([101, 80, 70, 60, 50]),
+      rated([90, 80, 80, 60, 50]),
+      rated([90, 80, 70, 60, 50])..remove('measure'),
+      rated([90, 80, 70, 60, 50])..['onePerPerson'] = null,
+    ]) {
+      expect(eligibleSurvey(m, 'Casual'), isFalse);
+    }
+  });
+
+  test('a survey answer counts with or without its article', () {
+    final row = {
+      'label': 'Φίδια',
+      'aliases': ['ο όφις'],
+    };
+    for (final answer in ['τα φίδια', 'Τα  Φίδια', 'φίδια', 'όφις']) {
+      expect(matchesSurveyAnswer(row, answer), isTrue, reason: answer);
+    }
+    for (final answer in ['τα', 'τα ποντίκια', 'ταφίδια']) {
+      expect(matchesSurveyAnswer(row, answer), isFalse, reason: answer);
+    }
+  });
+
+  testWidgets('a rated board names its measure and its author', (t) async {
+    final cards = [
+      for (var i = 0; i < 4; i++)
+        rated([40, 35, 30, 25, 20, 19, 19, 18, 17, 16, 16, 15])..addAll({
+          'id': 'rated-$i',
+          'source': 'Έρευνα Α',
+          'author': 'Δημιουργός Α',
+        }),
+    ];
+    expect(eligibleSurvey(cards.first, 'Standard'), isTrue);
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: WordsGame(session: Fixture('Popular Answer', cards)),
+        ),
+      ),
+    );
+    expect(find.textContaining('Βαθμός 4 ή 5 στα 5'), findsOneWidget);
+    await tap(t, 'Έναρξη');
+    await t.pump(const Duration(seconds: 3));
+    await t.pump(const Duration(seconds: 20));
+    await tap(t, 'Κλέψιμο');
+    await t.pump(const Duration(seconds: 20));
+    expect(
+      find.text('Πηγή: Δημιουργός Α · Έρευνα Α · 2025-02-01'),
+      findsOneWidget,
+    );
+    expect(find.text('40 %'), findsOneWidget);
+  });
+
   testWidgets(
     'Word Rush rotates four duels, ignores extra taps and times out',
     (t) async {

@@ -129,7 +129,7 @@ function surveyFixture() {
           population: 'Ερωτηθέντες του δείγματος',
           date: '2017-01-30', sampleSize: 100, onePerPerson: true, verified: true,
           evidence: 'Αθροιστικά αποτελέσματα ' + id,
-          source: source.title, repeatKey: id, status: 'draft', version: 2,
+          source: source.title, author: source.author, topic: id, repeatKey: id, status: 'draft', version: 2,
           rows: counts.map((count, k) => ({
             label: ['Άλφα', 'Βήτα', 'Γάμμα', 'Δέλτα', 'Έψιλον'][k] + ' ' + j,
             aliases: [], count,
@@ -163,6 +163,8 @@ test('survey validation enforces provenance, aggregate-only schema and runtime e
     ['missing credit', (p) => delete p.sources[0].changes],
     ['invalid author', (p) => (p.sources[0].author = 'Other')],
     ['unpinned source', (p) => (p.sources[0].url = p.sources[0].url.replace(/a{40}/, 'main'))],
+    ['other author on the card', (p) => (p.cards[0].author = 'Other')],
+    ['missing topic', (p) => delete p.cards[0].topic],
     ['unmatched credit', (p) => (p.cards[0].source = 'Unknown')],
     ['respondent object', (p) => (p.respondents = [])],
     ['respondent ID', (p) => (p.cards[0].rows[0].respondentId = '123')],
@@ -191,6 +193,59 @@ test('survey validation enforces provenance, aggregate-only schema and runtime e
     mutate(pack)
     assert.throws(() => validateSurvey(pack), description)
   }
+})
+
+// Everyone rates every option, so one person counts on many rows.
+function ratedFixture(counts, profile) {
+  const pack = surveyFixture()
+  const source = {
+    title: 'Rated fixture',
+    url: 'https://www.kaggle.com/datasets/miroslavsabo/young-people-survey/versions/2',
+    author: 'Miroslav Sabo',
+    license: 'CC0 1.0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    changes: 'Aggregated and translated',
+  }
+  pack.sources.push(source)
+  pack.cards.push({
+    ...pack.cards[0], id: 'rated', repeatKey: 'rated', topic: 'rated', profile,
+    question: 'Ποια επιλογή αρέσει;', evidence: 'Βαθμοί', source: source.title,
+    author: source.author, onePerPerson: false, measure: 'Βαθμός 4 ή 5 στα 5',
+    rows: counts.map((count, i) => ({ label: 'Επιλογή ' + 'αβγδεζηθικλ'[i], aliases: [], count })),
+  })
+  return pack
+}
+
+test('survey accepts ratings where one person counts on many rows', () => {
+  // The top five hold 60 %, 50 % and less than half of all the votes.
+  for (const [counts, profile] of [
+    [[90, 80, 70, 60, 50], 'Casual'],
+    [[80, 70, 60, 50, 40, 39, 39, 39, 39, 39, 39], 'Standard'],
+    [[90, 89, 88, 87, 86, 85, 85, 85, 85, 85], 'Standard'],
+    [[60, 50, 40, 30, 20, 19, 19, 19, 19, 19], 'Casual'],
+  ]) validateSurvey(ratedFixture(counts, profile))
+  const wide = ratedFixture([90, 89, 88, 87, 86, 85, 85, 85, 85, 85], 'Competitive')
+  wide.cards.at(-1).rows.push({ label: 'Επιλογή μ', aliases: [], count: 85 })
+  validateSurvey(wide)
+})
+
+test('survey rejects broken ratings', () => {
+  const good = [90, 80, 70, 60, 50]
+  for (const [description, mutate] of [
+    ['more people than asked', (c) => (c.rows[0].count = 101)],
+    ['no measure', (c) => delete c.measure],
+    ['empty measure', (c) => (c.measure = ' ')],
+    ['measure on single answers', (c, p) => (p.cards[0].measure = 'Βαθμός')],
+    ['tie', (c) => (c.rows[1].count = 70)],
+    ['wrong profile', (c) => (c.profile = 'Competitive')],
+  ]) {
+    const pack = ratedFixture(good, 'Casual')
+    mutate(pack.cards.at(-1), pack)
+    assert.throws(() => validateSurvey(pack), description)
+  }
+  const pack = ratedFixture(good, 'Casual')
+  pack.sources.at(-1).license = 'CC BY 4.0'
+  assert.throws(() => validateSurvey(pack), 'license of another source')
 })
 
 test('survey rejects normalized evidence reused within a source', () => {

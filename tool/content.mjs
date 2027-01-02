@@ -117,6 +117,19 @@ export function verifySurveyIntake(registry, body) {
   return pack
 }
 
+const surveyAuthors = {
+  FiveThirtyEight: {
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    url: /^https:\/\/github\.com\/fivethirtyeight\/data\/tree\/[a-f0-9]{40}\/[a-zA-Z0-9_-]+$/,
+  },
+  'Miroslav Sabo': {
+    license: 'CC0 1.0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    url: /^https:\/\/www\.kaggle\.com\/datasets\/miroslavsabo\/young-people-survey\/versions\/2$/,
+  },
+}
+
 export function validateSurvey(pack) {
   const game = 'Popular Answer'
   exactFields(pack, 'version locale game status sources cards')
@@ -126,20 +139,18 @@ export function validateSurvey(pack) {
   assert.equal(pack.status, 'draft')
   assert(Array.isArray(pack.sources) && pack.sources.length)
   assert(Array.isArray(pack.cards))
-  const sources = new Set()
+  const sources = new Map()
   for (const source of pack.sources) {
     exactFields(source, 'title url author license licenseUrl changes')
     surveyText(source.title)
     surveyText(source.changes)
     assert(!sources.has(source.title), source.title)
-    assert.equal(source.author, 'FiveThirtyEight')
-    assert.equal(source.license, 'CC BY 4.0')
-    assert.equal(source.licenseUrl, 'https://creativecommons.org/licenses/by/4.0/')
-    assert.match(
-      source.url,
-      /^https:\/\/github\.com\/fivethirtyeight\/data\/tree\/[a-f0-9]{40}\/[a-zA-Z0-9_-]+$/,
-    )
-    sources.add(source.title)
+    assert(Object.hasOwn(surveyAuthors, source.author), source.author)
+    const terms = surveyAuthors[source.author]
+    assert.equal(source.license, terms.license)
+    assert.equal(source.licenseUrl, terms.licenseUrl)
+    assert.match(source.url, terms.url)
+    sources.set(source.title, source.author)
   }
   const ids = new Set()
   const questions = new Set()
@@ -148,10 +159,15 @@ export function validateSurvey(pack) {
   const profileCounts = new Map(profiles.map((profile) => [profile, 0]))
   const usedSources = new Set()
   for (const card of pack.cards) {
+    // People either gave one answer or rated every option on its own.
+    const rated = card.onePerPerson === false
     exactFields(
       card,
-      'id game category origin period profile question population date sampleSize onePerPerson verified evidence source repeatKey status version rows',
+      'id game category origin period profile question population date sampleSize onePerPerson verified evidence source author topic repeatKey status version rows' +
+        (rated ? ' measure' : ''),
     )
+    if (rated) surveyText(card.measure)
+    assert.match(card.topic, /^[a-z0-9-]+$/, card.id)
     assert.match(card.id, /^[a-z0-9-]+$/)
     assert(!ids.has(card.id), card.id)
     ids.add(card.id)
@@ -163,6 +179,7 @@ export function validateSurvey(pack) {
     assert.equal(card.status, 'draft', card.id)
     assert.equal(card.version, 2, card.id)
     assert(sources.has(card.source), card.id)
+    assert.equal(card.author, sources.get(card.source), card.id)
     usedSources.add(card.source)
     for (const field of ['question', 'population', 'evidence']) surveyText(card[field])
     const question = norm(card.question)
@@ -174,13 +191,13 @@ export function validateSurvey(pack) {
     assert.match(card.date, /^201\d-\d{2}-\d{2}$/)
     const date = new Date(card.date)
     assert(!Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === card.date, card.id)
-    assert.equal(card.onePerPerson, true, card.id)
+    assert(rated || card.onePerPerson === true, card.id)
     assert.equal(card.verified, true, card.id)
     const n = card.sampleSize
     assert(Number.isSafeInteger(n) && n >= 100, card.id)
     assert(Array.isArray(card.rows) && card.rows.length >= 5, card.id)
     const names = new Set()
-    let remaining = n
+    let total = 0
     let previous = n
     for (const [index, row] of card.rows.entries()) {
       exactFields(row, 'label aliases count')
@@ -195,23 +212,25 @@ export function validateSurvey(pack) {
       for (const name of variants) names.add(name)
       assert(Number.isSafeInteger(row.count) && row.count > 0, card.id)
       assert(row.count <= previous && (index === 0 || index > 5 || row.count < previous), card.id)
-      remaining -= row.count
-      assert(remaining >= 0, card.id)
+      total += row.count
       previous = row.count
     }
-    assert.equal(remaining, 0, card.id)
+    if (!rated) assert.equal(total, n, card.id)
     const boardKey = JSON.stringify(
       card.rows.map((row) => JSON.stringify([norm(row.label), row.count])).sort(),
     )
     assert(!boardKeys.has(boardKey), 'Repeated survey board: ' + card.id)
     boardKeys.add(boardKey)
-    const top = BigInt(card.rows[0].count) * 100n
-    const sample = BigInt(n)
-    const profile = top >= 40n * sample ? 'Casual' : top >= 25n * sample ? 'Standard' : 'Competitive'
+    const topFive = card.rows.slice(0, 5).reduce((sum, row) => sum + row.count, 0)
+    const [top, whole, casual, standard] = rated
+      ? [topFive, total, 60, 50]
+      : [card.rows[0].count, n, 40, 25]
+    const profile =
+      100 * top >= casual * whole ? 'Casual' : 100 * top >= standard * whole ? 'Standard' : 'Competitive'
     assert.equal(card.profile, profile, card.id)
     profileCounts.set(profile, profileCounts.get(profile) + 1)
   }
-  assert.deepEqual(usedSources, sources)
+  assert.deepEqual(usedSources, new Set(sources.keys()))
   for (const [profile, count] of profileCounts)
     assert(count >= 4, 'Survey needs at least four ' + profile + ' cards')
 }

@@ -5,28 +5,12 @@
   "status": "draft",
   "sources": [
     {
-      "title": "Thanksgiving 2015",
-      "url": "https://github.com/fivethirtyeight/data/tree/4c1ff5e3aef1816ae04af63218015066e186c147/thanksgiving-2015",
-      "author": "FiveThirtyEight",
-      "license": "CC BY 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "changes": "Ελληνική διατύπωση, μετάφραση επιλογών, συνώνυμα και καταμέτρηση ανά απάντηση. Εξαιρέθηκαν οι κενές απαντήσεις. Ημερομηνία έρευνας 2015-11-17."
-    },
-    {
       "title": "Flying Etiquette Survey",
       "url": "https://github.com/fivethirtyeight/data/tree/4c1ff5e3aef1816ae04af63218015066e186c147/flying-etiquette-survey",
       "author": "FiveThirtyEight",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "changes": "Ελληνική διατύπωση, μετάφραση επιλογών, συνώνυμα και καταμέτρηση ανά απάντηση. Εξαιρέθηκαν οι κενές απαντήσεις. Στο ύψος επιλέχθηκαν γονείς ανηλίκων και έγινε μετατροπή σε εκατοστά. Πρώτη δημοσίευση στο αποθετήριο 2014-09-05. Για ορισμένες ερωτήσεις επιλέχθηκαν γονείς ανηλίκων ή συγκεκριμένη εισοδηματική ομάδα."
-    },
-    {
-      "title": "Food World Cup",
-      "url": "https://github.com/fivethirtyeight/data/tree/4c1ff5e3aef1816ae04af63218015066e186c147/food-world-cup",
-      "author": "FiveThirtyEight",
-      "license": "CC BY 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "changes": "Ελληνική διατύπωση, μετάφραση επιλογών, συνώνυμα και καταμέτρηση ανά απάντηση. Εξαιρέθηκαν οι κενές απαντήσεις. Πρώτη δημοσίευση στο αποθετήριο 2014-06-25."
+      "changes": "Ελληνική διατύπωση, μετάφραση επιλογών, συνώνυμα και καταμέτρηση ανά απάντηση. Εξαιρέθηκαν οι κενές απαντήσεις. Πρώτη δημοσίευση στο αποθετήριο 2014-09-05."
     },
     {
       "title": "Steak Survey",
@@ -37,437 +21,4268 @@
       "changes": "Ελληνική διατύπωση, μετάφραση επιλογών, συνώνυμα και καταμέτρηση ανά απάντηση. Εξαιρέθηκαν οι κενές απαντήσεις. Πρώτη δημοσίευση στο αποθετήριο 2014-05-14."
     },
     {
-      "title": "Weather Check",
-      "url": "https://github.com/fivethirtyeight/data/tree/4c1ff5e3aef1816ae04af63218015066e186c147/weather-check",
-      "author": "FiveThirtyEight",
-      "license": "CC BY 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "changes": "Ελληνική διατύπωση, μετάφραση επιλογών, συνώνυμα και καταμέτρηση ανά απάντηση. Εξαιρέθηκαν οι κενές απαντήσεις. Λήξη έρευνας 2015-04-10. Μία επιπλέον καταμέτρηση αφορά μόνο τις ηλικίες 45 έως 59 ετών."
+      "title": "Young People Survey",
+      "url": "https://www.kaggle.com/datasets/miroslavsabo/young-people-survey/versions/2",
+      "author": "Miroslav Sabo",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Ελληνική διατύπωση, ομαδοποίηση ερωτήσεων ανά θέμα, συνώνυμα και καταμέτρηση όσων έβαλαν 4 ή 5, ή 1 ή 2, σε κλίμακα 1 έως 5. Μετρούν μόνο όσοι βαθμολόγησαν όλες τις επιλογές του πίνακα. Ο αθλητισμός ενώνει δύο στήλες. Η έρευνα έγινε το 2013 και αναρτήθηκε στις 2016-12-06."
     }
   ],
   "cards": [
     {
-      "id": "pb-survey-dish",
-      "game": "Popular Answer",
-      "category": "Food & Drinks",
-      "origin": "International",
-      "period": "2010s",
-      "profile": "Casual",
-      "question": "Τι δήλωσαν ως κύριο πιάτο για την Ημέρα των Ευχαριστιών;",
-      "population": "Όσοι απάντησαν στην αντίστοιχη ερώτηση για την Ημέρα των Ευχαριστιών",
-      "date": "2015-11-17",
-      "sampleSize": 974,
-      "onePerPerson": true,
-      "verified": true,
-      "evidence": "thanksgiving-2015-poll-data.csv · 3 · Ημερομηνία έρευνας 2015-11-17",
-      "source": "Thanksgiving 2015",
-      "repeatKey": "pb-survey-dish",
-      "status": "draft",
-      "version": 2,
-      "rows": [
-        {
-          "label": "Γαλοπούλα",
-          "aliases": [],
-          "count": 859
-        },
-        {
-          "label": "Άλλο",
-          "aliases": [
-            "άλλο πιάτο",
-            "κάτι άλλο"
-          ],
-          "count": 35
-        },
-        {
-          "label": "Χοιρινό ή ζαμπόν",
-          "aliases": [
-            "χοιρινό",
-            "ζαμπόν",
-            "χοιρομέρι"
-          ],
-          "count": 29
-        },
-        {
-          "label": "Φυτική γαλοπούλα από τόφου",
-          "aliases": [
-            "τόφου",
-            "γαλοπούλα από τόφου",
-            "φυτική γαλοπούλα",
-            "tofurkey",
-            "τοφούρκι"
-          ],
-          "count": 20
-        },
-        {
-          "label": "Κοτόπουλο",
-          "aliases": [],
-          "count": 12
-        },
-        {
-          "label": "Ψητό μοσχάρι",
-          "aliases": [],
-          "count": 11
-        },
-        {
-          "label": "Δεν ξέρω",
-          "aliases": [],
-          "count": 5
-        },
-        {
-          "label": "Γαλοπούλα γεμιστή με πάπια και κοτόπουλο",
-          "aliases": [],
-          "count": 3
-        }
-      ]
-    },
-    {
-      "id": "pb-survey-age",
-      "game": "Popular Answer",
-      "category": "Everyday Life",
-      "origin": "International",
-      "period": "2010s",
-      "profile": "Casual",
-      "question": "Ποιο όριο ηλικίας δήλωσαν για το παιδικό τραπέζι των Ευχαριστιών; Δώσε την ηλικία σε χρόνια.",
-      "population": "Όσοι απάντησαν στην αντίστοιχη ερώτηση για την Ημέρα των Ευχαριστιών",
-      "date": "2015-11-17",
-      "sampleSize": 951,
-      "onePerPerson": true,
-      "verified": true,
-      "evidence": "thanksgiving-2015-poll-data.csv · 55 · Ημερομηνία έρευνας 2015-11-17",
-      "source": "Thanksgiving 2015",
-      "repeatKey": "pb-survey-age",
-      "status": "draft",
-      "version": 2,
-      "rows": [
-        {
-          "label": "10 ή μικρότερη",
-          "aliases": [
-            "10",
-            "δέκα",
-            "έως 10",
-            "μέχρι 10",
-            "κάτω από 11"
-          ],
-          "count": 518
-        },
-        {
-          "label": "21 ή μεγαλύτερη",
-          "aliases": [
-            "21",
-            "είκοσι ένα",
-            "από 21",
-            "21+",
-            "πάνω από 20"
-          ],
-          "count": 165
-        },
-        {
-          "label": "12",
-          "aliases": [
-            "12 ετών",
-            "δώδεκα"
-          ],
-          "count": 82
-        },
-        {
-          "label": "13",
-          "aliases": [
-            "13 ετών",
-            "δεκατρία"
-          ],
-          "count": 41
-        },
-        {
-          "label": "14",
-          "aliases": [
-            "14 ετών",
-            "δεκατέσσερα"
-          ],
-          "count": 33
-        },
-        {
-          "label": "16",
-          "aliases": [
-            "16 ετών",
-            "δεκαέξι"
-          ],
-          "count": 31
-        },
-        {
-          "label": "15",
-          "aliases": [
-            "15 ετών",
-            "δεκαπέντε"
-          ],
-          "count": 24
-        },
-        {
-          "label": "11",
-          "aliases": [
-            "11 ετών",
-            "έντεκα"
-          ],
-          "count": 18
-        },
-        {
-          "label": "18",
-          "aliases": [
-            "18 ετών",
-            "δεκαοκτώ"
-          ],
-          "count": 18
-        },
-        {
-          "label": "17",
-          "aliases": [
-            "17 ετών",
-            "δεκαεπτά"
-          ],
-          "count": 10
-        },
-        {
-          "label": "20",
-          "aliases": [
-            "20 ετών",
-            "είκοσι"
-          ],
-          "count": 7
-        },
-        {
-          "label": "19",
-          "aliases": [
-            "19 ετών",
-            "δεκαεννέα"
-          ],
-          "count": 4
-        }
-      ]
-    },
-    {
-      "id": "pb-survey-region",
+      "id": "pb-young-music-women",
       "game": "Popular Answer",
       "category": "Everyday Life",
       "origin": "International",
       "period": "2010s",
       "profile": "Competitive",
-      "question": "Σε ποια απογραφική περιφέρεια των ΗΠΑ κατοικούσαν οι συμμετέχοντες της έρευνας των Ευχαριστιών; Δεκτά και τα αγγλικά ονόματα.",
-      "population": "Συμμετέχοντες που δήλωσαν περιφέρεια κατοικίας",
-      "date": "2015-11-17",
-      "sampleSize": 999,
-      "onePerPerson": true,
+      "question": "Ποια μουσική αρέσει περισσότερο στις γυναίκες;",
+      "population": "Νέες γυναίκες 15–30 ετών, Σλοβακία 2013",
+      "date": "2016-12-06",
+      "sampleSize": 557,
+      "onePerPerson": false,
+      "measure": "Βαθμός 4 ή 5 στα 5",
       "verified": true,
-      "evidence": "thanksgiving-2015-poll-data.csv · 65 · Ημερομηνία έρευνας 2015-11-17",
-      "source": "Thanksgiving 2015",
-      "repeatKey": "pb-survey-region",
+      "evidence": "responses.csv · 17 επιλογές · Gender=female · 4 ή 5 · στήλες Rock, Pop, Rock n roll, Dance, Hiphop, Rap, Classical music, Alternative, Latino, Swing, Jazz, Musical, Reggae, Ska, Metal or Hardrock, Punk, Techno, Trance, Opera, Folk, Country",
+      "source": "Young People Survey",
+      "author": "Miroslav Sabo",
+      "topic": "young-music",
+      "repeatKey": "pb-young-music-women",
       "status": "draft",
       "version": 2,
       "rows": [
         {
-          "label": "Νότιος Ατλαντικός",
+          "label": "Ροκ",
           "aliases": [
-            "south atlantic",
-            "νότιου ατλαντικού"
+            "rock",
+            "ροκ μουσική"
           ],
-          "count": 214
+          "count": 352
         },
         {
-          "label": "Μέσος Ατλαντικός",
+          "label": "Ποπ",
           "aliases": [
-            "middle atlantic",
-            "mid atlantic",
-            "κεντρικός ατλαντικός"
+            "pop",
+            "ποπ μουσική"
+          ],
+          "count": 321
+        },
+        {
+          "label": "Λάτιν",
+          "aliases": [
+            "latin",
+            "λάτιν μουσική",
+            "λάτινο",
+            "latino",
+            "λατινοαμερικάνικη",
+            "λατινοαμερικανική",
+            "ρεγκετόν",
+            "reggaeton"
+          ],
+          "count": 234
+        },
+        {
+          "label": "Ροκ εν ρολ",
+          "aliases": [
+            "ροκ εντ ρολ",
+            "ροκ ν ρολ",
+            "ροκενρόλ",
+            "rock n roll",
+            "rock and roll",
+            "rock'n'roll"
+          ],
+          "count": 232
+        },
+        {
+          "label": "Χορευτική (dance, disco, funk)",
+          "aliases": [
+            "χορευτική",
+            "χορευτικά",
+            "χορευτική μουσική",
+            "ντανς",
+            "ντίσκο",
+            "φανκ",
+            "dance",
+            "disco",
+            "funk",
+            "κλαμπ"
+          ],
+          "count": 209
+        },
+        {
+          "label": "Τραγούδια από μιούζικαλ",
+          "aliases": [
+            "μιούζικαλ",
+            "musical",
+            "musicals"
+          ],
+          "count": 198
+        },
+        {
+          "label": "Χιπ χοπ και ραπ",
+          "aliases": [
+            "ραπ",
+            "χιπ χοπ",
+            "rap",
+            "hip hop",
+            "hip-hop",
+            "ραπ και χιπ χοπ",
+            "ραπ μουσική",
+            "τραπ"
+          ],
+          "count": 193
+        },
+        {
+          "label": "Κλασική μουσική",
+          "aliases": [
+            "κλασική",
+            "κλασσική",
+            "κλασσική μουσική",
+            "κλασικά"
+          ],
+          "count": 191
+        },
+        {
+          "label": "Τζαζ και σουίνγκ",
+          "aliases": [
+            "τζαζ",
+            "σουίνγκ",
+            "jazz",
+            "swing",
+            "τζαζ μουσική"
+          ],
+          "count": 183
+        },
+        {
+          "label": "Εναλλακτική",
+          "aliases": [
+            "εναλλακτική μουσική",
+            "alternative",
+            "εναλλακτικό ροκ",
+            "ίντι",
+            "indie"
+          ],
+          "count": 182
+        },
+        {
+          "label": "Ρέγκε και σκα",
+          "aliases": [
+            "ρέγκε",
+            "σκα",
+            "reggae",
+            "ska"
+          ],
+          "count": 155
+        },
+        {
+          "label": "Πανκ",
+          "aliases": [
+            "punk",
+            "πανκ ροκ"
+          ],
+          "count": 121
+        },
+        {
+          "label": "Μέταλ και χαρντ ροκ",
+          "aliases": [
+            "μέταλ",
+            "χέβι μέταλ",
+            "heavy metal",
+            "metal",
+            "χαρντ ροκ",
+            "hard rock",
+            "μέταλ μουσική"
+          ],
+          "count": 100
+        },
+        {
+          "label": "Τέκνο και τρανς",
+          "aliases": [
+            "τέκνο",
+            "τρανς",
+            "techno",
+            "trance",
+            "ηλεκτρονική",
+            "ηλεκτρονική μουσική"
+          ],
+          "count": 99
+        },
+        {
+          "label": "Όπερα",
+          "aliases": [
+            "opera",
+            "όπερες"
+          ],
+          "count": 96
+        },
+        {
+          "label": "Παραδοσιακή",
+          "aliases": [
+            "δημοτικά",
+            "δημοτική",
+            "παραδοσιακά",
+            "λαϊκή παραδοσιακή",
+            "φολκ",
+            "folk",
+            "παραδοσιακή μουσική",
+            "δημοτικά τραγούδια"
+          ],
+          "count": 82
+        },
+        {
+          "label": "Κάντρι",
+          "aliases": [
+            "country",
+            "κάουντρι",
+            "κάντρι μουσική"
+          ],
+          "count": 66
+        }
+      ]
+    },
+    {
+      "id": "pb-young-music-men",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Competitive",
+      "question": "Ποια μουσική αρέσει περισσότερο στους άντρες;",
+      "population": "Νέοι άντρες 15–30 ετών, Σλοβακία 2013",
+      "date": "2016-12-06",
+      "sampleSize": 375,
+      "onePerPerson": false,
+      "measure": "Βαθμός 4 ή 5 στα 5",
+      "verified": true,
+      "evidence": "responses.csv · 17 επιλογές · Gender=male · 4 ή 5 · στήλες Rock, Pop, Rock n roll, Dance, Hiphop, Rap, Classical music, Alternative, Latino, Swing, Jazz, Musical, Reggae, Ska, Metal or Hardrock, Punk, Techno, Trance, Opera, Folk, Country",
+      "source": "Young People Survey",
+      "author": "Miroslav Sabo",
+      "topic": "young-music",
+      "repeatKey": "pb-young-music-men",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Ροκ",
+          "aliases": [
+            "rock",
+            "ροκ μουσική"
+          ],
+          "count": 239
+        },
+        {
+          "label": "Ποπ",
+          "aliases": [
+            "pop",
+            "ποπ μουσική"
+          ],
+          "count": 172
+        },
+        {
+          "label": "Χιπ χοπ και ραπ",
+          "aliases": [
+            "ραπ",
+            "χιπ χοπ",
+            "rap",
+            "hip hop",
+            "hip-hop",
+            "ραπ και χιπ χοπ",
+            "ραπ μουσική",
+            "τραπ"
+          ],
+          "count": 154
+        },
+        {
+          "label": "Ροκ εν ρολ",
+          "aliases": [
+            "ροκ εντ ρολ",
+            "ροκ ν ρολ",
+            "ροκενρόλ",
+            "rock n roll",
+            "rock and roll",
+            "rock'n'roll"
+          ],
+          "count": 143
+        },
+        {
+          "label": "Χορευτική (dance, disco, funk)",
+          "aliases": [
+            "χορευτική",
+            "χορευτικά",
+            "χορευτική μουσική",
+            "ντανς",
+            "ντίσκο",
+            "φανκ",
+            "dance",
+            "disco",
+            "funk",
+            "κλαμπ"
+          ],
+          "count": 137
+        },
+        {
+          "label": "Κλασική μουσική",
+          "aliases": [
+            "κλασική",
+            "κλασσική",
+            "κλασσική μουσική",
+            "κλασικά"
+          ],
+          "count": 124
+        },
+        {
+          "label": "Εναλλακτική",
+          "aliases": [
+            "εναλλακτική μουσική",
+            "alternative",
+            "εναλλακτικό ροκ",
+            "ίντι",
+            "indie"
+          ],
+          "count": 121
+        },
+        {
+          "label": "Μέταλ και χαρντ ροκ",
+          "aliases": [
+            "μέταλ",
+            "χέβι μέταλ",
+            "heavy metal",
+            "metal",
+            "χαρντ ροκ",
+            "hard rock",
+            "μέταλ μουσική"
+          ],
+          "count": 120
+        },
+        {
+          "label": "Ρέγκε και σκα",
+          "aliases": [
+            "ρέγκε",
+            "σκα",
+            "reggae",
+            "ska"
+          ],
+          "count": 107
+        },
+        {
+          "label": "Τέκνο και τρανς",
+          "aliases": [
+            "τέκνο",
+            "τρανς",
+            "techno",
+            "trance",
+            "ηλεκτρονική",
+            "ηλεκτρονική μουσική"
+          ],
+          "count": 103
+        },
+        {
+          "label": "Τζαζ και σουίνγκ",
+          "aliases": [
+            "τζαζ",
+            "σουίνγκ",
+            "jazz",
+            "swing",
+            "τζαζ μουσική"
+          ],
+          "count": 95
+        },
+        {
+          "label": "Πανκ",
+          "aliases": [
+            "punk",
+            "πανκ ροκ"
+          ],
+          "count": 93
+        },
+        {
+          "label": "Λάτιν",
+          "aliases": [
+            "latin",
+            "λάτιν μουσική",
+            "λάτινο",
+            "latino",
+            "λατινοαμερικάνικη",
+            "λατινοαμερικανική",
+            "ρεγκετόν",
+            "reggaeton"
+          ],
+          "count": 69
+        },
+        {
+          "label": "Τραγούδια από μιούζικαλ",
+          "aliases": [
+            "μιούζικαλ",
+            "musical",
+            "musicals"
+          ],
+          "count": 68
+        },
+        {
+          "label": "Παραδοσιακή",
+          "aliases": [
+            "δημοτικά",
+            "δημοτική",
+            "παραδοσιακά",
+            "λαϊκή παραδοσιακή",
+            "φολκ",
+            "folk",
+            "παραδοσιακή μουσική",
+            "δημοτικά τραγούδια"
+          ],
+          "count": 50
+        },
+        {
+          "label": "Όπερα",
+          "aliases": [
+            "opera",
+            "όπερες"
+          ],
+          "count": 49
+        },
+        {
+          "label": "Κάντρι",
+          "aliases": [
+            "country",
+            "κάουντρι",
+            "κάντρι μουσική"
+          ],
+          "count": 47
+        }
+      ]
+    },
+    {
+      "id": "pb-young-music-no-women",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Competitive",
+      "question": "Ποια μουσική δεν αντέχουν οι γυναίκες;",
+      "population": "Νέες γυναίκες 15–30 ετών, Σλοβακία 2013",
+      "date": "2016-12-06",
+      "sampleSize": 557,
+      "onePerPerson": false,
+      "measure": "Βαθμός 1 ή 2 στα 5",
+      "verified": true,
+      "evidence": "responses.csv · 17 επιλογές · Gender=female · 1 ή 2 · στήλες Rock, Pop, Rock n roll, Dance, Hiphop, Rap, Classical music, Alternative, Latino, Swing, Jazz, Musical, Reggae, Ska, Metal or Hardrock, Punk, Techno, Trance, Opera, Folk, Country",
+      "source": "Young People Survey",
+      "author": "Miroslav Sabo",
+      "topic": "young-music-no",
+      "repeatKey": "pb-young-music-no-women",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Κάντρι",
+          "aliases": [
+            "country",
+            "κάουντρι",
+            "κάντρι μουσική"
+          ],
+          "count": 398
+        },
+        {
+          "label": "Όπερα",
+          "aliases": [
+            "opera",
+            "όπερες"
+          ],
+          "count": 375
+        },
+        {
+          "label": "Μέταλ και χαρντ ροκ",
+          "aliases": [
+            "μέταλ",
+            "χέβι μέταλ",
+            "heavy metal",
+            "metal",
+            "χαρντ ροκ",
+            "hard rock",
+            "μέταλ μουσική"
+          ],
+          "count": 370
+        },
+        {
+          "label": "Τέκνο και τρανς",
+          "aliases": [
+            "τέκνο",
+            "τρανς",
+            "techno",
+            "trance",
+            "ηλεκτρονική",
+            "ηλεκτρονική μουσική"
+          ],
+          "count": 368
+        },
+        {
+          "label": "Παραδοσιακή",
+          "aliases": [
+            "δημοτικά",
+            "δημοτική",
+            "παραδοσιακά",
+            "λαϊκή παραδοσιακή",
+            "φολκ",
+            "folk",
+            "παραδοσιακή μουσική",
+            "δημοτικά τραγούδια"
+          ],
+          "count": 346
+        },
+        {
+          "label": "Πανκ",
+          "aliases": [
+            "punk",
+            "πανκ ροκ"
+          ],
+          "count": 318
+        },
+        {
+          "label": "Χιπ χοπ και ραπ",
+          "aliases": [
+            "ραπ",
+            "χιπ χοπ",
+            "rap",
+            "hip hop",
+            "hip-hop",
+            "ραπ και χιπ χοπ",
+            "ραπ μουσική",
+            "τραπ"
+          ],
+          "count": 244
+        },
+        {
+          "label": "Εναλλακτική",
+          "aliases": [
+            "εναλλακτική μουσική",
+            "alternative",
+            "εναλλακτικό ροκ",
+            "ίντι",
+            "indie"
+          ],
+          "count": 243
+        },
+        {
+          "label": "Ρέγκε και σκα",
+          "aliases": [
+            "ρέγκε",
+            "σκα",
+            "reggae",
+            "ska"
+          ],
+          "count": 237
+        },
+        {
+          "label": "Τζαζ και σουίνγκ",
+          "aliases": [
+            "τζαζ",
+            "σουίνγκ",
+            "jazz",
+            "swing",
+            "τζαζ μουσική"
+          ],
+          "count": 235
+        },
+        {
+          "label": "Κλασική μουσική",
+          "aliases": [
+            "κλασική",
+            "κλασσική",
+            "κλασσική μουσική",
+            "κλασικά"
+          ],
+          "count": 218
+        },
+        {
+          "label": "Λάτιν",
+          "aliases": [
+            "latin",
+            "λάτιν μουσική",
+            "λάτινο",
+            "latino",
+            "λατινοαμερικάνικη",
+            "λατινοαμερικανική",
+            "ρεγκετόν",
+            "reggaeton"
+          ],
+          "count": 188
+        },
+        {
+          "label": "Τραγούδια από μιούζικαλ",
+          "aliases": [
+            "μιούζικαλ",
+            "musical",
+            "musicals"
+          ],
+          "count": 185
+        },
+        {
+          "label": "Ροκ εν ρολ",
+          "aliases": [
+            "ροκ εντ ρολ",
+            "ροκ ν ρολ",
+            "ροκενρόλ",
+            "rock n roll",
+            "rock and roll",
+            "rock'n'roll"
+          ],
+          "count": 168
+        },
+        {
+          "label": "Χορευτική (dance, disco, funk)",
+          "aliases": [
+            "χορευτική",
+            "χορευτικά",
+            "χορευτική μουσική",
+            "ντανς",
+            "ντίσκο",
+            "φανκ",
+            "dance",
+            "disco",
+            "funk",
+            "κλαμπ"
           ],
           "count": 159
         },
         {
-          "label": "Ανατολικές Βορειοκεντρικές Πολιτείες",
+          "label": "Ποπ",
           "aliases": [
-            "east north central",
-            "ανατολικές βορειοκεντρικές",
-            "βορειοκεντρικά ανατολικά"
+            "pop",
+            "ποπ μουσική"
           ],
-          "count": 150
+          "count": 98
         },
         {
-          "label": "Ειρηνικός",
+          "label": "Ροκ",
           "aliases": [
-            "pacific",
-            "ειρηνικός ωκεανός",
-            "ακτή ειρηνικού"
+            "rock",
+            "ροκ μουσική"
+          ],
+          "count": 92
+        }
+      ]
+    },
+    {
+      "id": "pb-young-music-no-men",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Competitive",
+      "question": "Ποια μουσική δεν αντέχουν οι άντρες;",
+      "population": "Νέοι άντρες 15–30 ετών, Σλοβακία 2013",
+      "date": "2016-12-06",
+      "sampleSize": 375,
+      "onePerPerson": false,
+      "measure": "Βαθμός 1 ή 2 στα 5",
+      "verified": true,
+      "evidence": "responses.csv · 17 επιλογές · Gender=male · 1 ή 2 · στήλες Rock, Pop, Rock n roll, Dance, Hiphop, Rap, Classical music, Alternative, Latino, Swing, Jazz, Musical, Reggae, Ska, Metal or Hardrock, Punk, Techno, Trance, Opera, Folk, Country",
+      "source": "Young People Survey",
+      "author": "Miroslav Sabo",
+      "topic": "young-music-no",
+      "repeatKey": "pb-young-music-no-men",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Όπερα",
+          "aliases": [
+            "opera",
+            "όπερες"
+          ],
+          "count": 250
+        },
+        {
+          "label": "Κάντρι",
+          "aliases": [
+            "country",
+            "κάουντρι",
+            "κάντρι μουσική"
+          ],
+          "count": 238
+        },
+        {
+          "label": "Παραδοσιακή",
+          "aliases": [
+            "δημοτικά",
+            "δημοτική",
+            "παραδοσιακά",
+            "λαϊκή παραδοσιακή",
+            "φολκ",
+            "folk",
+            "παραδοσιακή μουσική",
+            "δημοτικά τραγούδια"
+          ],
+          "count": 234
+        },
+        {
+          "label": "Τραγούδια από μιούζικαλ",
+          "aliases": [
+            "μιούζικαλ",
+            "musical",
+            "musicals"
+          ],
+          "count": 221
+        },
+        {
+          "label": "Λάτιν",
+          "aliases": [
+            "latin",
+            "λάτιν μουσική",
+            "λάτινο",
+            "latino",
+            "λατινοαμερικάνικη",
+            "λατινοαμερικανική",
+            "ρεγκετόν",
+            "reggaeton"
+          ],
+          "count": 220
+        },
+        {
+          "label": "Μέταλ και χαρντ ροκ",
+          "aliases": [
+            "μέταλ",
+            "χέβι μέταλ",
+            "heavy metal",
+            "metal",
+            "χαρντ ροκ",
+            "hard rock",
+            "μέταλ μουσική"
+          ],
+          "count": 193
+        },
+        {
+          "label": "Πανκ",
+          "aliases": [
+            "punk",
+            "πανκ ροκ"
+          ],
+          "count": 192
+        },
+        {
+          "label": "Τέκνο και τρανς",
+          "aliases": [
+            "τέκνο",
+            "τρανς",
+            "techno",
+            "trance",
+            "ηλεκτρονική",
+            "ηλεκτρονική μουσική"
+          ],
+          "count": 180
+        },
+        {
+          "label": "Τζαζ και σουίνγκ",
+          "aliases": [
+            "τζαζ",
+            "σουίνγκ",
+            "jazz",
+            "swing",
+            "τζαζ μουσική"
+          ],
+          "count": 169
+        },
+        {
+          "label": "Ρέγκε και σκα",
+          "aliases": [
+            "ρέγκε",
+            "σκα",
+            "reggae",
+            "ska"
+          ],
+          "count": 164
+        },
+        {
+          "label": "Εναλλακτική",
+          "aliases": [
+            "εναλλακτική μουσική",
+            "alternative",
+            "εναλλακτικό ροκ",
+            "ίντι",
+            "indie"
+          ],
+          "count": 152
+        },
+        {
+          "label": "Χιπ χοπ και ραπ",
+          "aliases": [
+            "ραπ",
+            "χιπ χοπ",
+            "rap",
+            "hip hop",
+            "hip-hop",
+            "ραπ και χιπ χοπ",
+            "ραπ μουσική",
+            "τραπ"
+          ],
+          "count": 147
+        },
+        {
+          "label": "Κλασική μουσική",
+          "aliases": [
+            "κλασική",
+            "κλασσική",
+            "κλασσική μουσική",
+            "κλασικά"
+          ],
+          "count": 136
+        },
+        {
+          "label": "Χορευτική (dance, disco, funk)",
+          "aliases": [
+            "χορευτική",
+            "χορευτικά",
+            "χορευτική μουσική",
+            "ντανς",
+            "ντίσκο",
+            "φανκ",
+            "dance",
+            "disco",
+            "funk",
+            "κλαμπ"
+          ],
+          "count": 133
+        },
+        {
+          "label": "Ροκ εν ρολ",
+          "aliases": [
+            "ροκ εντ ρολ",
+            "ροκ ν ρολ",
+            "ροκενρόλ",
+            "rock n roll",
+            "rock and roll",
+            "rock'n'roll"
+          ],
+          "count": 113
+        },
+        {
+          "label": "Ποπ",
+          "aliases": [
+            "pop",
+            "ποπ μουσική"
+          ],
+          "count": 103
+        },
+        {
+          "label": "Ροκ",
+          "aliases": [
+            "rock",
+            "ροκ μουσική"
+          ],
+          "count": 56
+        }
+      ]
+    },
+    {
+      "id": "pb-young-movies-women",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Casual",
+      "question": "Τι είδους ταινίες αρέσουν περισσότερο στις γυναίκες;",
+      "population": "Νέες γυναίκες 15–30 ετών, Σλοβακία 2013",
+      "date": "2016-12-06",
+      "sampleSize": 579,
+      "onePerPerson": false,
+      "measure": "Βαθμός 4 ή 5 στα 5",
+      "verified": true,
+      "evidence": "responses.csv · 11 επιλογές · Gender=female · 4 ή 5 · στήλες Comedy, Animated, Fantasy/Fairy tales, Documentary, Action, Romantic, Thriller, War, Sci-fi, Horror, Western",
+      "source": "Young People Survey",
+      "author": "Miroslav Sabo",
+      "topic": "young-movies",
+      "repeatKey": "pb-young-movies-women",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Κωμωδίες",
+          "aliases": [
+            "κωμωδία",
+            "κωμική",
+            "κωμικές",
+            "κομεντί"
+          ],
+          "count": 514
+        },
+        {
+          "label": "Παραμύθια και φαντασία",
+          "aliases": [
+            "παραμύθια",
+            "φαντασία",
+            "φαντασίας",
+            "παραμύθι",
+            "ταινίες φαντασίας",
+            "φάνταζι",
+            "fantasy"
+          ],
+          "count": 399
+        },
+        {
+          "label": "Κινούμενα σχέδια",
+          "aliases": [
+            "animation",
+            "άνιμεϊσον",
+            "καρτούν",
+            "κινούμενο σχέδιο",
+            "παιδικά",
+            "παιδικές"
+          ],
+          "count": 398
+        },
+        {
+          "label": "Ρομαντικές",
+          "aliases": [
+            "ρομαντική",
+            "αισθηματικές",
+            "αισθηματική",
+            "ρομάντζα",
+            "ρομάντζο",
+            "ρομάντσα",
+            "ερωτικές",
+            "αισθηματικά"
+          ],
+          "count": 393
+        },
+        {
+          "label": "Ντοκιμαντέρ",
+          "aliases": [
+            "ντοκυμαντέρ",
+            "documentary",
+            "ντοκουμέντα"
+          ],
+          "count": 312
+        },
+        {
+          "label": "Θρίλερ",
+          "aliases": [
+            "thriller",
+            "αγωνίας",
+            "μυστηρίου",
+            "ψυχολογικό θρίλερ"
+          ],
+          "count": 253
+        },
+        {
+          "label": "Δράσης",
+          "aliases": [
+            "δράση",
+            "περιπέτεια",
+            "περιπέτειες",
+            "περιπέτειας",
+            "action",
+            "ταινίες δράσης"
+          ],
+          "count": 223
+        },
+        {
+          "label": "Επιστημονικής φαντασίας",
+          "aliases": [
+            "επιστημονική φαντασία",
+            "sci-fi",
+            "sci fi",
+            "σάι φάι"
+          ],
+          "count": 169
+        },
+        {
+          "label": "Τρόμου",
+          "aliases": [
+            "τρόμος",
+            "horror",
+            "ταινίες τρόμου",
+            "χόρορ"
+          ],
+          "count": 169
+        },
+        {
+          "label": "Πολεμικές",
+          "aliases": [
+            "πολεμική",
+            "πόλεμος",
+            "πολεμικά",
+            "πολέμου"
           ],
           "count": 146
         },
         {
-          "label": "Δυτικές Νοτιοκεντρικές Πολιτείες",
+          "label": "Γουέστερν",
           "aliases": [
-            "west south central",
-            "δυτικές νοτιοκεντρικές",
-            "νοτιοκεντρικά δυτικά"
+            "western",
+            "καουμπόικες",
+            "καουμπόικα",
+            "καουμπόικη",
+            "γουέστερν ταινίες"
+          ],
+          "count": 32
+        }
+      ]
+    },
+    {
+      "id": "pb-young-movies-men",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Standard",
+      "question": "Τι είδους ταινίες αρέσουν περισσότερο στους άντρες;",
+      "population": "Νέοι άντρες 15–30 ετών, Σλοβακία 2013",
+      "date": "2016-12-06",
+      "sampleSize": 396,
+      "onePerPerson": false,
+      "measure": "Βαθμός 4 ή 5 στα 5",
+      "verified": true,
+      "evidence": "responses.csv · 11 επιλογές · Gender=male · 4 ή 5 · στήλες Comedy, Animated, Fantasy/Fairy tales, Documentary, Action, Romantic, Thriller, War, Sci-fi, Horror, Western",
+      "source": "Young People Survey",
+      "author": "Miroslav Sabo",
+      "topic": "young-movies",
+      "repeatKey": "pb-young-movies-men",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Κωμωδίες",
+          "aliases": [
+            "κωμωδία",
+            "κωμική",
+            "κωμικές",
+            "κομεντί"
+          ],
+          "count": 351
+        },
+        {
+          "label": "Δράσης",
+          "aliases": [
+            "δράση",
+            "περιπέτεια",
+            "περιπέτειες",
+            "περιπέτειας",
+            "action",
+            "ταινίες δράσης"
+          ],
+          "count": 312
+        },
+        {
+          "label": "Ντοκιμαντέρ",
+          "aliases": [
+            "ντοκυμαντέρ",
+            "documentary",
+            "ντοκουμέντα"
+          ],
+          "count": 252
+        },
+        {
+          "label": "Πολεμικές",
+          "aliases": [
+            "πολεμική",
+            "πόλεμος",
+            "πολεμικά",
+            "πολέμου"
+          ],
+          "count": 249
+        },
+        {
+          "label": "Θρίλερ",
+          "aliases": [
+            "thriller",
+            "αγωνίας",
+            "μυστηρίου",
+            "ψυχολογικό θρίλερ"
+          ],
+          "count": 244
+        },
+        {
+          "label": "Επιστημονικής φαντασίας",
+          "aliases": [
+            "επιστημονική φαντασία",
+            "sci-fi",
+            "sci fi",
+            "σάι φάι"
+          ],
+          "count": 222
+        },
+        {
+          "label": "Κινούμενα σχέδια",
+          "aliases": [
+            "animation",
+            "άνιμεϊσον",
+            "καρτούν",
+            "κινούμενο σχέδιο",
+            "παιδικά",
+            "παιδικές"
+          ],
+          "count": 212
+        },
+        {
+          "label": "Παραμύθια και φαντασία",
+          "aliases": [
+            "παραμύθια",
+            "φαντασία",
+            "φαντασίας",
+            "παραμύθι",
+            "ταινίες φαντασίας",
+            "φάνταζι",
+            "fantasy"
+          ],
+          "count": 182
+        },
+        {
+          "label": "Τρόμου",
+          "aliases": [
+            "τρόμος",
+            "horror",
+            "ταινίες τρόμου",
+            "χόρορ"
+          ],
+          "count": 158
+        },
+        {
+          "label": "Ρομαντικές",
+          "aliases": [
+            "ρομαντική",
+            "αισθηματικές",
+            "αισθηματική",
+            "ρομάντζα",
+            "ρομάντζο",
+            "ρομάντσα",
+            "ερωτικές",
+            "αισθηματικά"
+          ],
+          "count": 108
+        },
+        {
+          "label": "Γουέστερν",
+          "aliases": [
+            "western",
+            "καουμπόικες",
+            "καουμπόικα",
+            "καουμπόικη",
+            "γουέστερν ταινίες"
           ],
           "count": 91
+        }
+      ]
+    },
+    {
+      "id": "pb-young-movies-no-women",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Casual",
+      "question": "Τι είδους ταινίες δεν αρέσουν στις γυναίκες;",
+      "population": "Νέες γυναίκες 15–30 ετών, Σλοβακία 2013",
+      "date": "2016-12-06",
+      "sampleSize": 579,
+      "onePerPerson": false,
+      "measure": "Βαθμός 1 ή 2 στα 5",
+      "verified": true,
+      "evidence": "responses.csv · 11 επιλογές · Gender=female · 1 ή 2 · στήλες Comedy, Animated, Fantasy/Fairy tales, Documentary, Action, Romantic, Thriller, War, Sci-fi, Horror, Western",
+      "source": "Young People Survey",
+      "author": "Miroslav Sabo",
+      "topic": "young-movies-no",
+      "repeatKey": "pb-young-movies-no-women",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Γουέστερν",
+          "aliases": [
+            "western",
+            "καουμπόικες",
+            "καουμπόικα",
+            "καουμπόικη",
+            "γουέστερν ταινίες"
+          ],
+          "count": 464
         },
         {
-          "label": "Δυτικές Βορειοκεντρικές Πολιτείες",
+          "label": "Τρόμου",
+          "aliases": [
+            "τρόμος",
+            "horror",
+            "ταινίες τρόμου",
+            "χόρορ"
+          ],
+          "count": 296
+        },
+        {
+          "label": "Πολεμικές",
+          "aliases": [
+            "πολεμική",
+            "πόλεμος",
+            "πολεμικά",
+            "πολέμου"
+          ],
+          "count": 271
+        },
+        {
+          "label": "Επιστημονικής φαντασίας",
+          "aliases": [
+            "επιστημονική φαντασία",
+            "sci-fi",
+            "sci fi",
+            "σάι φάι"
+          ],
+          "count": 267
+        },
+        {
+          "label": "Δράσης",
+          "aliases": [
+            "δράση",
+            "περιπέτεια",
+            "περιπέτειες",
+            "περιπέτειας",
+            "action",
+            "ταινίες δράσης"
+          ],
+          "count": 196
+        },
+        {
+          "label": "Θρίλερ",
+          "aliases": [
+            "thriller",
+            "αγωνίας",
+            "μυστηρίου",
+            "ψυχολογικό θρίλερ"
+          ],
+          "count": 185
+        },
+        {
+          "label": "Ντοκιμαντέρ",
+          "aliases": [
+            "ντοκυμαντέρ",
+            "documentary",
+            "ντοκουμέντα"
+          ],
+          "count": 117
+        },
+        {
+          "label": "Κινούμενα σχέδια",
+          "aliases": [
+            "animation",
+            "άνιμεϊσον",
+            "καρτούν",
+            "κινούμενο σχέδιο",
+            "παιδικά",
+            "παιδικές"
+          ],
+          "count": 79
+        },
+        {
+          "label": "Ρομαντικές",
+          "aliases": [
+            "ρομαντική",
+            "αισθηματικές",
+            "αισθηματική",
+            "ρομάντζα",
+            "ρομάντζο",
+            "ρομάντσα",
+            "ερωτικές",
+            "αισθηματικά"
+          ],
+          "count": 64
+        },
+        {
+          "label": "Παραμύθια και φαντασία",
+          "aliases": [
+            "παραμύθια",
+            "φαντασία",
+            "φαντασίας",
+            "παραμύθι",
+            "ταινίες φαντασίας",
+            "φάνταζι",
+            "fantasy"
+          ],
+          "count": 61
+        },
+        {
+          "label": "Κωμωδίες",
+          "aliases": [
+            "κωμωδία",
+            "κωμική",
+            "κωμικές",
+            "κομεντί"
+          ],
+          "count": 15
+        }
+      ]
+    },
+    {
+      "id": "pb-young-movies-no-men",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Casual",
+      "question": "Τι είδους ταινίες δεν αρέσουν στους άντρες;",
+      "population": "Νέοι άντρες 15–30 ετών, Σλοβακία 2013",
+      "date": "2016-12-06",
+      "sampleSize": 396,
+      "onePerPerson": false,
+      "measure": "Βαθμός 1 ή 2 στα 5",
+      "verified": true,
+      "evidence": "responses.csv · 11 επιλογές · Gender=male · 1 ή 2 · στήλες Comedy, Animated, Fantasy/Fairy tales, Documentary, Action, Romantic, Thriller, War, Sci-fi, Horror, Western",
+      "source": "Young People Survey",
+      "author": "Miroslav Sabo",
+      "topic": "young-movies-no",
+      "repeatKey": "pb-young-movies-no-men",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Γουέστερν",
+          "aliases": [
+            "western",
+            "καουμπόικες",
+            "καουμπόικα",
+            "καουμπόικη",
+            "γουέστερν ταινίες"
+          ],
+          "count": 198
+        },
+        {
+          "label": "Ρομαντικές",
+          "aliases": [
+            "ρομαντική",
+            "αισθηματικές",
+            "αισθηματική",
+            "ρομάντζα",
+            "ρομάντζο",
+            "ρομάντσα",
+            "ερωτικές",
+            "αισθηματικά"
+          ],
+          "count": 149
+        },
+        {
+          "label": "Τρόμου",
+          "aliases": [
+            "τρόμος",
+            "horror",
+            "ταινίες τρόμου",
+            "χόρορ"
+          ],
+          "count": 146
+        },
+        {
+          "label": "Παραμύθια και φαντασία",
+          "aliases": [
+            "παραμύθια",
+            "φαντασία",
+            "φαντασίας",
+            "παραμύθι",
+            "ταινίες φαντασίας",
+            "φάνταζι",
+            "fantasy"
+          ],
+          "count": 97
+        },
+        {
+          "label": "Κινούμενα σχέδια",
+          "aliases": [
+            "animation",
+            "άνιμεϊσον",
+            "καρτούν",
+            "κινούμενο σχέδιο",
+            "παιδικά",
+            "παιδικές"
+          ],
+          "count": 93
+        },
+        {
+          "label": "Επιστημονικής φαντασίας",
+          "aliases": [
+            "επιστημονική φαντασία",
+            "sci-fi",
+            "sci fi",
+            "σάι φάι"
+          ],
+          "count": 72
+        },
+        {
+          "label": "Θρίλερ",
+          "aliases": [
+            "thriller",
+            "αγωνίας",
+            "μυστηρίου",
+            "ψυχολογικό θρίλερ"
+          ],
+          "count": 62
+        },
+        {
+          "label": "Πολεμικές",
+          "aliases": [
+            "πολεμική",
+            "πόλεμος",
+            "πολεμικά",
+            "πολέμου"
+          ],
+          "count": 59
+        },
+        {
+          "label": "Ντοκιμαντέρ",
+          "aliases": [
+            "ντοκυμαντέρ",
+            "documentary",
+            "ντοκουμέντα"
+          ],
+          "count": 45
+        },
+        {
+          "label": "Δράσης",
+          "aliases": [
+            "δράση",
+            "περιπέτεια",
+            "περιπέτειες",
+            "περιπέτειας",
+            "action",
+            "ταινίες δράσης"
+          ],
+          "count": 28
+        },
+        {
+          "label": "Κωμωδίες",
+          "aliases": [
+            "κωμωδία",
+            "κωμική",
+            "κωμικές",
+            "κομεντί"
+          ],
+          "count": 11
+        }
+      ]
+    },
+    {
+      "id": "pb-young-fears-women",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Casual",
+      "question": "Τι φοβούνται περισσότερο οι γυναίκες;",
+      "population": "Νέες γυναίκες 15–30 ετών, Σλοβακία 2013",
+      "date": "2016-12-06",
+      "sampleSize": 583,
+      "onePerPerson": false,
+      "measure": "Βαθμός 4 ή 5 στα 5",
+      "verified": true,
+      "evidence": "responses.csv · 10 επιλογές · Gender=female · 4 ή 5 · στήλες Snakes, Dangerous dogs, Spiders, Fear of public speaking, Heights, Ageing, Rats, Darkness, Flying, Storm",
+      "source": "Young People Survey",
+      "author": "Miroslav Sabo",
+      "topic": "young-fears",
+      "repeatKey": "pb-young-fears-women",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Φίδια",
+          "aliases": [
+            "φίδι"
+          ],
+          "count": 296
+        },
+        {
+          "label": "Αράχνες",
+          "aliases": [
+            "αράχνη",
+            "έντομα και αράχνες"
+          ],
+          "count": 276
+        },
+        {
+          "label": "Επικίνδυνα σκυλιά",
+          "aliases": [
+            "σκυλιά",
+            "σκύλοι",
+            "σκύλους",
+            "σκύλος",
+            "επικίνδυνοι σκύλοι",
+            "άγρια σκυλιά",
+            "σκυλί"
+          ],
+          "count": 271
+        },
+        {
+          "label": "Ποντίκια και αρουραίοι",
+          "aliases": [
+            "ποντίκια",
+            "ποντίκι",
+            "αρουραίοι",
+            "αρουραίους",
+            "τρωκτικά",
+            "ποντικοί",
+            "ποντικούς"
+          ],
+          "count": 190
+        },
+        {
+          "label": "Ομιλία μπροστά σε κόσμο",
+          "aliases": [
+            "ομιλία σε κοινό",
+            "να μιλάνε μπροστά σε κόσμο",
+            "να μιλούν δημόσια",
+            "δημόσια ομιλία",
+            "να μιλήσουν μπροστά σε κόσμο",
+            "να μιλάω μπροστά σε κόσμο",
+            "το κοινό",
+            "παρουσίαση",
+            "έκθεση σε κοινό",
+            "ομιλία"
+          ],
+          "count": 189
+        },
+        {
+          "label": "Γηρατειά",
+          "aliases": [
+            "γεράματα",
+            "γήρας",
+            "να γεράσουν",
+            "να μεγαλώσουν",
+            "ηλικία"
+          ],
+          "count": 177
+        },
+        {
+          "label": "Ύψη",
+          "aliases": [
+            "ύψος",
+            "υψοφοβία",
+            "τα ψηλά"
+          ],
+          "count": 154
+        },
+        {
+          "label": "Σκοτάδι",
+          "aliases": [
+            "σκοτεινά",
+            "νύχτα"
+          ],
+          "count": 151
+        },
+        {
+          "label": "Βροντές και αστραπές",
+          "aliases": [
+            "καταιγίδα",
+            "καταιγίδες",
+            "βροντές",
+            "αστραπές",
+            "κεραυνοί",
+            "κεραυνούς",
+            "κεραυνός",
+            "μπουμπουνητά"
+          ],
+          "count": 99
+        },
+        {
+          "label": "Πτήσεις",
+          "aliases": [
+            "αεροπλάνα",
+            "αεροπλάνο",
+            "πτήση",
+            "να πετάνε",
+            "να πετάξουν",
+            "αεροπορικά ταξίδια",
+            "πέταγμα"
+          ],
+          "count": 83
+        }
+      ]
+    },
+    {
+      "id": "pb-young-fears-men",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Casual",
+      "question": "Τι φοβούνται περισσότερο οι άντρες;",
+      "population": "Νέοι άντρες 15–30 ετών, Σλοβακία 2013",
+      "date": "2016-12-06",
+      "sampleSize": 401,
+      "onePerPerson": false,
+      "measure": "Βαθμός 4 ή 5 στα 5",
+      "verified": true,
+      "evidence": "responses.csv · 10 επιλογές · Gender=male · 4 ή 5 · στήλες Snakes, Dangerous dogs, Spiders, Fear of public speaking, Heights, Ageing, Rats, Darkness, Flying, Storm",
+      "source": "Young People Survey",
+      "author": "Miroslav Sabo",
+      "topic": "young-fears",
+      "repeatKey": "pb-young-fears-men",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Φίδια",
+          "aliases": [
+            "φίδι"
+          ],
+          "count": 114
+        },
+        {
+          "label": "Επικίνδυνα σκυλιά",
+          "aliases": [
+            "σκυλιά",
+            "σκύλοι",
+            "σκύλους",
+            "σκύλος",
+            "επικίνδυνοι σκύλοι",
+            "άγρια σκυλιά",
+            "σκυλί"
+          ],
+          "count": 108
+        },
+        {
+          "label": "Ύψη",
+          "aliases": [
+            "ύψος",
+            "υψοφοβία",
+            "τα ψηλά"
+          ],
+          "count": 105
+        },
+        {
+          "label": "Ομιλία μπροστά σε κόσμο",
+          "aliases": [
+            "ομιλία σε κοινό",
+            "να μιλάνε μπροστά σε κόσμο",
+            "να μιλούν δημόσια",
+            "δημόσια ομιλία",
+            "να μιλήσουν μπροστά σε κόσμο",
+            "να μιλάω μπροστά σε κόσμο",
+            "το κοινό",
+            "παρουσίαση",
+            "έκθεση σε κοινό",
+            "ομιλία"
+          ],
+          "count": 94
+        },
+        {
+          "label": "Γηρατειά",
+          "aliases": [
+            "γεράματα",
+            "γήρας",
+            "να γεράσουν",
+            "να μεγαλώσουν",
+            "ηλικία"
+          ],
+          "count": 77
+        },
+        {
+          "label": "Αράχνες",
+          "aliases": [
+            "αράχνη",
+            "έντομα και αράχνες"
+          ],
+          "count": 76
+        },
+        {
+          "label": "Ποντίκια και αρουραίοι",
+          "aliases": [
+            "ποντίκια",
+            "ποντίκι",
+            "αρουραίοι",
+            "αρουραίους",
+            "τρωκτικά",
+            "ποντικοί",
+            "ποντικούς"
+          ],
+          "count": 52
+        },
+        {
+          "label": "Πτήσεις",
+          "aliases": [
+            "αεροπλάνα",
+            "αεροπλάνο",
+            "πτήση",
+            "να πετάνε",
+            "να πετάξουν",
+            "αεροπορικά ταξίδια",
+            "πέταγμα"
+          ],
+          "count": 39
+        },
+        {
+          "label": "Σκοτάδι",
+          "aliases": [
+            "σκοτεινά",
+            "νύχτα"
+          ],
+          "count": 26
+        },
+        {
+          "label": "Βροντές και αστραπές",
+          "aliases": [
+            "καταιγίδα",
+            "καταιγίδες",
+            "βροντές",
+            "αστραπές",
+            "κεραυνοί",
+            "κεραυνούς",
+            "κεραυνός",
+            "μπουμπουνητά"
+          ],
+          "count": 19
+        }
+      ]
+    },
+    {
+      "id": "pb-young-fears-no-women",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Casual",
+      "question": "Ποιος συνηθισμένος φόβος δεν αγγίζει τις γυναίκες;",
+      "population": "Νέες γυναίκες 15–30 ετών, Σλοβακία 2013",
+      "date": "2016-12-06",
+      "sampleSize": 583,
+      "onePerPerson": false,
+      "measure": "Βαθμός 1 ή 2 στα 5",
+      "verified": true,
+      "evidence": "responses.csv · 10 επιλογές · Gender=female · 1 ή 2 · στήλες Snakes, Dangerous dogs, Spiders, Fear of public speaking, Heights, Ageing, Rats, Darkness, Flying, Storm",
+      "source": "Young People Survey",
+      "author": "Miroslav Sabo",
+      "topic": "young-fears-no",
+      "repeatKey": "pb-young-fears-no-women",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Βροντές και αστραπές",
+          "aliases": [
+            "καταιγίδα",
+            "καταιγίδες",
+            "βροντές",
+            "αστραπές",
+            "κεραυνοί",
+            "κεραυνούς",
+            "κεραυνός",
+            "μπουμπουνητά"
+          ],
+          "count": 377
+        },
+        {
+          "label": "Πτήσεις",
+          "aliases": [
+            "αεροπλάνα",
+            "αεροπλάνο",
+            "πτήση",
+            "να πετάνε",
+            "να πετάξουν",
+            "αεροπορικά ταξίδια",
+            "πέταγμα"
+          ],
+          "count": 370
+        },
+        {
+          "label": "Σκοτάδι",
+          "aliases": [
+            "σκοτεινά",
+            "νύχτα"
+          ],
+          "count": 312
+        },
+        {
+          "label": "Ύψη",
+          "aliases": [
+            "ύψος",
+            "υψοφοβία",
+            "τα ψηλά"
+          ],
+          "count": 289
+        },
+        {
+          "label": "Ποντίκια και αρουραίοι",
+          "aliases": [
+            "ποντίκια",
+            "ποντίκι",
+            "αρουραίοι",
+            "αρουραίους",
+            "τρωκτικά",
+            "ποντικοί",
+            "ποντικούς"
+          ],
+          "count": 275
+        },
+        {
+          "label": "Γηρατειά",
+          "aliases": [
+            "γεράματα",
+            "γήρας",
+            "να γεράσουν",
+            "να μεγαλώσουν",
+            "ηλικία"
+          ],
+          "count": 256
+        },
+        {
+          "label": "Αράχνες",
+          "aliases": [
+            "αράχνη",
+            "έντομα και αράχνες"
+          ],
+          "count": 217
+        },
+        {
+          "label": "Ομιλία μπροστά σε κόσμο",
+          "aliases": [
+            "ομιλία σε κοινό",
+            "να μιλάνε μπροστά σε κόσμο",
+            "να μιλούν δημόσια",
+            "δημόσια ομιλία",
+            "να μιλήσουν μπροστά σε κόσμο",
+            "να μιλάω μπροστά σε κόσμο",
+            "το κοινό",
+            "παρουσίαση",
+            "έκθεση σε κοινό",
+            "ομιλία"
+          ],
+          "count": 216
+        },
+        {
+          "label": "Φίδια",
+          "aliases": [
+            "φίδι"
+          ],
+          "count": 189
+        },
+        {
+          "label": "Επικίνδυνα σκυλιά",
+          "aliases": [
+            "σκυλιά",
+            "σκύλοι",
+            "σκύλους",
+            "σκύλος",
+            "επικίνδυνοι σκύλοι",
+            "άγρια σκυλιά",
+            "σκυλί"
+          ],
+          "count": 182
+        }
+      ]
+    },
+    {
+      "id": "pb-young-fears-no-men",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Standard",
+      "question": "Ποιος συνηθισμένος φόβος δεν αγγίζει τους άντρες;",
+      "population": "Νέοι άντρες 15–30 ετών, Σλοβακία 2013",
+      "date": "2016-12-06",
+      "sampleSize": 401,
+      "onePerPerson": false,
+      "measure": "Βαθμός 1 ή 2 στα 5",
+      "verified": true,
+      "evidence": "responses.csv · 10 επιλογές · Gender=male · 1 ή 2 · στήλες Snakes, Dangerous dogs, Spiders, Fear of public speaking, Heights, Ageing, Rats, Darkness, Flying, Storm",
+      "source": "Young People Survey",
+      "author": "Miroslav Sabo",
+      "topic": "young-fears-no",
+      "repeatKey": "pb-young-fears-no-men",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Βροντές και αστραπές",
+          "aliases": [
+            "καταιγίδα",
+            "καταιγίδες",
+            "βροντές",
+            "αστραπές",
+            "κεραυνοί",
+            "κεραυνούς",
+            "κεραυνός",
+            "μπουμπουνητά"
+          ],
+          "count": 342
+        },
+        {
+          "label": "Σκοτάδι",
+          "aliases": [
+            "σκοτεινά",
+            "νύχτα"
+          ],
+          "count": 334
+        },
+        {
+          "label": "Πτήσεις",
+          "aliases": [
+            "αεροπλάνα",
+            "αεροπλάνο",
+            "πτήση",
+            "να πετάνε",
+            "να πετάξουν",
+            "αεροπορικά ταξίδια",
+            "πέταγμα"
+          ],
+          "count": 292
+        },
+        {
+          "label": "Ποντίκια και αρουραίοι",
+          "aliases": [
+            "ποντίκια",
+            "ποντίκι",
+            "αρουραίοι",
+            "αρουραίους",
+            "τρωκτικά",
+            "ποντικοί",
+            "ποντικούς"
+          ],
+          "count": 287
+        },
+        {
+          "label": "Αράχνες",
+          "aliases": [
+            "αράχνη",
+            "έντομα και αράχνες"
+          ],
+          "count": 261
+        },
+        {
+          "label": "Γηρατειά",
+          "aliases": [
+            "γεράματα",
+            "γήρας",
+            "να γεράσουν",
+            "να μεγαλώσουν",
+            "ηλικία"
+          ],
+          "count": 241
+        },
+        {
+          "label": "Ύψη",
+          "aliases": [
+            "ύψος",
+            "υψοφοβία",
+            "τα ψηλά"
+          ],
+          "count": 211
+        },
+        {
+          "label": "Φίδια",
+          "aliases": [
+            "φίδι"
+          ],
+          "count": 198
+        },
+        {
+          "label": "Ομιλία μπροστά σε κόσμο",
+          "aliases": [
+            "ομιλία σε κοινό",
+            "να μιλάνε μπροστά σε κόσμο",
+            "να μιλούν δημόσια",
+            "δημόσια ομιλία",
+            "να μιλήσουν μπροστά σε κόσμο",
+            "να μιλάω μπροστά σε κόσμο",
+            "το κοινό",
+            "παρουσίαση",
+            "έκθεση σε κοινό",
+            "ομιλία"
+          ],
+          "count": 184
+        },
+        {
+          "label": "Επικίνδυνα σκυλιά",
+          "aliases": [
+            "σκυλιά",
+            "σκύλοι",
+            "σκύλους",
+            "σκύλος",
+            "επικίνδυνοι σκύλοι",
+            "άγρια σκυλιά",
+            "σκυλί"
+          ],
+          "count": 180
+        }
+      ]
+    },
+    {
+      "id": "pb-young-subjects-women",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Standard",
+      "question": "Ποιο μάθημα ή επιστήμη ενδιαφέρει περισσότερο τις γυναίκες;",
+      "population": "Νέες γυναίκες 15–30 ετών, Σλοβακία 2013",
+      "date": "2016-12-06",
+      "sampleSize": 565,
+      "onePerPerson": false,
+      "measure": "Βαθμός 4 ή 5 στα 5",
+      "verified": true,
+      "evidence": "responses.csv · 13 επιλογές · Gender=female · 4 ή 5 · στήλες Foreign languages, History, PC, Psychology, Geography, Biology, Economy Management, Politics, Medicine, Mathematics, Chemistry, Law, Physics",
+      "source": "Young People Survey",
+      "author": "Miroslav Sabo",
+      "topic": "young-subjects",
+      "repeatKey": "pb-young-subjects-women",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Ξένες γλώσσες",
+          "aliases": [
+            "γλώσσες",
+            "αγγλικά",
+            "ξένη γλώσσα"
+          ],
+          "count": 391
+        },
+        {
+          "label": "Ψυχολογία",
           "aliases": [],
-          "count": 74
+          "count": 261
         },
         {
-          "label": "Ανατολικές Νοτιοκεντρικές Πολιτείες",
+          "label": "Ιστορία",
+          "aliases": [
+            "ιστορικά"
+          ],
+          "count": 209
+        },
+        {
+          "label": "Γεωγραφία",
           "aliases": [],
-          "count": 60
+          "count": 199
         },
         {
-          "label": "Νέα Αγγλία",
+          "label": "Βιολογία",
           "aliases": [],
-          "count": 58
+          "count": 190
         },
         {
-          "label": "Ορεινές Πολιτείες",
+          "label": "Οικονομικά και διοίκηση",
+          "aliases": [
+            "οικονομικά",
+            "οικονομία",
+            "διοίκηση επιχειρήσεων",
+            "διοίκηση",
+            "μάνατζμεντ"
+          ],
+          "count": 152
+        },
+        {
+          "label": "Ιατρική",
+          "aliases": [],
+          "count": 152
+        },
+        {
+          "label": "Υπολογιστές",
+          "aliases": [
+            "πληροφορική",
+            "κομπιούτερ",
+            "υπολογιστής",
+            "προγραμματισμός"
+          ],
+          "count": 138
+        },
+        {
+          "label": "Χημεία",
+          "aliases": [],
+          "count": 124
+        },
+        {
+          "label": "Πολιτική",
+          "aliases": [
+            "πολιτικές επιστήμες",
+            "πολιτικά"
+          ],
+          "count": 108
+        },
+        {
+          "label": "Νομικά",
+          "aliases": [
+            "νομική",
+            "δίκαιο"
+          ],
+          "count": 96
+        },
+        {
+          "label": "Μαθηματικά",
+          "aliases": [
+            "άλγεβρα",
+            "γεωμετρία"
+          ],
+          "count": 93
+        },
+        {
+          "label": "Φυσική",
           "aliases": [],
           "count": 47
         }
       ]
     },
     {
-      "id": "pb-survey-travel",
+      "id": "pb-young-subjects-men",
       "game": "Popular Answer",
       "category": "Everyday Life",
       "origin": "International",
       "period": "2010s",
-      "profile": "Casual",
-      "question": "Πόσο συχνά δήλωσαν ότι ταξιδεύουν αεροπορικώς; Πες μια συχνότητα.",
-      "population": "Όσοι απάντησαν στο συγκεκριμένο ερώτημα της έρευνας για τις πτήσεις",
-      "date": "2014-09-05",
-      "sampleSize": 1040,
-      "onePerPerson": true,
+      "profile": "Standard",
+      "question": "Ποιο μάθημα ή επιστήμη ενδιαφέρει περισσότερο τους άντρες;",
+      "population": "Νέοι άντρες 15–30 ετών, Σλοβακία 2013",
+      "date": "2016-12-06",
+      "sampleSize": 383,
+      "onePerPerson": false,
+      "measure": "Βαθμός 4 ή 5 στα 5",
       "verified": true,
-      "evidence": "flying-etiquette.csv · 2 · Πρώτη δημοσίευση στο αποθετήριο 2014-09-05",
-      "source": "Flying Etiquette Survey",
-      "repeatKey": "pb-survey-travel",
+      "evidence": "responses.csv · 13 επιλογές · Gender=male · 4 ή 5 · στήλες Foreign languages, History, PC, Psychology, Geography, Biology, Economy Management, Politics, Medicine, Mathematics, Chemistry, Law, Physics",
+      "source": "Young People Survey",
+      "author": "Miroslav Sabo",
+      "topic": "young-subjects",
+      "repeatKey": "pb-young-subjects-men",
       "status": "draft",
       "version": 2,
       "rows": [
         {
-          "label": "Μία φορά τον χρόνο ή λιγότερο",
+          "label": "Υπολογιστές",
           "aliases": [
-            "κάθε χρόνο",
-            "μια φορά τον χρόνο",
-            "μια φορά το χρόνο",
-            "σπάνια",
-            "ετησίως",
-            "μια φορά τον χρόνο ή λιγότερο συχνά",
-            "μια φορά το έτος"
+            "πληροφορική",
+            "κομπιούτερ",
+            "υπολογιστής",
+            "προγραμματισμός"
           ],
-          "count": 633
+          "count": 252
         },
         {
-          "label": "Μία φορά τον μήνα ή λιγότερο",
+          "label": "Ξένες γλώσσες",
           "aliases": [
-            "κάθε μήνα",
-            "μία φορά τον μήνα",
-            "μια φορά το μήνα",
-            "μηνιαία"
+            "γλώσσες",
+            "αγγλικά",
+            "ξένη γλώσσα"
           ],
-          "count": 205
+          "count": 202
         },
         {
-          "label": "Ποτέ",
+          "label": "Ιστορία",
+          "aliases": [
+            "ιστορικά"
+          ],
+          "count": 183
+        },
+        {
+          "label": "Γεωγραφία",
           "aliases": [],
-          "count": 166
+          "count": 164
         },
         {
-          "label": "Μερικές φορές τον μήνα",
+          "label": "Πολιτική",
           "aliases": [
-            "λίγες φορές τον μήνα",
-            "αρκετές φορές τον μήνα",
-            "μερικές φορές το μήνα"
-          ],
-          "count": 29
-        },
-        {
-          "label": "Μερικές φορές την εβδομάδα",
-          "aliases": [
-            "λίγες φορές την εβδομάδα",
-            "αρκετές φορές την εβδομάδα",
-            "μερικές φορές τη βδομάδα"
-          ],
-          "count": 4
-        },
-        {
-          "label": "Κάθε μέρα",
-          "aliases": [],
-          "count": 3
-        }
-      ]
-    },
-    {
-      "id": "pb-survey-arm",
-      "game": "Popular Answer",
-      "category": "Everyday Life",
-      "origin": "International",
-      "period": "2010s",
-      "profile": "Casual",
-      "question": "Σε δύο διπλανά καθίσματα αεροπλάνου, ποιος δικαιούται το μεσαίο μπράτσο; Πες μία επιλογή της έρευνας.",
-      "population": "Όσοι απάντησαν στο συγκεκριμένο ερώτημα της έρευνας για τις πτήσεις",
-      "date": "2014-09-05",
-      "sampleSize": 856,
-      "onePerPerson": true,
-      "verified": true,
-      "evidence": "flying-etiquette.csv · 7 · Πρώτη δημοσίευση στο αποθετήριο 2014-09-05",
-      "source": "Flying Etiquette Survey",
-      "repeatKey": "pb-survey-arm",
-      "status": "draft",
-      "version": 2,
-      "rows": [
-        {
-          "label": "Και οι δύο",
-          "aliases": [
-            "μοιρασμένο",
-            "να το μοιράζονται",
-            "και οι δυο μαζί",
-            "και οι δύο επιβάτες",
-            "μοιρασιά"
-          ],
-          "count": 583
-        },
-        {
-          "label": "Όποιος προλάβει πρώτος",
-          "aliases": [
-            "όποιος προλάβει",
-            "ο πρώτος",
-            "όποιος το πιάσει πρώτος",
-            "όποιος βάλει πρώτος το χέρι"
+            "πολιτικές επιστήμες",
+            "πολιτικά"
           ],
           "count": 132
         },
         {
-          "label": "Ο επιβάτης στον διάδρομο",
-          "aliases": [
-            "διάδρομος",
-            "ο διάδρομος",
-            "αυτός στον διάδρομο",
-            "επιβάτης στον διάδρομο"
-          ],
-          "count": 63
+          "label": "Ψυχολογία",
+          "aliases": [],
+          "count": 121
         },
         {
-          "label": "Ο επιβάτης στο παράθυρο",
+          "label": "Οικονομικά και διοίκηση",
           "aliases": [
-            "παράθυρο",
-            "το παράθυρο",
-            "αυτός στο παράθυρο"
+            "οικονομικά",
+            "οικονομία",
+            "διοίκηση επιχειρήσεων",
+            "διοίκηση",
+            "μάνατζμεντ"
           ],
-          "count": 41
+          "count": 114
         },
         {
-          "label": "Άλλο",
+          "label": "Μαθηματικά",
           "aliases": [
-            "άλλη απάντηση",
-            "κάτι άλλο"
+            "άλγεβρα",
+            "γεωμετρία"
           ],
-          "count": 37
+          "count": 111
+        },
+        {
+          "label": "Φυσική",
+          "aliases": [],
+          "count": 100
+        },
+        {
+          "label": "Βιολογία",
+          "aliases": [],
+          "count": 79
+        },
+        {
+          "label": "Νομικά",
+          "aliases": [
+            "νομική",
+            "δίκαιο"
+          ],
+          "count": 72
+        },
+        {
+          "label": "Ιατρική",
+          "aliases": [],
+          "count": 66
+        },
+        {
+          "label": "Χημεία",
+          "aliases": [],
+          "count": 60
         }
       ]
+    },
+    {
+      "id": "pb-young-subjects-no-women",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Standard",
+      "question": "Ποιο μάθημα ή επιστήμη αφήνει αδιάφορες τις γυναίκες;",
+      "population": "Νέες γυναίκες 15–30 ετών, Σλοβακία 2013",
+      "date": "2016-12-06",
+      "sampleSize": 565,
+      "onePerPerson": false,
+      "measure": "Βαθμός 1 ή 2 στα 5",
+      "verified": true,
+      "evidence": "responses.csv · 13 επιλογές · Gender=female · 1 ή 2 · στήλες Foreign languages, History, PC, Psychology, Geography, Biology, Economy Management, Politics, Medicine, Mathematics, Chemistry, Law, Physics",
+      "source": "Young People Survey",
+      "author": "Miroslav Sabo",
+      "topic": "young-subjects-no",
+      "repeatKey": "pb-young-subjects-no-women",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Φυσική",
+          "aliases": [],
+          "count": 450
+        },
+        {
+          "label": "Χημεία",
+          "aliases": [],
+          "count": 377
+        },
+        {
+          "label": "Νομικά",
+          "aliases": [
+            "νομική",
+            "δίκαιο"
+          ],
+          "count": 362
+        },
+        {
+          "label": "Μαθηματικά",
+          "aliases": [
+            "άλγεβρα",
+            "γεωμετρία"
+          ],
+          "count": 359
+        },
+        {
+          "label": "Πολιτική",
+          "aliases": [
+            "πολιτικές επιστήμες",
+            "πολιτικά"
+          ],
+          "count": 319
+        },
+        {
+          "label": "Οικονομικά και διοίκηση",
+          "aliases": [
+            "οικονομικά",
+            "οικονομία",
+            "διοίκηση επιχειρήσεων",
+            "διοίκηση",
+            "μάνατζμεντ"
+          ],
+          "count": 298
+        },
+        {
+          "label": "Ιατρική",
+          "aliases": [],
+          "count": 283
+        },
+        {
+          "label": "Υπολογιστές",
+          "aliases": [
+            "πληροφορική",
+            "κομπιούτερ",
+            "υπολογιστής",
+            "προγραμματισμός"
+          ],
+          "count": 280
+        },
+        {
+          "label": "Βιολογία",
+          "aliases": [],
+          "count": 261
+        },
+        {
+          "label": "Γεωγραφία",
+          "aliases": [],
+          "count": 206
+        },
+        {
+          "label": "Ιστορία",
+          "aliases": [
+            "ιστορικά"
+          ],
+          "count": 187
+        },
+        {
+          "label": "Ψυχολογία",
+          "aliases": [],
+          "count": 161
+        },
+        {
+          "label": "Ξένες γλώσσες",
+          "aliases": [
+            "γλώσσες",
+            "αγγλικά",
+            "ξένη γλώσσα"
+          ],
+          "count": 57
+        }
+      ]
+    },
+    {
+      "id": "pb-young-subjects-no-men",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Standard",
+      "question": "Ποιο μάθημα ή επιστήμη αφήνει αδιάφορους τους άντρες;",
+      "population": "Νέοι άντρες 15–30 ετών, Σλοβακία 2013",
+      "date": "2016-12-06",
+      "sampleSize": 383,
+      "onePerPerson": false,
+      "measure": "Βαθμός 1 ή 2 στα 5",
+      "verified": true,
+      "evidence": "responses.csv · 13 επιλογές · Gender=male · 1 ή 2 · στήλες Foreign languages, History, PC, Psychology, Geography, Biology, Economy Management, Politics, Medicine, Mathematics, Chemistry, Law, Physics",
+      "source": "Young People Survey",
+      "author": "Miroslav Sabo",
+      "topic": "young-subjects-no",
+      "repeatKey": "pb-young-subjects-no-men",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Χημεία",
+          "aliases": [],
+          "count": 285
+        },
+        {
+          "label": "Νομικά",
+          "aliases": [
+            "νομική",
+            "δίκαιο"
+          ],
+          "count": 241
+        },
+        {
+          "label": "Ιατρική",
+          "aliases": [],
+          "count": 240
+        },
+        {
+          "label": "Βιολογία",
+          "aliases": [],
+          "count": 231
+        },
+        {
+          "label": "Φυσική",
+          "aliases": [],
+          "count": 204
+        },
+        {
+          "label": "Μαθηματικά",
+          "aliases": [
+            "άλγεβρα",
+            "γεωμετρία"
+          ],
+          "count": 188
+        },
+        {
+          "label": "Οικονομικά και διοίκηση",
+          "aliases": [
+            "οικονομικά",
+            "οικονομία",
+            "διοίκηση επιχειρήσεων",
+            "διοίκηση",
+            "μάνατζμεντ"
+          ],
+          "count": 179
+        },
+        {
+          "label": "Ψυχολογία",
+          "aliases": [],
+          "count": 161
+        },
+        {
+          "label": "Πολιτική",
+          "aliases": [
+            "πολιτικές επιστήμες",
+            "πολιτικά"
+          ],
+          "count": 161
+        },
+        {
+          "label": "Γεωγραφία",
+          "aliases": [],
+          "count": 117
+        },
+        {
+          "label": "Ιστορία",
+          "aliases": [
+            "ιστορικά"
+          ],
+          "count": 105
+        },
+        {
+          "label": "Ξένες γλώσσες",
+          "aliases": [
+            "γλώσσες",
+            "αγγλικά",
+            "ξένη γλώσσα"
+          ],
+          "count": 77
+        },
+        {
+          "label": "Υπολογιστές",
+          "aliases": [
+            "πληροφορική",
+            "κομπιούτερ",
+            "υπολογιστής",
+            "προγραμματισμός"
+          ],
+          "count": 45
+        }
+      ]
+    },
+    {
+      "id": "pb-young-free-women",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Standard",
+      "question": "Τι αρέσει στις γυναίκες στον ελεύθερο χρόνο τους;",
+      "population": "Νέες γυναίκες 15–30 ετών, Σλοβακία 2013",
+      "date": "2016-12-06",
+      "sampleSize": 549,
+      "onePerPerson": false,
+      "measure": "Βαθμός 4 ή 5 στα 5",
+      "verified": true,
+      "evidence": "responses.csv · 14 επιλογές · Gender=female · 4 ή 5 · στήλες Fun with friends, Internet, Passive sport ή Active sport, Countryside, outdoors, Pets, Shopping, Theatre, Adrenaline sports, Cars, Musical instruments, Art exhibitions, Dancing, Celebrities, Gardening",
+      "source": "Young People Survey",
+      "author": "Miroslav Sabo",
+      "topic": "young-free",
+      "repeatKey": "pb-young-free-women",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Παρέα με φίλους",
+          "aliases": [
+            "φίλοι",
+            "φίλους",
+            "παρέα",
+            "παρέες",
+            "να βγαίνουν",
+            "έξοδος",
+            "έξοδοι",
+            "έξοδος με φίλους",
+            "βόλτα με φίλους",
+            "καφές με φίλους",
+            "να βγαίνουν με φίλους",
+            "συναντήσεις με φίλους"
+          ],
+          "count": 496
+        },
+        {
+          "label": "Ίντερνετ",
+          "aliases": [
+            "internet",
+            "διαδίκτυο",
+            "σερφάρισμα",
+            "σόσιαλ μίντια",
+            "κοινωνικά δίκτυα"
+          ],
+          "count": 386
+        },
+        {
+          "label": "Αθλητισμός",
+          "aliases": [
+            "σπορ",
+            "γυμναστική",
+            "γυμναστήριο",
+            "άθληση",
+            "αθλήματα",
+            "αθλητικά",
+            "ποδόσφαιρο",
+            "τρέξιμο"
+          ],
+          "count": 366
+        },
+        {
+          "label": "Βόλτες στη φύση",
+          "aliases": [
+            "φύση",
+            "εξοχή",
+            "εκδρομές",
+            "εκδρομή",
+            "πεζοπορία",
+            "βόλτα στη φύση",
+            "βουνό"
+          ],
+          "count": 354
+        },
+        {
+          "label": "Ψώνια",
+          "aliases": [
+            "shopping",
+            "αγορές",
+            "μαγαζιά",
+            "βόλτα στα μαγαζιά"
+          ],
+          "count": 325
+        },
+        {
+          "label": "Κατοικίδια",
+          "aliases": [
+            "ζώα",
+            "κατοικίδιο",
+            "σκύλος",
+            "σκυλιά",
+            "γάτες",
+            "ζωάκια"
+          ],
+          "count": 315
+        },
+        {
+          "label": "Θέατρο",
+          "aliases": [
+            "θέατρα",
+            "θεατρικές παραστάσεις"
+          ],
+          "count": 259
+        },
+        {
+          "label": "Χορός",
+          "aliases": [
+            "χοροί",
+            "χορό",
+            "να χορεύουν"
+          ],
+          "count": 190
+        },
+        {
+          "label": "Τέχνη και εκθέσεις",
+          "aliases": [
+            "τέχνη",
+            "εκθέσεις",
+            "εκθέσεις τέχνης",
+            "μουσεία",
+            "ζωγραφική",
+            "μουσείο"
+          ],
+          "count": 180
+        },
+        {
+          "label": "Σπορ αδρεναλίνης",
+          "aliases": [
+            "ακραία σπορ",
+            "extreme sports",
+            "αδρεναλίνη",
+            "έξτριμ σπορ",
+            "επικίνδυνα σπορ"
+          ],
+          "count": 170
+        },
+        {
+          "label": "Μουσικά όργανα",
+          "aliases": [
+            "μουσικό όργανο",
+            "να παίζουν μουσική",
+            "παίξιμο μουσικής",
+            "κιθάρα",
+            "πιάνο",
+            "μουσική"
+          ],
+          "count": 143
+        },
+        {
+          "label": "Νέα διασημοτήτων",
+          "aliases": [
+            "διάσημοι",
+            "διασημότητες",
+            "κουτσομπολιά",
+            "κουτσομπολιό",
+            "σελέμπριτι",
+            "σταρ",
+            "ζωή των διασήμων"
+          ],
+          "count": 141
+        },
+        {
+          "label": "Αυτοκίνητα",
+          "aliases": [
+            "αμάξια",
+            "αυτοκίνητο",
+            "αμάξι",
+            "μηχανοκίνητα"
+          ],
+          "count": 88
+        },
+        {
+          "label": "Κηπουρική",
+          "aliases": [
+            "κήπος",
+            "φυτά",
+            "λουλούδια",
+            "κηπουρικά"
+          ],
+          "count": 74
+        }
+      ]
+    },
+    {
+      "id": "pb-young-free-men",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Casual",
+      "question": "Τι αρέσει στους άντρες στον ελεύθερο χρόνο τους;",
+      "population": "Νέοι άντρες 15–30 ετών, Σλοβακία 2013",
+      "date": "2016-12-06",
+      "sampleSize": 391,
+      "onePerPerson": false,
+      "measure": "Βαθμός 4 ή 5 στα 5",
+      "verified": true,
+      "evidence": "responses.csv · 14 επιλογές · Gender=male · 4 ή 5 · στήλες Fun with friends, Internet, Passive sport ή Active sport, Countryside, outdoors, Pets, Shopping, Theatre, Adrenaline sports, Cars, Musical instruments, Art exhibitions, Dancing, Celebrities, Gardening",
+      "source": "Young People Survey",
+      "author": "Miroslav Sabo",
+      "topic": "young-free",
+      "repeatKey": "pb-young-free-men",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Παρέα με φίλους",
+          "aliases": [
+            "φίλοι",
+            "φίλους",
+            "παρέα",
+            "παρέες",
+            "να βγαίνουν",
+            "έξοδος",
+            "έξοδοι",
+            "έξοδος με φίλους",
+            "βόλτα με φίλους",
+            "καφές με φίλους",
+            "να βγαίνουν με φίλους",
+            "συναντήσεις με φίλους"
+          ],
+          "count": 349
+        },
+        {
+          "label": "Ίντερνετ",
+          "aliases": [
+            "internet",
+            "διαδίκτυο",
+            "σερφάρισμα",
+            "σόσιαλ μίντια",
+            "κοινωνικά δίκτυα"
+          ],
+          "count": 333
+        },
+        {
+          "label": "Αθλητισμός",
+          "aliases": [
+            "σπορ",
+            "γυμναστική",
+            "γυμναστήριο",
+            "άθληση",
+            "αθλήματα",
+            "αθλητικά",
+            "ποδόσφαιρο",
+            "τρέξιμο"
+          ],
+          "count": 308
+        },
+        {
+          "label": "Βόλτες στη φύση",
+          "aliases": [
+            "φύση",
+            "εξοχή",
+            "εκδρομές",
+            "εκδρομή",
+            "πεζοπορία",
+            "βόλτα στη φύση",
+            "βουνό"
+          ],
+          "count": 222
+        },
+        {
+          "label": "Αυτοκίνητα",
+          "aliases": [
+            "αμάξια",
+            "αυτοκίνητο",
+            "αμάξι",
+            "μηχανοκίνητα"
+          ],
+          "count": 200
+        },
+        {
+          "label": "Σπορ αδρεναλίνης",
+          "aliases": [
+            "ακραία σπορ",
+            "extreme sports",
+            "αδρεναλίνη",
+            "έξτριμ σπορ",
+            "επικίνδυνα σπορ"
+          ],
+          "count": 184
+        },
+        {
+          "label": "Κατοικίδια",
+          "aliases": [
+            "ζώα",
+            "κατοικίδιο",
+            "σκύλος",
+            "σκυλιά",
+            "γάτες",
+            "ζωάκια"
+          ],
+          "count": 163
+        },
+        {
+          "label": "Μουσικά όργανα",
+          "aliases": [
+            "μουσικό όργανο",
+            "να παίζουν μουσική",
+            "παίξιμο μουσικής",
+            "κιθάρα",
+            "πιάνο",
+            "μουσική"
+          ],
+          "count": 99
+        },
+        {
+          "label": "Ψώνια",
+          "aliases": [
+            "shopping",
+            "αγορές",
+            "μαγαζιά",
+            "βόλτα στα μαγαζιά"
+          ],
+          "count": 98
+        },
+        {
+          "label": "Θέατρο",
+          "aliases": [
+            "θέατρα",
+            "θεατρικές παραστάσεις"
+          ],
+          "count": 90
+        },
+        {
+          "label": "Τέχνη και εκθέσεις",
+          "aliases": [
+            "τέχνη",
+            "εκθέσεις",
+            "εκθέσεις τέχνης",
+            "μουσεία",
+            "ζωγραφική",
+            "μουσείο"
+          ],
+          "count": 59
+        },
+        {
+          "label": "Νέα διασημοτήτων",
+          "aliases": [
+            "διάσημοι",
+            "διασημότητες",
+            "κουτσομπολιά",
+            "κουτσομπολιό",
+            "σελέμπριτι",
+            "σταρ",
+            "ζωή των διασήμων"
+          ],
+          "count": 44
+        },
+        {
+          "label": "Χορός",
+          "aliases": [
+            "χοροί",
+            "χορό",
+            "να χορεύουν"
+          ],
+          "count": 43
+        },
+        {
+          "label": "Κηπουρική",
+          "aliases": [
+            "κήπος",
+            "φυτά",
+            "λουλούδια",
+            "κηπουρικά"
+          ],
+          "count": 30
+        }
+      ]
+    },
+    {
+      "id": "pb-young-free-no-women",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Casual",
+      "question": "Ποιο χόμπι δεν συγκινεί τις γυναίκες;",
+      "population": "Νέες γυναίκες 15–30 ετών, Σλοβακία 2013",
+      "date": "2016-12-06",
+      "sampleSize": 549,
+      "onePerPerson": false,
+      "measure": "Βαθμός 1 ή 2 στα 5",
+      "verified": true,
+      "evidence": "responses.csv · 14 επιλογές · Gender=female · 1 ή 2 · στήλες Fun with friends, Internet, Passive sport ή Active sport, Countryside, outdoors, Pets, Shopping, Theatre, Adrenaline sports, Cars, Musical instruments, Art exhibitions, Dancing, Celebrities, Gardening",
+      "source": "Young People Survey",
+      "author": "Miroslav Sabo",
+      "topic": "young-free-no",
+      "repeatKey": "pb-young-free-no-women",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Κηπουρική",
+          "aliases": [
+            "κήπος",
+            "φυτά",
+            "λουλούδια",
+            "κηπουρικά"
+          ],
+          "count": 386
+        },
+        {
+          "label": "Αυτοκίνητα",
+          "aliases": [
+            "αμάξια",
+            "αυτοκίνητο",
+            "αμάξι",
+            "μηχανοκίνητα"
+          ],
+          "count": 362
+        },
+        {
+          "label": "Μουσικά όργανα",
+          "aliases": [
+            "μουσικό όργανο",
+            "να παίζουν μουσική",
+            "παίξιμο μουσικής",
+            "κιθάρα",
+            "πιάνο",
+            "μουσική"
+          ],
+          "count": 337
+        },
+        {
+          "label": "Νέα διασημοτήτων",
+          "aliases": [
+            "διάσημοι",
+            "διασημότητες",
+            "κουτσομπολιά",
+            "κουτσομπολιό",
+            "σελέμπριτι",
+            "σταρ",
+            "ζωή των διασήμων"
+          ],
+          "count": 281
+        },
+        {
+          "label": "Σπορ αδρεναλίνης",
+          "aliases": [
+            "ακραία σπορ",
+            "extreme sports",
+            "αδρεναλίνη",
+            "έξτριμ σπορ",
+            "επικίνδυνα σπορ"
+          ],
+          "count": 259
+        },
+        {
+          "label": "Χορός",
+          "aliases": [
+            "χοροί",
+            "χορό",
+            "να χορεύουν"
+          ],
+          "count": 248
+        },
+        {
+          "label": "Τέχνη και εκθέσεις",
+          "aliases": [
+            "τέχνη",
+            "εκθέσεις",
+            "εκθέσεις τέχνης",
+            "μουσεία",
+            "ζωγραφική",
+            "μουσείο"
+          ],
+          "count": 245
+        },
+        {
+          "label": "Κατοικίδια",
+          "aliases": [
+            "ζώα",
+            "κατοικίδιο",
+            "σκύλος",
+            "σκυλιά",
+            "γάτες",
+            "ζωάκια"
+          ],
+          "count": 166
+        },
+        {
+          "label": "Θέατρο",
+          "aliases": [
+            "θέατρα",
+            "θεατρικές παραστάσεις"
+          ],
+          "count": 133
+        },
+        {
+          "label": "Ψώνια",
+          "aliases": [
+            "shopping",
+            "αγορές",
+            "μαγαζιά",
+            "βόλτα στα μαγαζιά"
+          ],
+          "count": 92
+        },
+        {
+          "label": "Βόλτες στη φύση",
+          "aliases": [
+            "φύση",
+            "εξοχή",
+            "εκδρομές",
+            "εκδρομή",
+            "πεζοπορία",
+            "βόλτα στη φύση",
+            "βουνό"
+          ],
+          "count": 79
+        },
+        {
+          "label": "Αθλητισμός",
+          "aliases": [
+            "σπορ",
+            "γυμναστική",
+            "γυμναστήριο",
+            "άθληση",
+            "αθλήματα",
+            "αθλητικά",
+            "ποδόσφαιρο",
+            "τρέξιμο"
+          ],
+          "count": 72
+        },
+        {
+          "label": "Ίντερνετ",
+          "aliases": [
+            "internet",
+            "διαδίκτυο",
+            "σερφάρισμα",
+            "σόσιαλ μίντια",
+            "κοινωνικά δίκτυα"
+          ],
+          "count": 31
+        },
+        {
+          "label": "Παρέα με φίλους",
+          "aliases": [
+            "φίλοι",
+            "φίλους",
+            "παρέα",
+            "παρέες",
+            "να βγαίνουν",
+            "έξοδος",
+            "έξοδοι",
+            "έξοδος με φίλους",
+            "βόλτα με φίλους",
+            "καφές με φίλους",
+            "να βγαίνουν με φίλους",
+            "συναντήσεις με φίλους"
+          ],
+          "count": 11
+        }
+      ]
+    },
+    {
+      "id": "pb-young-free-no-men",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Standard",
+      "question": "Ποιο χόμπι δεν συγκινεί τους άντρες;",
+      "population": "Νέοι άντρες 15–30 ετών, Σλοβακία 2013",
+      "date": "2016-12-06",
+      "sampleSize": 391,
+      "onePerPerson": false,
+      "measure": "Βαθμός 1 ή 2 στα 5",
+      "verified": true,
+      "evidence": "responses.csv · 14 επιλογές · Gender=male · 1 ή 2 · στήλες Fun with friends, Internet, Passive sport ή Active sport, Countryside, outdoors, Pets, Shopping, Theatre, Adrenaline sports, Cars, Musical instruments, Art exhibitions, Dancing, Celebrities, Gardening",
+      "source": "Young People Survey",
+      "author": "Miroslav Sabo",
+      "topic": "young-free-no",
+      "repeatKey": "pb-young-free-no-men",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Κηπουρική",
+          "aliases": [
+            "κήπος",
+            "φυτά",
+            "λουλούδια",
+            "κηπουρικά"
+          ],
+          "count": 317
+        },
+        {
+          "label": "Χορός",
+          "aliases": [
+            "χοροί",
+            "χορό",
+            "να χορεύουν"
+          ],
+          "count": 289
+        },
+        {
+          "label": "Νέα διασημοτήτων",
+          "aliases": [
+            "διάσημοι",
+            "διασημότητες",
+            "κουτσομπολιά",
+            "κουτσομπολιό",
+            "σελέμπριτι",
+            "σταρ",
+            "ζωή των διασήμων"
+          ],
+          "count": 267
+        },
+        {
+          "label": "Μουσικά όργανα",
+          "aliases": [
+            "μουσικό όργανο",
+            "να παίζουν μουσική",
+            "παίξιμο μουσικής",
+            "κιθάρα",
+            "πιάνο",
+            "μουσική"
+          ],
+          "count": 241
+        },
+        {
+          "label": "Τέχνη και εκθέσεις",
+          "aliases": [
+            "τέχνη",
+            "εκθέσεις",
+            "εκθέσεις τέχνης",
+            "μουσεία",
+            "ζωγραφική",
+            "μουσείο"
+          ],
+          "count": 237
+        },
+        {
+          "label": "Θέατρο",
+          "aliases": [
+            "θέατρα",
+            "θεατρικές παραστάσεις"
+          ],
+          "count": 214
+        },
+        {
+          "label": "Ψώνια",
+          "aliases": [
+            "shopping",
+            "αγορές",
+            "μαγαζιά",
+            "βόλτα στα μαγαζιά"
+          ],
+          "count": 189
+        },
+        {
+          "label": "Κατοικίδια",
+          "aliases": [
+            "ζώα",
+            "κατοικίδιο",
+            "σκύλος",
+            "σκυλιά",
+            "γάτες",
+            "ζωάκια"
+          ],
+          "count": 138
+        },
+        {
+          "label": "Σπορ αδρεναλίνης",
+          "aliases": [
+            "ακραία σπορ",
+            "extreme sports",
+            "αδρεναλίνη",
+            "έξτριμ σπορ",
+            "επικίνδυνα σπορ"
+          ],
+          "count": 119
+        },
+        {
+          "label": "Αυτοκίνητα",
+          "aliases": [
+            "αμάξια",
+            "αυτοκίνητο",
+            "αμάξι",
+            "μηχανοκίνητα"
+          ],
+          "count": 109
+        },
+        {
+          "label": "Βόλτες στη φύση",
+          "aliases": [
+            "φύση",
+            "εξοχή",
+            "εκδρομές",
+            "εκδρομή",
+            "πεζοπορία",
+            "βόλτα στη φύση",
+            "βουνό"
+          ],
+          "count": 85
+        },
+        {
+          "label": "Αθλητισμός",
+          "aliases": [
+            "σπορ",
+            "γυμναστική",
+            "γυμναστήριο",
+            "άθληση",
+            "αθλήματα",
+            "αθλητικά",
+            "ποδόσφαιρο",
+            "τρέξιμο"
+          ],
+          "count": 31
+        },
+        {
+          "label": "Παρέα με φίλους",
+          "aliases": [
+            "φίλοι",
+            "φίλους",
+            "παρέα",
+            "παρέες",
+            "να βγαίνουν",
+            "έξοδος",
+            "έξοδοι",
+            "έξοδος με φίλους",
+            "βόλτα με φίλους",
+            "καφές με φίλους",
+            "να βγαίνουν με φίλους",
+            "συναντήσεις με φίλους"
+          ],
+          "count": 9
+        },
+        {
+          "label": "Ίντερνετ",
+          "aliases": [
+            "internet",
+            "διαδίκτυο",
+            "σερφάρισμα",
+            "σόσιαλ μίντια",
+            "κοινωνικά δίκτυα"
+          ],
+          "count": 9
+        }
+      ]
+    },
+    {
+      "id": "pb-young-spend-women",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Casual",
+      "question": "Σε τι ξοδεύουν πιο εύκολα οι γυναίκες;",
+      "population": "Νέες γυναίκες 15–30 ετών, Σλοβακία 2013",
+      "date": "2016-12-06",
+      "sampleSize": 588,
+      "onePerPerson": false,
+      "measure": "Βαθμός 4 ή 5 στα 5",
+      "verified": true,
+      "evidence": "responses.csv · 5 επιλογές · Gender=female · 4 ή 5 · στήλες Spending on healthy eating, Entertainment spending, Branded clothing, Spending on looks, Spending on gadgets",
+      "source": "Young People Survey",
+      "author": "Miroslav Sabo",
+      "topic": "young-spend",
+      "repeatKey": "pb-young-spend-women",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Καλό φαγητό",
+          "aliases": [
+            "φαγητό",
+            "φαΐ",
+            "υγιεινό φαγητό",
+            "ποιοτικό φαγητό",
+            "φαγητά",
+            "τρόφιμα",
+            "υγιεινή διατροφή"
+          ],
+          "count": 320
+        },
+        {
+          "label": "Εμφάνιση",
+          "aliases": [
+            "ομορφιά",
+            "περιποίηση",
+            "καλλυντικά",
+            "κομμωτήριο",
+            "μαλλιά",
+            "εμφάνισή τους",
+            "μακιγιάζ"
+          ],
+          "count": 253
+        },
+        {
+          "label": "Διασκέδαση και έξοδοι",
+          "aliases": [
+            "διασκέδαση",
+            "έξοδοι",
+            "έξοδος",
+            "ποτά",
+            "ποτό",
+            "πάρτι",
+            "νυχτερινή ζωή",
+            "μπαρ"
+          ],
+          "count": 197
+        },
+        {
+          "label": "Επώνυμα ρούχα",
+          "aliases": [
+            "ρούχα",
+            "μάρκες",
+            "φίρμες",
+            "μάρκα",
+            "ρουχισμός",
+            "ρούχα μάρκας"
+          ],
+          "count": 188
+        },
+        {
+          "label": "Γκάτζετ",
+          "aliases": [
+            "gadget",
+            "gadgets",
+            "τεχνολογία",
+            "κινητά",
+            "ηλεκτρονικά",
+            "κινητό",
+            "συσκευές",
+            "ηλεκτρονικές συσκευές"
+          ],
+          "count": 136
+        }
+      ]
+    },
+    {
+      "id": "pb-young-spend-men",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Casual",
+      "question": "Σε τι ξοδεύουν πιο εύκολα οι άντρες;",
+      "population": "Νέοι άντρες 15–30 ετών, Σλοβακία 2013",
+      "date": "2016-12-06",
+      "sampleSize": 406,
+      "onePerPerson": false,
+      "measure": "Βαθμός 4 ή 5 στα 5",
+      "verified": true,
+      "evidence": "responses.csv · 5 επιλογές · Gender=male · 4 ή 5 · στήλες Spending on healthy eating, Entertainment spending, Branded clothing, Spending on looks, Spending on gadgets",
+      "source": "Young People Survey",
+      "author": "Miroslav Sabo",
+      "topic": "young-spend",
+      "repeatKey": "pb-young-spend-men",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Καλό φαγητό",
+          "aliases": [
+            "φαγητό",
+            "φαΐ",
+            "υγιεινό φαγητό",
+            "ποιοτικό φαγητό",
+            "φαγητά",
+            "τρόφιμα",
+            "υγιεινή διατροφή"
+          ],
+          "count": 221
+        },
+        {
+          "label": "Διασκέδαση και έξοδοι",
+          "aliases": [
+            "διασκέδαση",
+            "έξοδοι",
+            "έξοδος",
+            "ποτά",
+            "ποτό",
+            "πάρτι",
+            "νυχτερινή ζωή",
+            "μπαρ"
+          ],
+          "count": 209
+        },
+        {
+          "label": "Επώνυμα ρούχα",
+          "aliases": [
+            "ρούχα",
+            "μάρκες",
+            "φίρμες",
+            "μάρκα",
+            "ρουχισμός",
+            "ρούχα μάρκας"
+          ],
+          "count": 204
+        },
+        {
+          "label": "Γκάτζετ",
+          "aliases": [
+            "gadget",
+            "gadgets",
+            "τεχνολογία",
+            "κινητά",
+            "ηλεκτρονικά",
+            "κινητό",
+            "συσκευές",
+            "ηλεκτρονικές συσκευές"
+          ],
+          "count": 181
+        },
+        {
+          "label": "Εμφάνιση",
+          "aliases": [
+            "ομορφιά",
+            "περιποίηση",
+            "καλλυντικά",
+            "κομμωτήριο",
+            "μαλλιά",
+            "εμφάνισή τους",
+            "μακιγιάζ"
+          ],
+          "count": 133
+        }
+      ]
+    },
+    {
+      "id": "pb-young-admit-women",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Competitive",
+      "question": "Τι παραδέχονται οι γυναίκες για τον εαυτό τους;",
+      "population": "Νέες γυναίκες 15–30 ετών, Σλοβακία 2013",
+      "date": "2016-12-06",
+      "sampleSize": 566,
+      "onePerPerson": false,
+      "measure": "Βαθμός 4 ή 5 στα 5",
+      "verified": true,
+      "evidence": "responses.csv · 15 επιλογές · Gender=female · 4 ή 5 · στήλες Cheating in school, Getting up, Self-criticism, Unpopularity, Funniness, Life struggles, Mood swings, Workaholism, Getting angry, Changing the past, Criminal damage, Loss of interest, Loneliness, Achievements, Fake",
+      "source": "Young People Survey",
+      "author": "Miroslav Sabo",
+      "topic": "young-admit",
+      "repeatKey": "pb-young-admit-women",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Κλαίνε όταν ζορίζονται",
+          "aliases": [
+            "κλάμα",
+            "κλαίνε",
+            "κλαίνε εύκολα",
+            "κλάματα",
+            "κλαίνε συχνά",
+            "ευσυγκινησία",
+            "ευαισθησία",
+            "ευαίσθητες",
+            "είναι ευαίσθητες"
+          ],
+          "count": 339
+        },
+        {
+          "label": "Ξυπνούν δύσκολα το πρωί",
+          "aliases": [
+            "πρωινό ξύπνημα",
+            "ξύπνημα",
+            "ξυπνάνε δύσκολα",
+            "δεν ξυπνάνε εύκολα",
+            "ύπνος",
+            "υπναράδες",
+            "δεν ξυπνούν εύκολα",
+            "δύσκολο ξύπνημα",
+            "κοιμούνται πολύ"
+          ],
+          "count": 333
+        },
+        {
+          "label": "Μετανιώνουν για τις αποφάσεις τους",
+          "aliases": [
+            "μετανιώνουν",
+            "μετάνιωμα",
+            "μετανιώνουν εύκολα",
+            "τύψεις",
+            "δεύτερες σκέψεις",
+            "υπερανάλυση",
+            "το σκέφτονται πολύ",
+            "σκέφτονται πολύ"
+          ],
+          "count": 327
+        },
+        {
+          "label": "Αντέγραφαν στο σχολείο",
+          "aliases": [
+            "αντιγραφή",
+            "αντέγραφαν",
+            "σκονάκι",
+            "σκονάκια",
+            "αντιγραφή στο σχολείο",
+            "έκαναν αντιγραφή",
+            "κλέψιμο στις εξετάσεις",
+            "αντιγράφουν"
+          ],
+          "count": 319
+        },
+        {
+          "label": "Τα βάζουν με τον εαυτό τους αν δεν αρέσουν",
+          "aliases": [
+            "ανασφάλεια",
+            "ανασφάλειες",
+            "είναι ανασφαλείς",
+            "ανασφαλείς",
+            "χαμηλή αυτοπεποίθηση",
+            "έλλειψη αυτοπεποίθησης",
+            "κατηγορούν τον εαυτό τους",
+            "ρίχνουν το φταίξιμο στον εαυτό τους"
+          ],
+          "count": 276
+        },
+        {
+          "label": "Αλλάζουν εύκολα διάθεση",
+          "aliases": [
+            "αλλαγές διάθεσης",
+            "κυκλοθυμία",
+            "κυκλοθυμικές",
+            "κυκλοθυμικοί",
+            "αλλάζουν διάθεση",
+            "νεύρα χωρίς λόγο"
+          ],
+          "count": 253
+        },
+        {
+          "label": "Θυμώνουν εύκολα",
+          "aliases": [
+            "θυμός",
+            "νεύρα",
+            "θυμώνουν",
+            "νευριάζουν",
+            "νευριάζουν εύκολα",
+            "οξύθυμοι",
+            "οξύθυμες",
+            "νευρικότητα"
+          ],
+          "count": 215
+        },
+        {
+          "label": "Θέλουν να είναι οι πιο αστείοι της παρέας",
+          "aliases": [
+            "κάνουν τους αστείους",
+            "κάνουν τον αστείο",
+            "είναι αστείοι",
+            "χιούμορ",
+            "αστεία",
+            "λένε αστεία",
+            "θέλουν να είναι αστείοι",
+            "πλακατζήδες"
+          ],
+          "count": 201
+        },
+        {
+          "label": "Δουλεύουν και στον ελεύθερο χρόνο τους",
+          "aliases": [
+            "εργασιομανία",
+            "δουλεύουν πολύ",
+            "εργασιομανείς",
+            "δουλειά"
+          ],
+          "count": 199
+        },
+        {
+          "label": "Θα άλλαζαν το παρελθόν τους",
+          "aliases": [
+            "λάθη του παρελθόντος",
+            "θέλουν να αλλάξουν το παρελθόν",
+            "παρελθόν"
+          ],
+          "count": 182
+        },
+        {
+          "label": "Ερωτεύονται γρήγορα και ξενερώνουν",
+          "aliases": [
+            "ξενερώνουν γρήγορα",
+            "ξενερώνουν",
+            "ερωτεύονται εύκολα",
+            "βαριούνται γρήγορα"
+          ],
+          "count": 163
+        },
+        {
+          "label": "Νιώθουν μοναξιά",
+          "aliases": [
+            "μοναξιά",
+            "μόνοι",
+            "μόνες"
+          ],
+          "count": 158
+        },
+        {
+          "label": "Έχουν σπάσει πράγματα από θυμό",
+          "aliases": [
+            "σπάνε πράγματα",
+            "σπάσιμο",
+            "έχουν σπάσει πράγματα",
+            "βίαια ξεσπάσματα"
+          ],
+          "count": 136
+        },
+        {
+          "label": "Διαφημίζουν τις επιτυχίες τους",
+          "aliases": [
+            "καυχιούνται",
+            "περηφανεύονται",
+            "έπαρση",
+            "εγωισμός"
+          ],
+          "count": 132
+        },
+        {
+          "label": "Γίνονται διπρόσωποι",
+          "aliases": [
+            "διπρόσωποι",
+            "διπρόσωπες",
+            "ψεύτικοι",
+            "υποκρισία"
+          ],
+          "count": 54
+        }
+      ]
+    },
+    {
+      "id": "pb-young-admit-men",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Competitive",
+      "question": "Τι παραδέχονται οι άντρες για τον εαυτό τους;",
+      "population": "Νέοι άντρες 15–30 ετών, Σλοβακία 2013",
+      "date": "2016-12-06",
+      "sampleSize": 391,
+      "onePerPerson": false,
+      "measure": "Βαθμός 4 ή 5 στα 5",
+      "verified": true,
+      "evidence": "responses.csv · 15 επιλογές · Gender=male · 4 ή 5 · στήλες Cheating in school, Getting up, Self-criticism, Unpopularity, Funniness, Life struggles, Mood swings, Workaholism, Getting angry, Changing the past, Criminal damage, Loss of interest, Loneliness, Achievements, Fake",
+      "source": "Young People Survey",
+      "author": "Miroslav Sabo",
+      "topic": "young-admit",
+      "repeatKey": "pb-young-admit-men",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Αντέγραφαν στο σχολείο",
+          "aliases": [
+            "αντιγραφή",
+            "αντέγραφαν",
+            "σκονάκι",
+            "σκονάκια",
+            "αντιγραφή στο σχολείο",
+            "έκαναν αντιγραφή",
+            "κλέψιμο στις εξετάσεις",
+            "αντιγράφουν"
+          ],
+          "count": 229
+        },
+        {
+          "label": "Ξυπνούν δύσκολα το πρωί",
+          "aliases": [
+            "πρωινό ξύπνημα",
+            "ξύπνημα",
+            "ξυπνάνε δύσκολα",
+            "δεν ξυπνάνε εύκολα",
+            "ύπνος",
+            "υπναράδες",
+            "δεν ξυπνούν εύκολα",
+            "δύσκολο ξύπνημα",
+            "κοιμούνται πολύ"
+          ],
+          "count": 210
+        },
+        {
+          "label": "Θέλουν να είναι οι πιο αστείοι της παρέας",
+          "aliases": [
+            "κάνουν τους αστείους",
+            "κάνουν τον αστείο",
+            "είναι αστείοι",
+            "χιούμορ",
+            "αστεία",
+            "λένε αστεία",
+            "θέλουν να είναι αστείοι",
+            "πλακατζήδες"
+          ],
+          "count": 204
+        },
+        {
+          "label": "Μετανιώνουν για τις αποφάσεις τους",
+          "aliases": [
+            "μετανιώνουν",
+            "μετάνιωμα",
+            "μετανιώνουν εύκολα",
+            "τύψεις",
+            "δεύτερες σκέψεις",
+            "υπερανάλυση",
+            "το σκέφτονται πολύ",
+            "σκέφτονται πολύ"
+          ],
+          "count": 199
+        },
+        {
+          "label": "Τα βάζουν με τον εαυτό τους αν δεν αρέσουν",
+          "aliases": [
+            "ανασφάλεια",
+            "ανασφάλειες",
+            "είναι ανασφαλείς",
+            "ανασφαλείς",
+            "χαμηλή αυτοπεποίθηση",
+            "έλλειψη αυτοπεποίθησης",
+            "κατηγορούν τον εαυτό τους",
+            "ρίχνουν το φταίξιμο στον εαυτό τους"
+          ],
+          "count": 168
+        },
+        {
+          "label": "Έχουν σπάσει πράγματα από θυμό",
+          "aliases": [
+            "σπάνε πράγματα",
+            "σπάσιμο",
+            "έχουν σπάσει πράγματα",
+            "βίαια ξεσπάσματα"
+          ],
+          "count": 162
+        },
+        {
+          "label": "Θα άλλαζαν το παρελθόν τους",
+          "aliases": [
+            "λάθη του παρελθόντος",
+            "θέλουν να αλλάξουν το παρελθόν",
+            "παρελθόν"
+          ],
+          "count": 131
+        },
+        {
+          "label": "Δουλεύουν και στον ελεύθερο χρόνο τους",
+          "aliases": [
+            "εργασιομανία",
+            "δουλεύουν πολύ",
+            "εργασιομανείς",
+            "δουλειά"
+          ],
+          "count": 128
+        },
+        {
+          "label": "Διαφημίζουν τις επιτυχίες τους",
+          "aliases": [
+            "καυχιούνται",
+            "περηφανεύονται",
+            "έπαρση",
+            "εγωισμός"
+          ],
+          "count": 121
+        },
+        {
+          "label": "Ερωτεύονται γρήγορα και ξενερώνουν",
+          "aliases": [
+            "ξενερώνουν γρήγορα",
+            "ξενερώνουν",
+            "ερωτεύονται εύκολα",
+            "βαριούνται γρήγορα"
+          ],
+          "count": 111
+        },
+        {
+          "label": "Αλλάζουν εύκολα διάθεση",
+          "aliases": [
+            "αλλαγές διάθεσης",
+            "κυκλοθυμία",
+            "κυκλοθυμικές",
+            "κυκλοθυμικοί",
+            "αλλάζουν διάθεση",
+            "νεύρα χωρίς λόγο"
+          ],
+          "count": 107
+        },
+        {
+          "label": "Θυμώνουν εύκολα",
+          "aliases": [
+            "θυμός",
+            "νεύρα",
+            "θυμώνουν",
+            "νευριάζουν",
+            "νευριάζουν εύκολα",
+            "οξύθυμοι",
+            "οξύθυμες",
+            "νευρικότητα"
+          ],
+          "count": 104
+        },
+        {
+          "label": "Νιώθουν μοναξιά",
+          "aliases": [
+            "μοναξιά",
+            "μόνοι",
+            "μόνες"
+          ],
+          "count": 98
+        },
+        {
+          "label": "Γίνονται διπρόσωποι",
+          "aliases": [
+            "διπρόσωποι",
+            "διπρόσωπες",
+            "ψεύτικοι",
+            "υποκρισία"
+          ],
+          "count": 57
+        },
+        {
+          "label": "Κλαίνε όταν ζορίζονται",
+          "aliases": [
+            "κλάμα",
+            "κλαίνε",
+            "κλαίνε εύκολα",
+            "κλάματα",
+            "κλαίνε συχνά",
+            "ευσυγκινησία",
+            "ευαισθησία",
+            "ευαίσθητες",
+            "είναι ευαίσθητες"
+          ],
+          "count": 50
+        }
+      ]
+    },
+    {
+      "id": "pb-young-virtue-women",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Competitive",
+      "question": "Ποιο προτέρημα λένε ότι έχουν οι γυναίκες;",
+      "population": "Νέες γυναίκες 15–30 ετών, Σλοβακία 2013",
+      "date": "2016-12-06",
+      "sampleSize": 568,
+      "onePerPerson": false,
+      "measure": "Βαθμός 4 ή 5 στα 5",
+      "verified": true,
+      "evidence": "responses.csv · 15 επιλογές · Gender=female · 4 ή 5 · στήλες Keeping promises, Borrowed stuff, Reliability, Empathy, Energy levels, New environment, Socializing, Assertiveness, Thinking ahead, Appearence and gestures, Number of friends, Giving, Finding lost valuables, Prioritising workload, Waiting",
+      "source": "Young People Survey",
+      "author": "Miroslav Sabo",
+      "topic": "young-virtue",
+      "repeatKey": "pb-young-virtue-women",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Προσέχουν ό,τι δανείζονται",
+          "aliases": [
+            "προσέχουν τα δανεικά",
+            "δανεικά",
+            "προσέχουν τα ξένα πράγματα",
+            "επιστρέφουν τα δανεικά",
+            "προσεκτικοί",
+            "προσεκτικές"
+          ],
+          "count": 426
+        },
+        {
+          "label": "Ενσυναίσθηση",
+          "aliases": [
+            "έχουν ενσυναίσθηση",
+            "συμπόνια",
+            "καταλαβαίνουν τους άλλους",
+            "κατανόηση",
+            "συμπονετικοί",
+            "συμπονετικές"
+          ],
+          "count": 421
+        },
+        {
+          "label": "Κρατούν τις υποσχέσεις τους",
+          "aliases": [
+            "κρατάνε τις υποσχέσεις τους",
+            "κρατάνε τον λόγο τους",
+            "κρατούν τον λόγο τους",
+            "υποσχέσεις",
+            "τηρούν τις υποσχέσεις τους",
+            "λόγος τιμής",
+            "μπεσαλήδες",
+            "μπέσα"
+          ],
+          "count": 415
+        },
+        {
+          "label": "Αξιοπιστία στη δουλειά",
+          "aliases": [
+            "αξιοπιστία",
+            "αξιόπιστοι",
+            "αξιόπιστες",
+            "υπεύθυνοι",
+            "υπεύθυνες",
+            "υπευθυνότητα",
+            "συνέπεια",
+            "εργατικότητα",
+            "εργατικοί",
+            "εργατικές",
+            "συνεπείς"
+          ],
+          "count": 388
+        },
+        {
+          "label": "Πολλή ενέργεια",
+          "aliases": [
+            "ενέργεια",
+            "γεμάτοι ενέργεια",
+            "γεμάτες ενέργεια",
+            "ζωντάνια",
+            "ενεργητικότητα",
+            "ζωντανοί",
+            "ενεργητικοί",
+            "δραστήριοι",
+            "δραστήριες"
+          ],
+          "count": 333
+        },
+        {
+          "label": "Έχουν τρόπους και προσέχουν την εμφάνισή τους",
+          "aliases": [
+            "ευγένεια",
+            "ευγενικοί",
+            "ευγενικές",
+            "καλοί τρόποι",
+            "τρόποι",
+            "εμφάνιση",
+            "περιποιημένοι",
+            "περιποιημένες"
+          ],
+          "count": 332
+        },
+        {
+          "label": "Λένε τη γνώμη τους χωρίς φόβο",
+          "aliases": [
+            "λένε τη γνώμη τους",
+            "θάρρος",
+            "ειλικρίνεια",
+            "ειλικρινείς",
+            "ευθύτητα",
+            "θάρρος της γνώμης"
+          ],
+          "count": 294
+        },
+        {
+          "label": "Προσαρμόζονται εύκολα",
+          "aliases": [
+            "προσαρμοστικότητα",
+            "προσαρμοστικοί",
+            "προσαρμοστικές",
+            "προσαρμογή"
+          ],
+          "count": 282
+        },
+        {
+          "label": "Σκέφτονται πριν κάνουν κάτι",
+          "aliases": [
+            "σκέφτονται πριν πράξουν",
+            "σύνεση",
+            "λογική",
+            "ωριμότητα",
+            "ώριμοι",
+            "ώριμες",
+            "σκέφτονται πριν δράσουν"
+          ],
+          "count": 252
+        },
+        {
+          "label": "Είναι γενναιόδωροι τα Χριστούγεννα",
+          "aliases": [
+            "γενναιοδωρία",
+            "γενναιόδωροι",
+            "γενναιόδωρες",
+            "δώρα",
+            "ανοιχτοχέρηδες"
+          ],
+          "count": 234
+        },
+        {
+          "label": "Έχουν πολλούς φίλους",
+          "aliases": [
+            "πολλοί φίλοι",
+            "φίλοι",
+            "δημοφιλείς"
+          ],
+          "count": 220
+        },
+        {
+          "label": "Χαίρονται να γνωρίζουν κόσμο",
+          "aliases": [
+            "κοινωνικότητα",
+            "κοινωνικοί",
+            "κοινωνικές",
+            "εξωστρέφεια",
+            "εξωστρεφείς",
+            "γνωρίζουν κόσμο"
+          ],
+          "count": 212
+        },
+        {
+          "label": "Επιστρέφουν ό,τι βρίσκουν",
+          "aliases": [
+            "τιμιότητα",
+            "τίμιοι",
+            "τίμιες",
+            "παραδίδουν χαμένα αντικείμενα"
+          ],
+          "count": 187
+        },
+        {
+          "label": "Δεν αφήνουν δουλειές για τελευταία στιγμή",
+          "aliases": [
+            "οργάνωση",
+            "οργανωτικοί",
+            "οργανωτικές",
+            "οργανωτικότητα"
+          ],
+          "count": 141
+        },
+        {
+          "label": "Έχουν υπομονή",
+          "aliases": [
+            "υπομονή",
+            "υπομονετικοί",
+            "υπομονετικές"
+          ],
+          "count": 98
+        }
+      ]
+    },
+    {
+      "id": "pb-young-virtue-men",
+      "game": "Popular Answer",
+      "category": "Everyday Life",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Competitive",
+      "question": "Ποιο προτέρημα λένε ότι έχουν οι άντρες;",
+      "population": "Νέοι άντρες 15–30 ετών, Σλοβακία 2013",
+      "date": "2016-12-06",
+      "sampleSize": 390,
+      "onePerPerson": false,
+      "measure": "Βαθμός 4 ή 5 στα 5",
+      "verified": true,
+      "evidence": "responses.csv · 15 επιλογές · Gender=male · 4 ή 5 · στήλες Keeping promises, Borrowed stuff, Reliability, Empathy, Energy levels, New environment, Socializing, Assertiveness, Thinking ahead, Appearence and gestures, Number of friends, Giving, Finding lost valuables, Prioritising workload, Waiting",
+      "source": "Young People Survey",
+      "author": "Miroslav Sabo",
+      "topic": "young-virtue",
+      "repeatKey": "pb-young-virtue-men",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Κρατούν τις υποσχέσεις τους",
+          "aliases": [
+            "κρατάνε τις υποσχέσεις τους",
+            "κρατάνε τον λόγο τους",
+            "κρατούν τον λόγο τους",
+            "υποσχέσεις",
+            "τηρούν τις υποσχέσεις τους",
+            "λόγος τιμής",
+            "μπεσαλήδες",
+            "μπέσα"
+          ],
+          "count": 296
+        },
+        {
+          "label": "Προσέχουν ό,τι δανείζονται",
+          "aliases": [
+            "προσέχουν τα δανεικά",
+            "δανεικά",
+            "προσέχουν τα ξένα πράγματα",
+            "επιστρέφουν τα δανεικά",
+            "προσεκτικοί",
+            "προσεκτικές"
+          ],
+          "count": 277
+        },
+        {
+          "label": "Αξιοπιστία στη δουλειά",
+          "aliases": [
+            "αξιοπιστία",
+            "αξιόπιστοι",
+            "αξιόπιστες",
+            "υπεύθυνοι",
+            "υπεύθυνες",
+            "υπευθυνότητα",
+            "συνέπεια",
+            "εργατικότητα",
+            "εργατικοί",
+            "εργατικές",
+            "συνεπείς"
+          ],
+          "count": 255
+        },
+        {
+          "label": "Πολλή ενέργεια",
+          "aliases": [
+            "ενέργεια",
+            "γεμάτοι ενέργεια",
+            "γεμάτες ενέργεια",
+            "ζωντάνια",
+            "ενεργητικότητα",
+            "ζωντανοί",
+            "ενεργητικοί",
+            "δραστήριοι",
+            "δραστήριες"
+          ],
+          "count": 224
+        },
+        {
+          "label": "Ενσυναίσθηση",
+          "aliases": [
+            "έχουν ενσυναίσθηση",
+            "συμπόνια",
+            "καταλαβαίνουν τους άλλους",
+            "κατανόηση",
+            "συμπονετικοί",
+            "συμπονετικές"
+          ],
+          "count": 216
+        },
+        {
+          "label": "Προσαρμόζονται εύκολα",
+          "aliases": [
+            "προσαρμοστικότητα",
+            "προσαρμοστικοί",
+            "προσαρμοστικές",
+            "προσαρμογή"
+          ],
+          "count": 215
+        },
+        {
+          "label": "Έχουν τρόπους και προσέχουν την εμφάνισή τους",
+          "aliases": [
+            "ευγένεια",
+            "ευγενικοί",
+            "ευγενικές",
+            "καλοί τρόποι",
+            "τρόποι",
+            "εμφάνιση",
+            "περιποιημένοι",
+            "περιποιημένες"
+          ],
+          "count": 200
+        },
+        {
+          "label": "Σκέφτονται πριν κάνουν κάτι",
+          "aliases": [
+            "σκέφτονται πριν πράξουν",
+            "σύνεση",
+            "λογική",
+            "ωριμότητα",
+            "ώριμοι",
+            "ώριμες",
+            "σκέφτονται πριν δράσουν"
+          ],
+          "count": 199
+        },
+        {
+          "label": "Λένε τη γνώμη τους χωρίς φόβο",
+          "aliases": [
+            "λένε τη γνώμη τους",
+            "θάρρος",
+            "ειλικρίνεια",
+            "ειλικρινείς",
+            "ευθύτητα",
+            "θάρρος της γνώμης"
+          ],
+          "count": 194
+        },
+        {
+          "label": "Έχουν πολλούς φίλους",
+          "aliases": [
+            "πολλοί φίλοι",
+            "φίλοι",
+            "δημοφιλείς"
+          ],
+          "count": 167
+        },
+        {
+          "label": "Χαίρονται να γνωρίζουν κόσμο",
+          "aliases": [
+            "κοινωνικότητα",
+            "κοινωνικοί",
+            "κοινωνικές",
+            "εξωστρέφεια",
+            "εξωστρεφείς",
+            "γνωρίζουν κόσμο"
+          ],
+          "count": 129
+        },
+        {
+          "label": "Επιστρέφουν ό,τι βρίσκουν",
+          "aliases": [
+            "τιμιότητα",
+            "τίμιοι",
+            "τίμιες",
+            "παραδίδουν χαμένα αντικείμενα"
+          ],
+          "count": 92
+        },
+        {
+          "label": "Είναι γενναιόδωροι τα Χριστούγεννα",
+          "aliases": [
+            "γενναιοδωρία",
+            "γενναιόδωροι",
+            "γενναιόδωρες",
+            "δώρα",
+            "ανοιχτοχέρηδες"
+          ],
+          "count": 90
+        },
+        {
+          "label": "Δεν αφήνουν δουλειές για τελευταία στιγμή",
+          "aliases": [
+            "οργάνωση",
+            "οργανωτικοί",
+            "οργανωτικές",
+            "οργανωτικότητα"
+          ],
+          "count": 87
+        },
+        {
+          "label": "Έχουν υπομονή",
+          "aliases": [
+            "υπομονή",
+            "υπομονετικοί",
+            "υπομονετικές"
+          ],
+          "count": 80
+        }
+      ]
+    },
+    {
+      "id": "pb-survey-steak",
+      "game": "Popular Answer",
+      "category": "Food & Drinks",
+      "origin": "International",
+      "period": "2010s",
+      "profile": "Standard",
+      "question": "Πόσο ψημένη θέλουν την μπριζόλα τους;",
+      "population": "Όσοι τρώνε μπριζόλα, ΗΠΑ 2014",
+      "date": "2014-05-14",
+      "sampleSize": 432,
+      "onePerPerson": true,
+      "verified": true,
+      "evidence": "steak-risk-survey.csv · 10 · Πρώτη δημοσίευση στο αποθετήριο 2014-05-14",
+      "source": "Steak Survey",
+      "repeatKey": "pb-survey-steak",
+      "status": "draft",
+      "version": 2,
+      "rows": [
+        {
+          "label": "Μισοψημένη (medium rare)",
+          "aliases": [
+            "μισοψημένη",
+            "medium rare",
+            "medium-rare",
+            "μίντιουμ ρέαρ",
+            "μέτρια προς λίγο ψημένη",
+            "μέτρια προς ωμή"
+          ],
+          "count": 166
+        },
+        {
+          "label": "Μέτρια (medium)",
+          "aliases": [
+            "μέτρια",
+            "medium",
+            "μίντιουμ",
+            "μέτρια ψημένη",
+            "μέτριο"
+          ],
+          "count": 132
+        },
+        {
+          "label": "Μέτρια προς καλοψημένη (medium well)",
+          "aliases": [
+            "μέτρια προς καλοψημένη",
+            "medium well",
+            "medium-well",
+            "μίντιουμ γουέλ",
+            "μέτρια προς καλά"
+          ],
+          "count": 75
+        },
+        {
+          "label": "Καλοψημένη (well done)",
+          "aliases": [
+            "καλοψημένη",
+            "well done",
+            "well-done",
+            "γουέλ νταν",
+            "καλά ψημένη",
+            "πολύ ψημένη"
+          ],
+          "count": 36
+        },
+        {
+          "label": "Σενιάν (rare)",
+          "aliases": [
+            "σενιάν",
+            "rare",
+            "ρέαρ",
+            "λίγο ψημένη",
+            "με αίμα",
+            "ωμή",
+            "ελαφρώς ψημένη"
+          ],
+          "count": 23
+        }
+      ],
+      "author": "FiveThirtyEight",
+      "topic": "steak"
     },
     {
       "id": "pb-survey-recline",
@@ -476,8 +4291,8 @@
       "origin": "International",
       "period": "2010s",
       "profile": "Standard",
-      "question": "Πόσο συχνά είπαν ότι γέρνουν το κάθισμα προς τα πίσω στην πτήση;",
-      "population": "Όσοι απάντησαν στο συγκεκριμένο ερώτημα της έρευνας για τις πτήσεις",
+      "question": "Πόσο συχνά ρίχνουν πίσω το κάθισμά τους στο αεροπλάνο;",
+      "population": "Επιβάτες αεροπλάνων, ΗΠΑ 2014",
       "date": "2014-09-05",
       "sampleSize": 858,
       "onePerPerson": true,
@@ -529,7 +4344,9 @@
           ],
           "count": 118
         }
-      ]
+      ],
+      "author": "FiveThirtyEight",
+      "topic": "recline"
     },
     {
       "id": "pb-survey-walk",
@@ -538,8 +4355,8 @@
       "origin": "International",
       "period": "2010s",
       "profile": "Standard",
-      "question": "Πόσες φορές θεωρούν αποδεκτό να σηκωθείς σε εξάωρη πτήση Νέα Υόρκη–Λος Άντζελες αν δεν κάθεσαι στον διάδρομο;",
-      "population": "Όσοι απάντησαν στο συγκεκριμένο ερώτημα της έρευνας για τις πτήσεις",
+      "question": "Σε εξάωρη πτήση, πόσες φορές είναι εντάξει να σηκωθείς αν δεν κάθεσαι στον διάδρομο;",
+      "population": "Επιβάτες αεροπλάνων, ΗΠΑ 2014",
       "date": "2014-09-05",
       "sampleSize": 855,
       "onePerPerson": true,
@@ -605,1495 +4422,9 @@
           "aliases": [],
           "count": 13
         }
-      ]
-    },
-    {
-      "id": "pb-survey-height",
-      "game": "Popular Answer",
-      "category": "Everyday Life",
-      "origin": "International",
-      "period": "2010s",
-      "profile": "Competitive",
-      "question": "Τι ύψος δήλωσαν οι γονείς ανηλίκων στην έρευνα για τις πτήσεις; Πες εκατοστά, στρογγυλοποιημένα από ίντσες.",
-      "population": "Όσοι δήλωσαν παιδί κάτω των 18 ετών και έδωσαν ύψος",
-      "date": "2014-09-05",
-      "sampleSize": 189,
-      "onePerPerson": true,
-      "verified": true,
-      "evidence": "flying-etiquette.csv · 4 · Πρώτη δημοσίευση στο αποθετήριο 2014-09-05",
-      "source": "Flying Etiquette Survey",
-      "repeatKey": "pb-survey-height",
-      "status": "draft",
-      "version": 2,
-      "rows": [
-        {
-          "label": "170 εκ.",
-          "aliases": [
-            "170",
-            "170 εκατοστά",
-            "1,70",
-            "1.70"
-          ],
-          "count": 23
-        },
-        {
-          "label": "163 εκ.",
-          "aliases": [
-            "163",
-            "163 εκατοστά",
-            "1,63",
-            "1.63"
-          ],
-          "count": 22
-        },
-        {
-          "label": "173 εκ.",
-          "aliases": [
-            "173",
-            "173 εκατοστά",
-            "1,73",
-            "1.73"
-          ],
-          "count": 19
-        },
-        {
-          "label": "168 εκ.",
-          "aliases": [
-            "168",
-            "168 εκατοστά",
-            "1,68",
-            "1.68"
-          ],
-          "count": 17
-        },
-        {
-          "label": "165 εκ.",
-          "aliases": [
-            "165",
-            "165 εκατοστά",
-            "1,65",
-            "1.65"
-          ],
-          "count": 16
-        },
-        {
-          "label": "178 εκ.",
-          "aliases": [
-            "178",
-            "178 εκατοστά",
-            "1,78",
-            "1.78"
-          ],
-          "count": 15
-        },
-        {
-          "label": "175 εκ.",
-          "aliases": [
-            "175",
-            "175 εκατοστά",
-            "1,75",
-            "1.75"
-          ],
-          "count": 14
-        },
-        {
-          "label": "183 εκ.",
-          "aliases": [
-            "183",
-            "183 εκατοστά",
-            "1,83",
-            "1.83"
-          ],
-          "count": 12
-        },
-        {
-          "label": "180 εκ.",
-          "aliases": [
-            "180",
-            "180 εκατοστά",
-            "1,80",
-            "1.80"
-          ],
-          "count": 12
-        },
-        {
-          "label": "188 εκ.",
-          "aliases": [
-            "188",
-            "188 εκατοστά",
-            "1,88",
-            "1.88"
-          ],
-          "count": 6
-        },
-        {
-          "label": "160 εκ.",
-          "aliases": [
-            "160",
-            "160 εκατοστά",
-            "1,60",
-            "1.60"
-          ],
-          "count": 6
-        },
-        {
-          "label": "191 εκ.",
-          "aliases": [
-            "191",
-            "191 εκατοστά",
-            "1,91",
-            "1.91"
-          ],
-          "count": 5
-        },
-        {
-          "label": "157 εκ.",
-          "aliases": [
-            "157",
-            "157 εκατοστά",
-            "1,57",
-            "1.57"
-          ],
-          "count": 5
-        },
-        {
-          "label": "185 εκ.",
-          "aliases": [
-            "185",
-            "185 εκατοστά",
-            "1,85",
-            "1.85"
-          ],
-          "count": 4
-        },
-        {
-          "label": "Κάτω από 152,4 εκ.",
-          "aliases": [],
-          "count": 3
-        },
-        {
-          "label": "155 εκ.",
-          "aliases": [
-            "155",
-            "155 εκατοστά",
-            "1,55",
-            "1.55"
-          ],
-          "count": 3
-        },
-        {
-          "label": "196 εκ.",
-          "aliases": [
-            "196",
-            "196 εκατοστά",
-            "1,96",
-            "1.96"
-          ],
-          "count": 2
-        },
-        {
-          "label": "193 εκ.",
-          "aliases": [
-            "193",
-            "193 εκατοστά",
-            "1,93",
-            "1.93"
-          ],
-          "count": 2
-        },
-        {
-          "label": "152 εκ.",
-          "aliases": [
-            "152",
-            "152 εκατοστά",
-            "1,52",
-            "1.52"
-          ],
-          "count": 2
-        },
-        {
-          "label": "Από 198,12 εκ.",
-          "aliases": [],
-          "count": 1
-        }
-      ]
-    },
-    {
-      "id": "pb-survey-greece",
-      "game": "Popular Answer",
-      "category": "Food & Drinks",
-      "origin": "International",
-      "period": "2010s",
-      "profile": "Standard",
-      "question": "Πώς αξιολόγησαν την ελληνική κουζίνα; Πες βαθμό από το 1 έως το 5 ή την επιπλέον επιλογή χωρίς βαθμό.",
-      "population": "Όσοι έδωσαν βαθμό ή δήλωσαν άγνοια για τη συγκεκριμένη κουζίνα",
-      "date": "2014-06-25",
-      "sampleSize": 1264,
-      "onePerPerson": true,
-      "verified": true,
-      "evidence": "food-world-cup-data.csv · 20 · Πρώτη δημοσίευση στο αποθετήριο 2014-06-25",
-      "source": "Food World Cup",
-      "repeatKey": "pb-survey-greece",
-      "status": "draft",
-      "version": 2,
-      "rows": [
-        {
-          "label": "4",
-          "aliases": [
-            "τέσσερα",
-            "πολύ"
-          ],
-          "count": 435
-        },
-        {
-          "label": "3",
-          "aliases": [
-            "τρία",
-            "μέτρια"
-          ],
-          "count": 300
-        },
-        {
-          "label": "Δεν τη γνωρίζω",
-          "aliases": [
-            "δεν την ξέρω",
-            "δεν ξέρω",
-            "δεν γνωρίζω",
-            "δεν τη ξέρω",
-            "δεν την γνωρίζω",
-            "δεν την έχω δοκιμάσει",
-            "άγνωστη",
-            "δεν τη γνωρίζουν",
-            "n/a"
-          ],
-          "count": 247
-        },
-        {
-          "label": "5",
-          "aliases": [
-            "πέντε",
-            "πάρα πολύ"
-          ],
-          "count": 223
-        },
-        {
-          "label": "2",
-          "aliases": [
-            "δύο",
-            "λίγο"
-          ],
-          "count": 52
-        },
-        {
-          "label": "1",
-          "aliases": [
-            "ένα",
-            "καθόλου"
-          ],
-          "count": 7
-        }
-      ]
-    },
-    {
-      "id": "pb-survey-japan",
-      "game": "Popular Answer",
-      "category": "Food & Drinks",
-      "origin": "International",
-      "period": "2010s",
-      "profile": "Standard",
-      "question": "Πώς αξιολόγησαν την ιαπωνική κουζίνα; Πες βαθμό από το 1 έως το 5 ή την επιπλέον επιλογή χωρίς βαθμό.",
-      "population": "Όσοι έδωσαν βαθμό ή δήλωσαν άγνοια για τη συγκεκριμένη κουζίνα",
-      "date": "2014-06-25",
-      "sampleSize": 1280,
-      "onePerPerson": true,
-      "verified": true,
-      "evidence": "food-world-cup-data.csv · 25 · Πρώτη δημοσίευση στο αποθετήριο 2014-06-25",
-      "source": "Food World Cup",
-      "repeatKey": "pb-survey-japan",
-      "status": "draft",
-      "version": 2,
-      "rows": [
-        {
-          "label": "4",
-          "aliases": [
-            "τέσσερα",
-            "πολύ"
-          ],
-          "count": 400
-        },
-        {
-          "label": "3",
-          "aliases": [
-            "τρία",
-            "μέτρια"
-          ],
-          "count": 321
-        },
-        {
-          "label": "5",
-          "aliases": [
-            "πέντε",
-            "πάρα πολύ"
-          ],
-          "count": 236
-        },
-        {
-          "label": "Δεν τη γνωρίζω",
-          "aliases": [
-            "δεν την ξέρω",
-            "δεν ξέρω",
-            "δεν γνωρίζω",
-            "δεν τη ξέρω",
-            "δεν την γνωρίζω",
-            "δεν την έχω δοκιμάσει",
-            "άγνωστη",
-            "δεν τη γνωρίζουν",
-            "n/a"
-          ],
-          "count": 214
-        },
-        {
-          "label": "2",
-          "aliases": [
-            "δύο",
-            "λίγο"
-          ],
-          "count": 87
-        },
-        {
-          "label": "1",
-          "aliases": [
-            "ένα",
-            "καθόλου"
-          ],
-          "count": 22
-        }
-      ]
-    },
-    {
-      "id": "pb-survey-india",
-      "game": "Popular Answer",
-      "category": "Food & Drinks",
-      "origin": "International",
-      "period": "2010s",
-      "profile": "Competitive",
-      "question": "Πώς αξιολόγησαν την ινδική κουζίνα; Πες βαθμό από το 1 έως το 5 ή την επιπλέον επιλογή χωρίς βαθμό.",
-      "population": "Όσοι έδωσαν βαθμό ή δήλωσαν άγνοια για τη συγκεκριμένη κουζίνα",
-      "date": "2014-06-25",
-      "sampleSize": 1280,
-      "onePerPerson": true,
-      "verified": true,
-      "evidence": "food-world-cup-data.csv · 37 · Πρώτη δημοσίευση στο αποθετήριο 2014-06-25",
-      "source": "Food World Cup",
-      "repeatKey": "pb-survey-india",
-      "status": "draft",
-      "version": 2,
-      "rows": [
-        {
-          "label": "3",
-          "aliases": [
-            "τρία",
-            "μέτρια"
-          ],
-          "count": 298
-        },
-        {
-          "label": "4",
-          "aliases": [
-            "τέσσερα",
-            "πολύ"
-          ],
-          "count": 290
-        },
-        {
-          "label": "Δεν τη γνωρίζω",
-          "aliases": [
-            "δεν την ξέρω",
-            "δεν ξέρω",
-            "δεν γνωρίζω",
-            "δεν τη ξέρω",
-            "δεν την γνωρίζω",
-            "δεν την έχω δοκιμάσει",
-            "άγνωστη",
-            "δεν τη γνωρίζουν",
-            "n/a"
-          ],
-          "count": 252
-        },
-        {
-          "label": "5",
-          "aliases": [
-            "πέντε",
-            "πάρα πολύ"
-          ],
-          "count": 216
-        },
-        {
-          "label": "2",
-          "aliases": [
-            "δύο",
-            "λίγο"
-          ],
-          "count": 154
-        },
-        {
-          "label": "1",
-          "aliases": [
-            "ένα",
-            "καθόλου"
-          ],
-          "count": 70
-        }
-      ]
-    },
-    {
-      "id": "pb-survey-steak",
-      "game": "Popular Answer",
-      "category": "Food & Drinks",
-      "origin": "International",
-      "period": "2010s",
-      "profile": "Standard",
-      "question": "Ποιον βαθμό ψησίματος προτιμούν στη μοσχαρίσια μπριζόλα; Δεκτοί και οι αγγλικοί όροι.",
-      "population": "Όσοι δήλωσαν προτίμηση ψησίματος",
-      "date": "2014-05-14",
-      "sampleSize": 432,
-      "onePerPerson": true,
-      "verified": true,
-      "evidence": "steak-risk-survey.csv · 10 · Πρώτη δημοσίευση στο αποθετήριο 2014-05-14",
-      "source": "Steak Survey",
-      "repeatKey": "pb-survey-steak",
-      "status": "draft",
-      "version": 2,
-      "rows": [
-        {
-          "label": "Μέτρια προς λίγο ψημένη",
-          "aliases": [
-            "medium rare",
-            "medium-rare",
-            "μέτρια προς ωμή",
-            "μίντιουμ ρέαρ",
-            "μεσαία προς λίγο"
-          ],
-          "count": 166
-        },
-        {
-          "label": "Μέτρια ψημένη",
-          "aliases": [
-            "medium",
-            "μέτρια",
-            "μέτριο",
-            "μίντιουμ"
-          ],
-          "count": 132
-        },
-        {
-          "label": "Μέτρια προς καλοψημένη",
-          "aliases": [
-            "medium well",
-            "medium-well",
-            "μέτρια προς καλά",
-            "μίντιουμ γουέλ"
-          ],
-          "count": 75
-        },
-        {
-          "label": "Καλοψημένη",
-          "aliases": [
-            "well done",
-            "well",
-            "well-done",
-            "καλά ψημένη",
-            "καλά",
-            "γουέλ νταν"
-          ],
-          "count": 36
-        },
-        {
-          "label": "Λίγο ψημένη",
-          "aliases": [
-            "rare",
-            "ρέαρ",
-            "με αίμα",
-            "ελαφρώς ψημένη",
-            "σενιάν"
-          ],
-          "count": 23
-        }
-      ]
-    },
-    {
-      "id": "pb-survey-weather",
-      "game": "Popular Answer",
-      "category": "Everyday Life",
-      "origin": "International",
-      "period": "2010s",
-      "profile": "Competitive",
-      "question": "Από πού μάθαιναν συνήθως τον καιρό οι συμμετέχοντες; Πες ένα συγκεκριμένο μέσο.",
-      "population": "Όσοι δήλωσαν τρόπο ενημέρωσης για τον καιρό τον Απρίλιο του 2015",
-      "date": "2015-04-10",
-      "sampleSize": 917,
-      "onePerPerson": true,
-      "verified": true,
-      "evidence": "weather-check.csv · 3 · Λήξη έρευνας 2015-04-10",
-      "source": "Weather Check",
-      "repeatKey": "pb-survey-weather",
-      "status": "draft",
-      "version": 2,
-      "rows": [
-        {
-          "label": "Προεγκατεστημένη εφαρμογή καιρού",
-          "aliases": [
-            "προεγκατεστημένη εφαρμογή",
-            "προεγκατεστημένη εφαρμογή κινητού",
-            "προεπιλεγμένη εφαρμογή",
-            "προεπιλεγμένη εφαρμογή καιρού"
-          ],
-          "count": 213
-        },
-        {
-          "label": "Τοπικές τηλεοπτικές ειδήσεις",
-          "aliases": [
-            "τοπικό δελτίο ειδήσεων",
-            "τοπικές ειδήσεις",
-            "δελτίο ειδήσεων",
-            "τηλεοπτικές ειδήσεις",
-            "τοπική τηλεόραση"
-          ],
-          "count": 189
-        },
-        {
-          "label": "Συγκεκριμένη ιστοσελίδα ή εφαρμογή",
-          "aliases": [
-            "ιστοσελίδα",
-            "ιστοσελίδα καιρού",
-            "σάιτ",
-            "site",
-            "συγκεκριμένη εφαρμογή",
-            "συγκεκριμένη ιστοσελίδα"
-          ],
-          "count": 175
-        },
-        {
-          "label": "The Weather Channel",
-          "aliases": [
-            "weather channel",
-            "κανάλι καιρού",
-            "κανάλι του καιρού"
-          ],
-          "count": 139
-        },
-        {
-          "label": "Αναζήτηση στο διαδίκτυο",
-          "aliases": [
-            "αναζήτηση",
-            "μηχανή αναζήτησης",
-            "αναζήτηση στο ίντερνετ",
-            "διαδικτυακή αναζήτηση"
-          ],
-          "count": 130
-        },
-        {
-          "label": "Εφημερίδα",
-          "aliases": [],
-          "count": 32
-        },
-        {
-          "label": "Ραδιόφωνο",
-          "aliases": [],
-          "count": 31
-        },
-        {
-          "label": "Ενημερωτικό δελτίο",
-          "aliases": [],
-          "count": 8
-        }
-      ]
-    },
-    {
-      "id": "pb-survey-three",
-      "game": "Popular Answer",
-      "category": "Everyday Life",
-      "origin": "International",
-      "period": "2010s",
-      "profile": "Casual",
-      "question": "Σε σειρά τριών καθισμάτων αεροπλάνου ποιος πρέπει να χρησιμοποιεί τα δύο εσωτερικά μπράτσα; Δεκτή και εναλλακτική πρόταση ως κατηγορία.",
-      "population": "Όσοι απάντησαν στο συγκεκριμένο ερώτημα της έρευνας για τις πτήσεις",
-      "date": "2014-09-05",
-      "sampleSize": 856,
-      "onePerPerson": true,
-      "verified": true,
-      "evidence": "flying-etiquette.csv · 6 · Πρώτη δημοσίευση στο αποθετήριο 2014-09-05",
-      "source": "Flying Etiquette Survey",
-      "repeatKey": "pb-survey-three",
-      "status": "draft",
-      "version": 2,
-      "rows": [
-        {
-          "label": "Να τα μοιράζονται",
-          "aliases": [
-            "όλοι",
-            "μοιρασιά",
-            "κοινή χρήση",
-            "και οι τρεις",
-            "να μοιράζονται"
-          ],
-          "count": 587
-        },
-        {
-          "label": "Ο μεσαίος",
-          "aliases": [
-            "μεσαίος",
-            "ο μεσαίος επιβάτης",
-            "αυτός στη μέση",
-            "ο επιβάτης στη μέση"
-          ],
-          "count": 119
-        },
-        {
-          "label": "Όποιος προλάβει πρώτος",
-          "aliases": [
-            "όποιος προλάβει",
-            "ο πρώτος",
-            "όποιος το πιάσει πρώτος"
-          ],
-          "count": 87
-        },
-        {
-          "label": "Άλλο",
-          "aliases": [
-            "κάτι άλλο",
-            "άλλη απάντηση",
-            "εναλλακτική πρόταση"
-          ],
-          "count": 45
-        },
-        {
-          "label": "Οι δύο ακριανοί",
-          "aliases": [
-            "οι ακριανοί",
-            "οι δυο άκρες",
-            "διάδρομος και παράθυρο",
-            "παράθυρο και διάδρομος"
-          ],
-          "count": 18
-        }
-      ]
-    },
-    {
-      "id": "pb-survey-bands",
-      "game": "Popular Answer",
-      "category": "Everyday Life",
-      "origin": "International",
-      "period": "2010s",
-      "profile": "Competitive",
-      "question": "Ποια κλίμακα ετήσιου οικογενειακού εισοδήματος δήλωσαν για την προηγούμενη χρονιά; Πες το κάτω όριο σε χιλιάδες δολάρια ή τη μη αριθμητική επιλογή.",
-      "population": "Όσοι επέλεξαν απάντηση στην ερώτηση εισοδήματος της έρευνας των Ευχαριστιών",
-      "date": "2015-11-17",
-      "sampleSize": 1025,
-      "onePerPerson": true,
-      "verified": true,
-      "evidence": "thanksgiving-2015-poll-data.csv · 64 · Ημερομηνία έρευνας 2015-11-17",
-      "source": "Thanksgiving 2015",
-      "repeatKey": "pb-survey-bands",
-      "status": "draft",
-      "version": 2,
-      "rows": [
-        {
-          "label": "25 έως κάτω από 50 χιλ. δολάρια",
-          "aliases": [
-            "25",
-            "25000",
-            "25.000",
-            "25 χιλιάδες",
-            "25-50",
-            "25 με 50"
-          ],
-          "count": 180
-        },
-        {
-          "label": "Δεν απαντώ",
-          "aliases": [
-            "δεν απαντάω",
-            "δεν απάντησαν",
-            "δεν θέλω να απαντήσω",
-            "άρνηση απάντησης",
-            "προτιμώ να μην απαντήσω"
-          ],
-          "count": 136
-        },
-        {
-          "label": "50 έως κάτω από 75 χιλ. δολάρια",
-          "aliases": [
-            "50",
-            "50000",
-            "50.000",
-            "50 χιλιάδες",
-            "50-75",
-            "50 με 75"
-          ],
-          "count": 135
-        },
-        {
-          "label": "75 έως κάτω από 100 χιλ. δολάρια",
-          "aliases": [
-            "75",
-            "75000",
-            "75.000",
-            "75 χιλιάδες",
-            "75-100",
-            "75 με 100"
-          ],
-          "count": 133
-        },
-        {
-          "label": "100 έως κάτω από 125 χιλ. δολάρια",
-          "aliases": [
-            "100",
-            "100000",
-            "100.000",
-            "100 χιλιάδες",
-            "100-125",
-            "100 με 125"
-          ],
-          "count": 111
-        },
-        {
-          "label": "200 χιλιάδες και άνω",
-          "aliases": [],
-          "count": 80
-        },
-        {
-          "label": "10 έως κάτω από 25 χιλ. δολάρια",
-          "aliases": [
-            "10",
-            "10000",
-            "10.000",
-            "10 χιλιάδες",
-            "10-25",
-            "10 με 25"
-          ],
-          "count": 68
-        },
-        {
-          "label": "0 έως κάτω από 10 χιλ. δολάρια",
-          "aliases": [
-            "0",
-            "0000",
-            "0.000",
-            "0 χιλιάδες",
-            "0-10",
-            "0 με 10"
-          ],
-          "count": 66
-        },
-        {
-          "label": "125 έως κάτω από 150 χιλ. δολάρια",
-          "aliases": [
-            "125",
-            "125000",
-            "125.000",
-            "125 χιλιάδες",
-            "125-150",
-            "125 με 150"
-          ],
-          "count": 49
-        },
-        {
-          "label": "150 έως κάτω από 175 χιλ. δολάρια",
-          "aliases": [
-            "150",
-            "150000",
-            "150.000",
-            "150 χιλιάδες",
-            "150-175",
-            "150 με 175"
-          ],
-          "count": 40
-        },
-        {
-          "label": "175 έως κάτω από 200 χιλ. δολάρια",
-          "aliases": [
-            "175",
-            "175000",
-            "175.000",
-            "175 χιλιάδες",
-            "175-200",
-            "175 με 200"
-          ],
-          "count": 27
-        }
-      ]
-    },
-    {
-      "id": "pb-survey-italy",
-      "game": "Popular Answer",
-      "category": "Food & Drinks",
-      "origin": "International",
-      "period": "2010s",
-      "profile": "Casual",
-      "question": "Πώς αξιολόγησαν την ιταλική κουζίνα; Πες βαθμό από το 1 έως το 5 ή την επιπλέον επιλογή χωρίς βαθμό.",
-      "population": "Όσοι έδωσαν βαθμό ή δήλωσαν άγνοια για τη συγκεκριμένη κουζίνα",
-      "date": "2014-06-25",
-      "sampleSize": 1264,
-      "onePerPerson": true,
-      "verified": true,
-      "evidence": "food-world-cup-data.csv · 23 · Πρώτη δημοσίευση στο αποθετήριο 2014-06-25",
-      "source": "Food World Cup",
-      "repeatKey": "pb-survey-italy",
-      "status": "draft",
-      "version": 2,
-      "rows": [
-        {
-          "label": "5",
-          "aliases": [
-            "πέντε",
-            "πάρα πολύ"
-          ],
-          "count": 607
-        },
-        {
-          "label": "4",
-          "aliases": [
-            "τέσσερα",
-            "πολύ"
-          ],
-          "count": 438
-        },
-        {
-          "label": "3",
-          "aliases": [
-            "τρία",
-            "μέτρια"
-          ],
-          "count": 144
-        },
-        {
-          "label": "Δεν τη γνωρίζω",
-          "aliases": [
-            "δεν την ξέρω",
-            "δεν ξέρω",
-            "δεν γνωρίζω",
-            "δεν τη ξέρω",
-            "δεν την γνωρίζω",
-            "δεν την έχω δοκιμάσει",
-            "άγνωστη",
-            "δεν τη γνωρίζουν",
-            "n/a"
-          ],
-          "count": 67
-        },
-        {
-          "label": "2",
-          "aliases": [
-            "δύο",
-            "λίγο"
-          ],
-          "count": 5
-        },
-        {
-          "label": "1",
-          "aliases": [
-            "ένα",
-            "καθόλου"
-          ],
-          "count": 3
-        }
-      ]
-    },
-    {
-      "id": "pb-survey-mexico",
-      "game": "Popular Answer",
-      "category": "Food & Drinks",
-      "origin": "International",
-      "period": "2010s",
-      "profile": "Casual",
-      "question": "Πώς αξιολόγησαν τη μεξικανική κουζίνα; Πες βαθμό από το 1 έως το 5 ή την επιπλέον επιλογή χωρίς βαθμό.",
-      "population": "Όσοι έδωσαν βαθμό ή δήλωσαν άγνοια για τη συγκεκριμένη κουζίνα",
-      "date": "2014-06-25",
-      "sampleSize": 1280,
-      "onePerPerson": true,
-      "verified": true,
-      "evidence": "food-world-cup-data.csv · 26 · Πρώτη δημοσίευση στο αποθετήριο 2014-06-25",
-      "source": "Food World Cup",
-      "repeatKey": "pb-survey-mexico",
-      "status": "draft",
-      "version": 2,
-      "rows": [
-        {
-          "label": "4",
-          "aliases": [
-            "τέσσερα",
-            "πολύ"
-          ],
-          "count": 517
-        },
-        {
-          "label": "5",
-          "aliases": [
-            "πέντε",
-            "πάρα πολύ"
-          ],
-          "count": 366
-        },
-        {
-          "label": "3",
-          "aliases": [
-            "τρία",
-            "μέτρια"
-          ],
-          "count": 290
-        },
-        {
-          "label": "Δεν τη γνωρίζω",
-          "aliases": [
-            "δεν την ξέρω",
-            "δεν ξέρω",
-            "δεν γνωρίζω",
-            "δεν τη ξέρω",
-            "δεν την γνωρίζω",
-            "δεν την έχω δοκιμάσει",
-            "άγνωστη",
-            "δεν τη γνωρίζουν",
-            "n/a"
-          ],
-          "count": 58
-        },
-        {
-          "label": "2",
-          "aliases": [
-            "δύο",
-            "λίγο"
-          ],
-          "count": 42
-        },
-        {
-          "label": "1",
-          "aliases": [
-            "ένα",
-            "καθόλου"
-          ],
-          "count": 7
-        }
-      ]
-    },
-    {
-      "id": "pb-survey-france",
-      "game": "Popular Answer",
-      "category": "Food & Drinks",
-      "origin": "International",
-      "period": "2010s",
-      "profile": "Standard",
-      "question": "Πώς αξιολόγησαν τη γαλλική κουζίνα; Πες βαθμό από το 1 έως το 5 ή την επιπλέον επιλογή χωρίς βαθμό.",
-      "population": "Όσοι έδωσαν βαθμό ή δήλωσαν άγνοια για τη συγκεκριμένη κουζίνα",
-      "date": "2014-06-25",
-      "sampleSize": 1264,
-      "onePerPerson": true,
-      "verified": true,
-      "evidence": "food-world-cup-data.csv · 17 · Πρώτη δημοσίευση στο αποθετήριο 2014-06-25",
-      "source": "Food World Cup",
-      "repeatKey": "pb-survey-france",
-      "status": "draft",
-      "version": 2,
-      "rows": [
-        {
-          "label": "4",
-          "aliases": [
-            "τέσσερα",
-            "πολύ"
-          ],
-          "count": 370
-        },
-        {
-          "label": "3",
-          "aliases": [
-            "τρία",
-            "μέτρια"
-          ],
-          "count": 327
-        },
-        {
-          "label": "5",
-          "aliases": [
-            "πέντε",
-            "πάρα πολύ"
-          ],
-          "count": 265
-        },
-        {
-          "label": "Δεν τη γνωρίζω",
-          "aliases": [
-            "δεν την ξέρω",
-            "δεν ξέρω",
-            "δεν γνωρίζω",
-            "δεν τη ξέρω",
-            "δεν την γνωρίζω",
-            "δεν την έχω δοκιμάσει",
-            "άγνωστη",
-            "δεν τη γνωρίζουν",
-            "n/a"
-          ],
-          "count": 218
-        },
-        {
-          "label": "2",
-          "aliases": [
-            "δύο",
-            "λίγο"
-          ],
-          "count": 72
-        },
-        {
-          "label": "1",
-          "aliases": [
-            "ένα",
-            "καθόλου"
-          ],
-          "count": 12
-        }
-      ]
-    },
-    {
-      "id": "pb-survey-china",
-      "game": "Popular Answer",
-      "category": "Food & Drinks",
-      "origin": "International",
-      "period": "2010s",
-      "profile": "Standard",
-      "question": "Πώς αξιολόγησαν την κινεζική κουζίνα; Πες βαθμό από το 1 έως το 5 ή την επιπλέον επιλογή χωρίς βαθμό.",
-      "population": "Όσοι έδωσαν βαθμό ή δήλωσαν άγνοια για τη συγκεκριμένη κουζίνα",
-      "date": "2014-06-25",
-      "sampleSize": 1280,
-      "onePerPerson": true,
-      "verified": true,
-      "evidence": "food-world-cup-data.csv · 36 · Πρώτη δημοσίευση στο αποθετήριο 2014-06-25",
-      "source": "Food World Cup",
-      "repeatKey": "pb-survey-china",
-      "status": "draft",
-      "version": 2,
-      "rows": [
-        {
-          "label": "4",
-          "aliases": [
-            "τέσσερα",
-            "πολύ"
-          ],
-          "count": 462
-        },
-        {
-          "label": "3",
-          "aliases": [
-            "τρία",
-            "μέτρια"
-          ],
-          "count": 368
-        },
-        {
-          "label": "5",
-          "aliases": [
-            "πέντε",
-            "πάρα πολύ"
-          ],
-          "count": 226
-        },
-        {
-          "label": "Δεν τη γνωρίζω",
-          "aliases": [
-            "δεν την ξέρω",
-            "δεν ξέρω",
-            "δεν γνωρίζω",
-            "δεν τη ξέρω",
-            "δεν την γνωρίζω",
-            "δεν την έχω δοκιμάσει",
-            "άγνωστη",
-            "δεν τη γνωρίζουν",
-            "n/a"
-          ],
-          "count": 122
-        },
-        {
-          "label": "2",
-          "aliases": [
-            "δύο",
-            "λίγο"
-          ],
-          "count": 84
-        },
-        {
-          "label": "1",
-          "aliases": [
-            "ένα",
-            "καθόλου"
-          ],
-          "count": 18
-        }
-      ]
-    },
-    {
-      "id": "pb-survey-parents",
-      "game": "Popular Answer",
-      "category": "Everyday Life",
-      "origin": "International",
-      "period": "2010s",
-      "profile": "Casual",
-      "question": "Πόσο συχνά πετούσαν με αεροπλάνο οι γονείς ανηλίκων της έρευνας; Πες μία επιλογή της έρευνας, όπως δόθηκε στο ερωτηματολόγιο.",
-      "population": "Όσοι δήλωσαν παιδί κάτω των 18 ετών και απάντησαν για τη συχνότητα πτήσεων",
-      "date": "2014-09-05",
-      "sampleSize": 189,
-      "onePerPerson": true,
-      "verified": true,
-      "evidence": "flying-etiquette.csv · 2 (5 = Yes) · Πρώτη δημοσίευση στο αποθετήριο 2014-09-05",
-      "source": "Flying Etiquette Survey",
-      "repeatKey": "pb-survey-parents",
-      "status": "draft",
-      "version": 2,
-      "rows": [
-        {
-          "label": "Μία φορά τον χρόνο ή λιγότερο",
-          "aliases": [
-            "κάθε χρόνο",
-            "μια φορά τον χρόνο",
-            "μια φορά το χρόνο",
-            "σπάνια",
-            "ετησίως",
-            "μια φορά τον χρόνο ή λιγότερο συχνά",
-            "μια φορά το έτος"
-          ],
-          "count": 138
-        },
-        {
-          "label": "Μία φορά τον μήνα ή λιγότερο",
-          "aliases": [
-            "κάθε μήνα",
-            "μία φορά τον μήνα",
-            "μια φορά το μήνα",
-            "μηνιαία"
-          ],
-          "count": 40
-        },
-        {
-          "label": "Μερικές φορές τον μήνα",
-          "aliases": [
-            "λίγες φορές τον μήνα",
-            "αρκετές φορές τον μήνα",
-            "μερικές φορές το μήνα"
-          ],
-          "count": 8
-        },
-        {
-          "label": "Κάθε μέρα",
-          "aliases": [],
-          "count": 2
-        },
-        {
-          "label": "Μερικές φορές την εβδομάδα",
-          "aliases": [
-            "λίγες φορές την εβδομάδα",
-            "αρκετές φορές την εβδομάδα",
-            "μερικές φορές τη βδομάδα"
-          ],
-          "count": 1
-        }
-      ]
-    },
-    {
-      "id": "pb-survey-education",
-      "game": "Popular Answer",
-      "category": "Everyday Life",
-      "origin": "International",
-      "period": "2010s",
-      "profile": "Standard",
-      "question": "Τι επίπεδο σπουδών δήλωσαν στην αμερικανική έρευνα για τις πτήσεις;",
-      "population": "Όσοι απάντησαν στην ερώτηση για τις σπουδές τους",
-      "date": "2014-09-05",
-      "sampleSize": 1001,
-      "onePerPerson": true,
-      "verified": true,
-      "evidence": "flying-etiquette.csv · 26 · Πρώτη δημοσίευση στο αποθετήριο 2014-09-05",
-      "source": "Flying Etiquette Survey",
-      "repeatKey": "pb-survey-education",
-      "status": "draft",
-      "version": 2,
-      "rows": [
-        {
-          "label": "Πτυχίο πανεπιστημίου",
-          "aliases": [
-            "πτυχίο",
-            "πτυχίο ΑΕΙ",
-            "μπάτσελορ",
-            "bachelor"
-          ],
-          "count": 325
-        },
-        {
-          "label": "Μερικές σπουδές σε κολέγιο ή διετές πτυχίο",
-          "aliases": [
-            "διετές πτυχίο",
-            "μερικές σπουδές",
-            "κάποιες σπουδές σε κολέγιο",
-            "associate degree"
-          ],
-          "count": 286
-        },
-        {
-          "label": "Μεταπτυχιακός ή διδακτορικός τίτλος",
-          "aliases": [
-            "μεταπτυχιακό",
-            "διδακτορικό",
-            "μάστερ"
-          ],
-          "count": 284
-        },
-        {
-          "label": "Απολυτήριο λυκείου",
-          "aliases": [
-            "λύκειο",
-            "απόφοιτος λυκείου"
-          ],
-          "count": 98
-        },
-        {
-          "label": "Χωρίς απολυτήριο λυκείου",
-          "aliases": [
-            "δεν τελείωσε το λύκειο",
-            "χωρίς απολυτήριο"
-          ],
-          "count": 8
-        }
-      ]
-    },
-    {
-      "id": "pb-survey-flight-region",
-      "game": "Popular Answer",
-      "category": "Everyday Life",
-      "origin": "International",
-      "period": "2010s",
-      "profile": "Competitive",
-      "question": "Σε ποιες απογραφικές περιφέρειες των ΗΠΑ έμεναν όσοι συμμετείχαν στην έρευνα για τις πτήσεις; Δεκτά και τα αγγλικά ονόματα.",
-      "population": "Όσοι δήλωσαν περιφέρεια κατοικίας στην έρευνα για τις πτήσεις",
-      "date": "2014-09-05",
-      "sampleSize": 998,
-      "onePerPerson": true,
-      "verified": true,
-      "evidence": "flying-etiquette.csv · 27 · Πρώτη δημοσίευση στο αποθετήριο 2014-09-05",
-      "source": "Flying Etiquette Survey",
-      "repeatKey": "pb-survey-flight-region",
-      "status": "draft",
-      "version": 2,
-      "rows": [
-        {
-          "label": "Ειρηνικός",
-          "aliases": [
-            "pacific"
-          ],
-          "count": 218
-        },
-        {
-          "label": "Νότιος Ατλαντικός",
-          "aliases": [
-            "south atlantic"
-          ],
-          "count": 164
-        },
-        {
-          "label": "Ανατολικές Βορειοκεντρικές Πολιτείες",
-          "aliases": [
-            "east north central"
-          ],
-          "count": 148
-        },
-        {
-          "label": "Μέσος Ατλαντικός",
-          "aliases": [
-            "middle atlantic"
-          ],
-          "count": 137
-        },
-        {
-          "label": "Δυτικές Νοτιοκεντρικές Πολιτείες",
-          "aliases": [
-            "west south central"
-          ],
-          "count": 94
-        },
-        {
-          "label": "Δυτικές Βορειοκεντρικές Πολιτείες",
-          "aliases": [
-            "west north central"
-          ],
-          "count": 75
-        },
-        {
-          "label": "Νέα Αγγλία",
-          "aliases": [
-            "new england"
-          ],
-          "count": 65
-        },
-        {
-          "label": "Ορεινές Πολιτείες",
-          "aliases": [
-            "mountain"
-          ],
-          "count": 63
-        },
-        {
-          "label": "Ανατολικές Νοτιοκεντρικές Πολιτείες",
-          "aliases": [
-            "east south central"
-          ],
-          "count": 34
-        }
-      ]
-    },
-    {
-      "id": "pb-survey-recline-income",
-      "game": "Popular Answer",
-      "category": "Everyday Life",
-      "origin": "International",
-      "period": "2010s",
-      "profile": "Competitive",
-      "question": "Πόσο συχνά έγερναν πίσω το κάθισμα στο αεροπλάνο όσοι δήλωσαν οικογενειακό εισόδημα από 100 έως κάτω από 150 χιλιάδες δολάρια;",
-      "population": "Ερωτηθέντες στο συγκεκριμένο εισοδηματικό εύρος που απάντησαν για την κλίση του καθίσματος",
-      "date": "2014-09-05",
-      "sampleSize": 147,
-      "onePerPerson": true,
-      "verified": true,
-      "evidence": "flying-etiquette.csv · 3 (25 = $100,000 - $149,999) · Πρώτη δημοσίευση στο αποθετήριο 2014-09-05",
-      "source": "Flying Etiquette Survey",
-      "repeatKey": "pb-survey-recline-income",
-      "status": "draft",
-      "version": 2,
-      "rows": [
-        {
-          "label": "Συνήθως",
-          "aliases": [
-            "τις περισσότερες φορές",
-            "συχνά"
-          ],
-          "count": 36
-        },
-        {
-          "label": "Πού και πού",
-          "aliases": [
-            "σπάνια",
-            "μερικές φορές",
-            "καμιά φορά",
-            "περιστασιακά",
-            "κάπου κάπου"
-          ],
-          "count": 35
-        },
-        {
-          "label": "Ποτέ",
-          "aliases": [],
-          "count": 29
-        },
-        {
-          "label": "Πάντα",
-          "aliases": [
-            "κάθε φορά"
-          ],
-          "count": 27
-        },
-        {
-          "label": "Περίπου τις μισές φορές",
-          "aliases": [
-            "τις μισές φορές",
-            "μισές φορές",
-            "μία στις δύο",
-            "50%"
-          ],
-          "count": 20
-        }
-      ]
-    },
-    {
-      "id": "pb-survey-weather-age",
-      "game": "Popular Answer",
-      "category": "Everyday Life",
-      "origin": "International",
-      "period": "2010s",
-      "profile": "Competitive",
-      "question": "Πού έβλεπαν ή άκουγαν συνήθως την πρόγνωση καιρού οι συμμετέχοντες ηλικίας 45 έως 59 ετών;",
-      "population": "Άτομα 45 έως 59 ετών που δήλωσαν τρόπο ενημέρωσης για τον καιρό τον Απρίλιο του 2015",
-      "date": "2015-04-10",
-      "sampleSize": 278,
-      "onePerPerson": true,
-      "verified": true,
-      "evidence": "weather-check.csv · 3 (6 = 45 - 59) · Λήξη έρευνας 2015-04-10",
-      "source": "Weather Check",
-      "repeatKey": "pb-survey-weather-age",
-      "status": "draft",
-      "version": 2,
-      "rows": [
-        {
-          "label": "Τοπικές τηλεοπτικές ειδήσεις",
-          "aliases": [
-            "τοπικό δελτίο ειδήσεων",
-            "τοπικές ειδήσεις",
-            "δελτίο ειδήσεων",
-            "τηλεοπτικές ειδήσεις",
-            "τοπική τηλεόραση"
-          ],
-          "count": 67
-        },
-        {
-          "label": "Συγκεκριμένη ιστοσελίδα ή εφαρμογή",
-          "aliases": [
-            "ιστοσελίδα",
-            "ιστοσελίδα καιρού",
-            "σάιτ",
-            "site",
-            "συγκεκριμένη εφαρμογή",
-            "συγκεκριμένη ιστοσελίδα"
-          ],
-          "count": 57
-        },
-        {
-          "label": "Προεγκατεστημένη εφαρμογή καιρού",
-          "aliases": [
-            "προεγκατεστημένη εφαρμογή",
-            "προεγκατεστημένη εφαρμογή κινητού",
-            "προεπιλεγμένη εφαρμογή",
-            "προεπιλεγμένη εφαρμογή καιρού"
-          ],
-          "count": 51
-        },
-        {
-          "label": "The Weather Channel",
-          "aliases": [
-            "weather channel",
-            "κανάλι καιρού",
-            "κανάλι του καιρού"
-          ],
-          "count": 49
-        },
-        {
-          "label": "Αναζήτηση στο διαδίκτυο",
-          "aliases": [
-            "αναζήτηση",
-            "μηχανή αναζήτησης",
-            "αναζήτηση στο ίντερνετ",
-            "διαδικτυακή αναζήτηση"
-          ],
-          "count": 33
-        },
-        {
-          "label": "Εφημερίδα",
-          "aliases": [],
-          "count": 13
-        },
-        {
-          "label": "Ραδιόφωνο",
-          "aliases": [],
-          "count": 6
-        },
-        {
-          "label": "Ενημερωτικό δελτίο",
-          "aliases": [],
-          "count": 2
-        }
-      ]
+      ],
+      "author": "FiveThirtyEight",
+      "topic": "walk"
     }
   ]
 }
