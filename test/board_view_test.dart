@@ -50,6 +50,11 @@ void main() {
     expect(find.byIcon(Icons.cancel_outlined), findsOneWidget);
     expect(find.byType(IconButton), findsNothing);
     expect(find.bySemanticsLabel('Λάθος θέση'), findsOneWidget);
+    // Values line up at the edge, whatever the length of the names.
+    final edge = t.getTopRight(find.byType(BoardAnswer).first).dx;
+    for (final value in ['8.849 μ.', '3.403 μ.']) {
+      expect(t.getTopRight(find.text(value)).dx, moreOrLessEquals(edge));
+    }
   });
 
   testWidgets('a board without ends tells found answers from closed ones', (

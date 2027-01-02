@@ -117,7 +117,12 @@ class BoardAnswer extends StatelessWidget {
       ),
       if (item.value case final value?) ...[
         const SizedBox(width: 10),
-        Flexible(child: Text(value, textAlign: TextAlign.end)),
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width * .4,
+          ),
+          child: Text(value, textAlign: TextAlign.end),
+        ),
       ],
     ],
   );
