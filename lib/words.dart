@@ -23,13 +23,16 @@ String _key(String s) {
       );
 }
 
+String _bare(String key) => key.replaceFirst(_article, '');
+final _article = RegExp(r'^(ο|η|το|οι|τα|τον|την|τη|τουσ|τισ|των) (?=.)');
+
 bool matchesSurveyAnswer(RowData row, String input) {
   final answer = _key(input);
   final label = row['label'] as String;
   if ([
     label,
     ...(row['aliases'] as List).cast<String>(),
-  ].any((value) => _key(value) == answer)) {
+  ].any((v) => _bare(_key(v)) == _bare(answer))) {
     return true;
   }
   // The source uses an open-ended count. Accept a specific count in that bin.
@@ -54,7 +57,6 @@ bool eligibleSurvey(RowData card, String profile) {
       rows.length < 5 ||
       n is! int ||
       n < 100 ||
-      card['onePerPerson'] != true ||
       card['verified'] != true)
     return false;
   for (final field in ['question', 'population', 'date', 'evidence']) {
@@ -63,6 +65,13 @@ bool eligibleSurvey(RowData card, String profile) {
   }
   final date = DateTime.tryParse(card['date']);
   if (date == null || date.toIso8601String().split('T').first != card['date'])
+    return false;
+  // People either gave one answer or rated every option on its own.
+  final rated = card['onePerPerson'] == false;
+  final measure = card['measure'];
+  if (rated
+      ? measure is! String || measure.trim().isEmpty
+      : card['onePerPerson'] != true)
     return false;
   final names = <String>{};
   int total = 0, previous = n;
@@ -85,12 +94,18 @@ bool eligibleSurvey(RowData card, String profile) {
     previous = count;
     total += count;
   }
-  final first = rows.first['count'] as int;
-  return total == n &&
+  // One answer: how many gave the first. Ratings: how much the top five hold.
+  final topFive = rows
+      .take(5)
+      .fold<int>(0, (sum, r) => sum + r['count'] as int);
+  final (top, whole, casual, standard) = rated
+      ? (topFive, total, 60, 50)
+      : (rows.first['count'] as int, n, 40, 25);
+  return (rated || total == n) &&
       profile ==
-          (100 * first >= 40 * n
+          (100 * top >= casual * whole
               ? 'Casual'
-              : 100 * first >= 25 * n
+              : 100 * top >= standard * whole
               ? 'Standard'
               : 'Competitive');
 }
@@ -480,13 +495,18 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
       ),
   ];
 
-  Widget surveySample() =>
-      note("${card['population']} · Δείγμα: ${card['sampleSize']}");
+  Widget surveySample() => note(
+    [
+      card['population'],
+      'Δείγμα: ${card['sampleSize']}',
+      ?card['measure'],
+    ].join(' · '),
+  );
 
   Widget surveySource() {
     final title = card['source'];
     final citation = title is String && title.trim().isNotEmpty
-        ? "FiveThirtyEight · $title · ${card['date']}"
+        ? [?card['author'], title, card['date']].join(' · ')
         : card['evidence'];
     return SelectableText('Πηγή: $citation');
   }

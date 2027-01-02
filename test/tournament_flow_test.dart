@@ -91,7 +91,7 @@ void main() {
         if (index == 2) {
           expect(scope.tournament.cards, [false, false]);
           if (finale == 'Popular Answer') {
-            expect(table.session.cards, hasLength(8));
+            expect(table.session.cards.length, greaterThanOrEqualTo(8));
             expect(find.text('Έναρξη'), findsOneWidget);
           }
         }

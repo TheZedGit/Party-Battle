@@ -15,8 +15,8 @@
     "editorial/rush.json": "5c900c90e9d14b59da32836cde1232763ec15ce9ae906d916b6025e3471439d7",
     "tool/numeric.mjs": "68ef3da7b3224a4ee868aa83c36446c75f6de8a8b4c652e6524c8c580f857f27",
     "editorial/knowledge.txt": "c37c423bc33cb53452d54de9b589628f1c411077bc8f12010e8d37592e5678fe",
-    "editorial/survey.json": "cdc12358af2f06f6e860e2fe6fc41b75b147240a995585b68af0f452e13b4e81",
-    "editorial/survey-intake.json": "d8ee948554e8053256b22e5c6a1da2f46b2e661aa37d749c6dfbd2b8185b5f6d"
+    "editorial/survey.json": "4e0c98aa962ea41212d73b59f02b4035fef8849c12ab6d8e1f6ec2b874d1496a",
+    "editorial/survey-intake.json": "e7204509aa38c0d37df92f21f4d452ba12613f9dfb22b3b7e9e3ff58b47ad5bd"
   },
   "categoryTriplesByProfile": 168,
   "files": {
@@ -51,9 +51,9 @@
       "sha256": "4e9da9ab71f8b8239d38de24d6f0900130bb9cead5afed925ce346174ab6e761"
     },
     "content/el/survey.json": {
-      "rows": 24,
-      "keys": 24,
-      "sha256": "cdc12358af2f06f6e860e2fe6fc41b75b147240a995585b68af0f452e13b4e81"
+      "rows": 29,
+      "keys": 29,
+      "sha256": "4e0c98aa962ea41212d73b59f02b4035fef8849c12ab6d8e1f6ec2b874d1496a"
     }
   }
 }

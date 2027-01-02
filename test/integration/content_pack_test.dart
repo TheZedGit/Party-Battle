@@ -49,21 +49,36 @@ void main() {
       }
     },
   );
-  test(
-    'Popular Answer varies survey formats within the first board group',
-    () async {
+  test('A Popular Answer match never asks about one topic twice', () async {
+    for (var run = 0; run < 20; run++) {
       final catalog = await Catalog.load();
-      final selected = {'Everyday Life', 'Food & Drinks', 'Sports'};
-      final cards = catalog.draw(
-        'Popular Answer',
-        'Standard',
-        categories: selected,
-      );
-      bool rating(Map<String, dynamic> row) =>
-          (row['question'] as String).startsWith('Πώς αξιολόγησαν');
-      expect(cards.take(4).map(rating), [false, true, false, true]);
-    },
-  );
+      for (final profile in catalogProfiles) {
+        // The second match still has unseen boards of other topics.
+        for (var match = 0; match < 2; match++) {
+          final cards = catalog.draw(
+            'Popular Answer',
+            profile,
+            categories: {'Everyday Life', 'Gaming', 'Sports'},
+          );
+          final board = cards.take(4).toList();
+          expect(board.map((c) => c['topic']).toSet(), hasLength(4));
+          // What people like gives away what they dislike. Only Competitive
+          // has too few subjects to keep the two kinds of music apart.
+          final subjects = board.map(
+            (c) => (c['id'] as String)
+                .replaceFirst(RegExp(r'-(wo)?men$'), '')
+                .replaceFirst(RegExp(r'-no$'), ''),
+          );
+          expect(
+            subjects.toSet(),
+            hasLength(profile == 'Competitive' ? 3 : 4),
+            reason: '$subjects',
+          );
+          board.forEach(catalog.mark);
+        }
+      }
+    }
+  });
   test(
     'App reads every generated category triple with actual profile constraints',
     () async {

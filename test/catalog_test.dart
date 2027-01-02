@@ -198,7 +198,7 @@ void main() {
         'Ten Seconds': 50,
         'Charades': 61,
         'Word Rush': 22,
-        'Popular Answer': 8,
+        'Popular Answer': {'Casual': 10, 'Standard': 11, 'Competitive': 8}[p]!,
       }.entries) {
         final cards = bank.draw(entry.key, p);
         expect(cards.length, entry.value, reason: '${entry.key} $p');
@@ -219,7 +219,12 @@ void main() {
     );
     for (final profile in catalogProfiles) {
       final cards = catalog.draw(game, profile, filters: published);
-      expect(cards, hasLength(8));
+      // Two matches of four boards without a repeat.
+      expect(cards.length, greaterThanOrEqualTo(8));
+      expect(
+        catalog.ready(game, profile, categories: {'Everyday Life'}),
+        isTrue,
+      );
       expect(
         cards.map((card) => card['category']),
         everyElement(isIn(['Everyday Life', 'Food & Drinks'])),
@@ -345,7 +350,7 @@ void main() {
           expect(shown(4), rows[4]['label']);
           expect(opened(), [rows[0]['label'], rows[1]['label']]);
           expect(
-            find.textContaining('FiveThirtyEight · ${card['source']}'),
+            find.textContaining('${card['author']} · ${card['source']}'),
             findsOneWidget,
           );
           await tapLabel('Κλείδωμα σκορ');
