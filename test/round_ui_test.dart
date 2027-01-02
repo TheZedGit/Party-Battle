@@ -60,7 +60,6 @@ void main() {
       await tester.pump();
     }
 
-    await tap('Έτοιμοι');
     await tap('Έναρξη');
     expect(find.text('3'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));

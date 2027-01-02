@@ -226,13 +226,11 @@ void main() {
           ? _BuzzerFixture('Rapid Quiz', cards)
           : words.Fixture('Rapid Quiz', cards);
       await _open(t, QuizGame(session: session));
-      _expectProjection(t, 'handoff');
+      _expectProjection(t, buzzer ? 'handoff' : 'ready');
       if (buzzer) {
         for (final team in session.teams) {
           await words.tap(t, 'Έτοιμη ομάδα · $team');
         }
-      } else {
-        await words.tap(t, 'Έτοιμοι');
       }
       await _countdown(t);
       final card = session.exposed.single;

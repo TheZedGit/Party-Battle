@@ -55,7 +55,6 @@ void main() {
 
     for (final skip in [true, false]) {
       if (skip) {
-        await press('Έτοιμοι');
         await press('Έναρξη');
         await t.pump(const Duration(seconds: 3));
       }

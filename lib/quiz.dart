@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'cue_flash.dart';
 import 'hub.dart' show SessionTable;
 import 'judge.dart';
 import 'lan/board.dart';
@@ -48,8 +49,34 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
   bool get changed => initialDecision != null && initialDecision != success;
   bool split = false;
   bool get canLock => !changed || split || approvals.length == s.teams.length;
-  _Step phase = _Step.handoff;
+  late _Step phase = opening;
   bool get rank => s.game == 'Rank It';
+
+  /// Rapid Fire has one team and nothing to prepare, so one press starts it.
+  _Step get opening => rank || buzzer ? _Step.handoff : _Step.ready;
+
+  /// A decision locks by itself, unless the judge takes it back in time.
+  /// After a pass or a timeout the answer is still to be read aloud.
+  static const _lockSeconds = 3;
+  bool locking = false;
+  bool _covered = false;
+
+  /// A sheet over the game hides the way back. The time starts again after it.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final covered = ModalRoute.isCurrentOf(context) == false;
+    if (covered == _covered) return;
+    _covered = covered;
+    if (!locking) return;
+    if (covered) {
+      stopClock();
+      seconds = _lockSeconds;
+    } else {
+      startClock(_lockSeconds, lock);
+    }
+  }
+
   String get acceptedAnswer =>
       [card['answer'], ...?card['aliases'] as List?].join(' / ');
   bool get buzzer => sharedAttempt(s.game, attempt);
@@ -163,7 +190,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
     judge(false, skipped: true);
   }
 
-  void judge(bool correct, {bool skipped = false}) {
+  void judge(bool correct, {bool skipped = false, bool remote = false}) {
     if (phase != _Step.judge) return;
     if (!skipped && initialDecision == null) {
       playCue(context, correct ? GameCue.correct : GameCue.wrong);
@@ -175,6 +202,25 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
       success = correct;
       phase = _Step.review;
     });
+    // A screen reader needs longer than that to reach the way back, and a
+    // judge on another phone may have one that this phone does not know of.
+    if (skipped ||
+        remote ||
+        changed ||
+        MediaQuery.accessibleNavigationOf(context)) {
+      return;
+    }
+    locking = true;
+    startClock(_lockSeconds, lock);
+  }
+
+  void reconsider() {
+    if (phase != _Step.review) return;
+    stopClock();
+    accept(() {
+      locking = false;
+      phase = _Step.judge;
+    });
   }
 
   void disagree() => accept(() {
@@ -185,6 +231,8 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
 
   void lock() {
     if (phase != _Step.review || !canLock) return;
+    stopClock();
+    locking = false;
     final tournament = TournamentScope.maybeOf(context);
     final earned = success ? points : 0;
     scores[fastest ?? team] += earned;
@@ -218,7 +266,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
       split = false;
       success = false;
       expired = false;
-      phase = _Step.handoff;
+      phase = opening;
     });
     if (sameRapidFireTurn) reveal();
   }
@@ -399,6 +447,8 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
       player: active != null && !buzzer ? player : null,
       seconds: switch (phase) {
         _Step.countdown || _Step.buzz || _Step.answer => seconds,
+        // Connected phones show it, and drop a tap that comes too late.
+        _Step.review when locking => seconds,
         _ => null,
       },
       prompt: buzzer && (buzzing || answering || judging || reviewing)
@@ -445,11 +495,10 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
         if (reading) 'Χρόνος 10″': answer,
         if (answering && !rank) 'Πάσο': pass,
         if (judging) ...{
-          'Σωστό': () => judge(true),
-          'Λάθος': () => judge(false),
+          'Σωστό': () => judge(true, remote: true),
+          'Λάθος': () => judge(false, remote: true),
         },
-        if (reviewing && !rank && !expired)
-          'Αλλαγή απόφασης': () => accept(() => phase = _Step.judge),
+        if (reviewing && !rank && !expired) 'Αλλαγή απόφασης': reconsider,
         if (reviewing && canLock) 'Κλείδωμα': lock,
       },
       child: buildBoard(
@@ -472,7 +521,10 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
     if (phase == _Step.countdown)
       return RoundTimer(seconds: seconds, showSecondsMark: false);
     if (phase == _Step.done) return const SizedBox.shrink();
-    final verdict = heading(success ? 'Σωστά!  +$points' : 'Χωρίς πόντο');
+    final verdict = Verdict(
+      success ? 'Σωστά!  +$points' : 'Χωρίς πόντο',
+      correct: success,
+    );
     final content = <Widget>[
       if (phase != _Step.buzz && !(rank && phase == _Step.answer))
         hint('${s.teams[0]}  ${scores[0]}   •   ${scores[1]}  ${s.teams[1]}'),
@@ -562,7 +614,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
           if (!rank) verdict,
           if (!rank && !expired)
             TextButton(
-              onPressed: () => accept(() => phase = _Step.judge),
+              onPressed: reconsider,
               child: const Text('Αλλαγή απόφασης'),
             ),
           if (split)
@@ -586,7 +638,9 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
             NoAgreement(settled: false, onPressed: disagree),
           ],
           button('Κλείδωμα', canLock ? lock : null),
-          if (!rank && !buzzer && index % 3 < 2)
+          if (locking)
+            hint('Κλειδώνει μόνο του σε $seconds″.')
+          else if (!rank && !buzzer && index % 3 < 2)
             hint('Με το κλείδωμα ανοίγει η επόμενη ερώτηση της ίδιας ομάδας.'),
         ],
       ],

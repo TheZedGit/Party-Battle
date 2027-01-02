@@ -8,6 +8,7 @@ import 'package:party_battle/catalog.dart';
 import 'package:party_battle/game.dart';
 import 'package:party_battle/main.dart';
 import 'package:party_battle/recovery.dart';
+import 'package:party_battle/saving_cover.dart';
 import 'package:party_battle/tournament.dart';
 
 class _PausedStore implements SaveStore {
@@ -45,6 +46,14 @@ void main() {
       'attempt': {'turn': 1},
     });
     await t.pump();
+    // A normal write is over by now. The screen stays, without taking taps.
+    expect(find.byKey(const Key('saving-match')), findsNothing);
+    final game = find.byKey(const Key('Rapid Quiz'));
+    await t.ensureVisible(game);
+    await t.pump();
+    await t.tap(game, warnIfMissed: false);
+    await t.pump(SavingCover.patience);
+    expect(find.byKey(const Key('continue')), findsNothing);
     expect(find.byKey(const Key('saving-match')), findsOneWidget);
     journal.clear();
     store.writeGate.complete();

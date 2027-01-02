@@ -170,7 +170,6 @@ void main() {
       await words.tap(t, 'Κλείδωμα');
     }
 
-    await words.tap(t, 'Έτοιμοι');
     await words.tap(t, 'Έναρξη');
     await t.pump(const Duration(seconds: 3));
     await question();
@@ -185,7 +184,6 @@ void main() {
       expect(listening, findsOneWidget);
     }
     await answer();
-    await words.tap(t, 'Έτοιμοι');
     await words.tap(t, 'Έναρξη');
     await t.pump(const Duration(seconds: 3));
     await question();
@@ -225,8 +223,6 @@ void main() {
         for (final team in s.teams) {
           await words.tap(t, 'Έτοιμη ομάδα · $team');
         }
-      } else if (i % 3 == 0) {
-        await words.tap(t, 'Έτοιμοι');
       }
       if (i >= 12 || i % 3 == 0) {
         await words.tap(t, 'Έναρξη');

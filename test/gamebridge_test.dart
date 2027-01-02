@@ -108,8 +108,6 @@ void main() {
       );
       LanFrame frame() => tester.widget<LanFrame>(find.byType(LanFrame));
 
-      frame().actions['Έτοιμοι']!();
-      await tester.pump();
       frame().actions['Έναρξη']!();
       await tester.pump();
       await tester.pump(const Duration(seconds: 3));
