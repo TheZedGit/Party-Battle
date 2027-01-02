@@ -296,7 +296,7 @@ class Catalog {
     }
   }
 
-  // Preserve level slots while favoring knowledge questions and rotating
+  // Preserve level slots, ask four knowledge questions per sum and rotate
   // through the available arithmetic patterns.
   void _spreadQuestions(List<RowData> rows) {
     final levels = <String, List<int>>{};
@@ -316,7 +316,7 @@ class Catalog {
       while (groups.isNotEmpty) {
         final cycle = groups.keys.toList()..shuffle();
         for (final key in cycle) {
-          for (int i = 0; i < 2 && knowledge.moveNext(); i++) {
+          for (int i = 0; i < 4 && knowledge.moveNext(); i++) {
             rows[slots[index++]] = knowledge.current;
           }
           final options = groups[key]!;
