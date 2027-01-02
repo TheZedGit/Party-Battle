@@ -694,6 +694,7 @@ class _WordsGameState extends State<WordsGame> with RoundClock<WordsGame> {
             game: s.game,
             compact: true,
             card: '$round:$word:${revealed.length}:$stealing',
+            turn: (s, round),
             words: rush
                 ? [
                     switch (s.profile) {

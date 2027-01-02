@@ -21,10 +21,16 @@ class JudgePanel extends StatefulWidget {
     this.previous,
     this.onWord,
     this.compact = false,
+    this.turn,
   });
 
   static bool get awaitingPermission =>
       _JudgePanelState._owner?._checkingPermission ?? false;
+
+  /// Forgets a microphone that was opened for any other turn.
+  static void enterTurn(Object? turn) {
+    if (_JudgePanelState._openTurn != turn) _JudgePanelState._openTurn = null;
+  }
 
   final bool compact;
   final String card;
@@ -36,6 +42,10 @@ class JudgePanel extends StatefulWidget {
   final Set<String>? previous;
   final ValueChanged<String>? onWord;
 
+  /// The turn this card belongs to. Opening the microphone once covers every
+  /// card of the same turn.
+  final Object? turn;
+
   @override
   State<JudgePanel> createState() => _JudgePanelState();
 }
@@ -46,6 +56,10 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
   static Future<bool>? _teardown;
   static String? _stoppingId;
   static _JudgePanelState? _owner;
+
+  /// The turn whose microphone was opened. It records only while a card is in
+  /// play, never while the judge reads a question or an answer aloud.
+  static Object? _openTurn;
   static final _letter = RegExp(r'\p{L}', unicode: true);
 
   _MicState _mic = _MicState.idle;
@@ -83,6 +97,16 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    JudgePanel.enterTurn(widget.turn);
+    _reopen();
+  }
+
+  /// A new session per card, so late text cannot match the next card.
+  void _reopen() {
+    if (_openTurn == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _openTurn != null && _openTurn == widget.turn) _start();
+    });
   }
 
   static Future<dynamic> _onNativeCall(MethodCall call) async {
@@ -198,6 +222,7 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
     _owner?._stop();
     final id = 'judge-${++_sequence}';
     _id = id;
+    _openTurn = widget.turn;
     _owner = this;
     _channel.setMethodCallHandler(_onNativeCall);
     setState(() {
@@ -278,6 +303,7 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
   }) {
     final id = _id;
     _id = null;
+    if (unavailable) _openTurn = null;
     _checkingPermission = false;
     _visible?.complete();
     _visible = null;
@@ -297,9 +323,15 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
     }
   }
 
+  void _close() {
+    _openTurn = null;
+    _stop();
+  }
+
   @override
   void didUpdateWidget(covariant JudgePanel oldWidget) {
     super.didUpdateWidget(oldWidget);
+    JudgePanel.enterTurn(widget.turn);
     if (oldWidget.card != widget.card || oldWidget.game != widget.game) {
       _match = null;
       _speechDetected = false;
@@ -308,6 +340,7 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
       _previousExamples.clear();
       _activeExamples = {};
       _stop();
+      _reopen();
       return;
     }
     final id = _id;
@@ -428,7 +461,7 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
                 IconButton.filledTonal(
                   tooltip: label,
                   onPressed: listening
-                      ? _stop
+                      ? _close
                       : widget.seconds > 0
                       ? _start
                       : null,
@@ -462,7 +495,7 @@ class _JudgePanelState extends State<JudgePanel> with WidgetsBindingObserver {
                       : 'Το μικρόφωνο ακούει',
                 ),
                 TextButton(
-                  onPressed: _stop,
+                  onPressed: _close,
                   child: const Text('Διακοπή μικροφώνου'),
                 ),
               ] else

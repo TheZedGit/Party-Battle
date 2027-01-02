@@ -485,6 +485,7 @@ class _Actions extends State<ActionGame> with RoundClock<ActionGame> {
                 game: s.game,
                 compact: true,
                 card: '$turn:$draw:$rebound',
+                turn: (s, turn),
                 words: judgeWords,
                 seconds: seconds,
               )

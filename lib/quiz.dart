@@ -458,6 +458,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
             ? JudgePanel(
                 game: s.game,
                 card: '$index:$fastest',
+                turn: (s, buzzer ? null : turn),
                 words: judgeWords,
                 seconds: seconds,
               )

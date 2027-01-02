@@ -103,7 +103,14 @@ void main() {
         await t.tap(find.text('Σωστό'));
         await t.pump();
         expect(game.points, 2);
-        expect(calls.last.method, 'stop');
+        if (i == 0) {
+          // The next card of the same turn listens in a session of its own.
+          await t.pump();
+          expect(calls.map((c) => c.method), ['start', 'stop', 'start']);
+          expect(calls.last.arguments['id'], isNot(calls[0].arguments['id']));
+        } else {
+          expect(calls.last.method, 'stop', reason: 'closed until pressed');
+        }
         for (int j = 0; j < 3; j++) {
           await t.tap(find.text(j < 2 ? 'Πάσο' : 'Πάσο −3″'));
           await t.pump();
