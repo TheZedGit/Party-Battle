@@ -3,14 +3,14 @@ name: Verify Party Battle Android upgrade
 on:
   workflow_dispatch:
     inputs:
-      older_run_number:
-        description: Run number of the installed Android release
+      older_release:
+        description: Tag of the installed release, such as android-79
         required: true
-        type: number
-      newer_run_number:
-        description: Run number of the Android release to upgrade to
+        type: string
+      newer_release:
+        description: Tag of the release to upgrade to, such as v0.5.0
         required: true
-        type: number
+        type: string
 
 permissions:
   contents: read
@@ -23,8 +23,8 @@ jobs:
       run:
         shell: bash
     env:
-      OLDER: ${{ inputs.older_run_number }}
-      NEWER: ${{ inputs.newer_run_number }}
+      OLDER_TAG: ${{ inputs.older_release }}
+      NEWER_TAG: ${{ inputs.newer_release }}
       APP_ID: gr.partybattle.app
     steps:
       - name: Download release APKs
@@ -33,18 +33,18 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          for number in "$OLDER" "$NEWER"; do
-            if [[ ! "$number" =~ ^[1-9][0-9]{0,9}$ ]] || (( number > 2100000000 )); then
-              echo 'Run numbers must be positive integers at most 2100000000.' >&2
+          for tag in "$OLDER_TAG" "$NEWER_TAG"; do
+            if [[ ! "$tag" =~ ^(android-[1-9][0-9]*|v[0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+              echo 'Release tags must look like v0.5.0 or android-79.' >&2
               exit 1
             fi
           done
-          if (( OLDER >= NEWER )); then
-            echo 'The newer run number must exceed the older run number.' >&2
+          if [[ "$OLDER_TAG" == "$NEWER_TAG" ]]; then
+            echo 'The two releases must differ.' >&2
             exit 1
           fi
-          gh release download "android-$OLDER" --repo "$GH_REPO" --pattern Party-Battle.apk --output "$RUNNER_TEMP/older.apk"
-          gh release download "android-$NEWER" --repo "$GH_REPO" --pattern Party-Battle.apk --output "$RUNNER_TEMP/newer.apk"
+          gh release download "$OLDER_TAG" --repo "$GH_REPO" --pattern Party-Battle.apk --output "$RUNNER_TEMP/older.apk"
+          gh release download "$NEWER_TAG" --repo "$GH_REPO" --pattern Party-Battle.apk --output "$RUNNER_TEMP/newer.apk"
 
       - name: Verify APK provenance and metadata
         env:
@@ -57,7 +57,7 @@ jobs:
             exit 1
           fi
           verify_apk() {
-            local apk="$1" expected_version="$2" certificates count signer manifest
+            local apk="$1" certificates count signer manifest
             certificates=$(apksigner verify --print-certs-pem "$apk")
             if ! count=$(grep -cx -- '-----BEGIN CERTIFICATE-----' <<<"$certificates") || [[ "$count" != 1 ]]; then
               echo "Expected exactly one signing certificate for $apk." >&2
@@ -69,13 +69,21 @@ jobs:
               exit 1
             fi
             manifest=$(aapt2 dump badging "$apk" | sed -n '/^package: /p')
-            if [[ "$manifest" != "package: name='$APP_ID' versionCode='$expected_version' "* ]]; then
+            if [[ ! "$manifest" =~ ^package:\ name=\'"$APP_ID"\'\ versionCode=\'([1-9][0-9]*)\'\  ]]; then
               echo "Unexpected package or version code for $apk: $manifest" >&2
               exit 1
             fi
+            version_code=${BASH_REMATCH[1]}
           }
-          verify_apk "$RUNNER_TEMP/older.apk" "$OLDER"
-          verify_apk "$RUNNER_TEMP/newer.apk" "$NEWER"
+          verify_apk "$RUNNER_TEMP/older.apk"
+          older=$version_code
+          verify_apk "$RUNNER_TEMP/newer.apk"
+          newer=$version_code
+          if (( older >= newer )); then
+            echo "The newer version code must exceed $older, got $newer." >&2
+            exit 1
+          fi
+          printf 'OLDER=%s\nNEWER=%s\n' "$older" "$newer" >> "$GITHUB_ENV"
 
       - name: Boot the Android 35 emulator
         timeout-minutes: 15
