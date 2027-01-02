@@ -301,3 +301,16 @@ test('same-game targets, actions and prompts cannot be repeated with punctuation
     second[field] = original
   }
 })
+test('a knowledge question never says an answer the judge accepts', () => {
+  const words = (s) =>
+    ` ${s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/ς/g, 'σ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `
+  const { cards } = JSON.parse(readFileSync(new URL('../content/el/quiz.json', import.meta.url)))
+  const knowledge = cards.filter((card) => card.pattern === 'knowledge')
+  assert(knowledge.length > 0)
+  const said = knowledge.flatMap((card) =>
+    [card.answer, ...card.aliases]
+      .filter((answer) => words(card.prompt).includes(words(answer)))
+      .map((answer) => `${answer}: ${card.prompt}`),
+  )
+  assert.deepEqual(said, [])
+})

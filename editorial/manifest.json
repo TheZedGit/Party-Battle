@@ -14,7 +14,7 @@
     "editorial/actions.json": "66782736969ce3872451515510ac56283e4296c9ea53cd49ce69b8561692688f",
     "editorial/rush.json": "5c900c90e9d14b59da32836cde1232763ec15ce9ae906d916b6025e3471439d7",
     "tool/numeric.mjs": "68ef3da7b3224a4ee868aa83c36446c75f6de8a8b4c652e6524c8c580f857f27",
-    "editorial/knowledge.txt": "8f621b65c116a4da0bea9ae89fda873fde86e4d0a90d358a324b3a13ecac0507",
+    "editorial/knowledge.txt": "ed565e67f17c4913f8adc82dc0d9a691a4f8dfe76c60a27d0d55752c2b69bf76",
     "editorial/survey.json": "4e0c98aa962ea41212d73b59f02b4035fef8849c12ab6d8e1f6ec2b874d1496a",
     "editorial/survey-intake.json": "e7204509aa38c0d37df92f21f4d452ba12613f9dfb22b3b7e9e3ff58b47ad5bd"
   },
@@ -43,7 +43,7 @@
     "content/el/quiz.json": {
       "rows": 3897,
       "keys": 1299,
-      "sha256": "d0b0df118498e46a3300b14ffd063ad1f207bee09b2fe0decb39bb63420d578e"
+      "sha256": "bff382df8f20d4e07769db071de1f5e9f4c630895c5e5d5bfea8d54e61454fb0"
     },
     "content/el/rank.json": {
       "rows": 294,
