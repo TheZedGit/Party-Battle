@@ -59,6 +59,24 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
   /// After a pass or a timeout the answer is still to be read aloud.
   static const _lockSeconds = 3;
   bool locking = false;
+  bool _covered = false;
+
+  /// A sheet over the game hides the way back. The time starts again after it.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final covered = ModalRoute.isCurrentOf(context) == false;
+    if (covered == _covered) return;
+    _covered = covered;
+    if (!locking) return;
+    if (covered) {
+      stopClock();
+      seconds = _lockSeconds;
+    } else {
+      startClock(_lockSeconds, lock);
+    }
+  }
+
   String get acceptedAnswer =>
       [card['answer'], ...?card['aliases'] as List?].join(' / ');
   bool get buzzer => sharedAttempt(s.game, attempt);
@@ -172,7 +190,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
     judge(false, skipped: true);
   }
 
-  void judge(bool correct, {bool skipped = false}) {
+  void judge(bool correct, {bool skipped = false, bool remote = false}) {
     if (phase != _Step.judge) return;
     if (!skipped && initialDecision == null) {
       playCue(context, correct ? GameCue.correct : GameCue.wrong);
@@ -184,8 +202,12 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
       success = correct;
       phase = _Step.review;
     });
-    // A screen reader needs longer than that to reach the way back.
-    if (skipped || changed || MediaQuery.accessibleNavigationOf(context)) {
+    // A screen reader needs longer than that to reach the way back, and a
+    // judge on another phone may have one that this phone does not know of.
+    if (skipped ||
+        remote ||
+        changed ||
+        MediaQuery.accessibleNavigationOf(context)) {
       return;
     }
     locking = true;
@@ -425,6 +447,8 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
       player: active != null && !buzzer ? player : null,
       seconds: switch (phase) {
         _Step.countdown || _Step.buzz || _Step.answer => seconds,
+        // Connected phones show it, and drop a tap that comes too late.
+        _Step.review when locking => seconds,
         _ => null,
       },
       prompt: buzzer && (buzzing || answering || judging || reviewing)
@@ -471,28 +495,24 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
         if (reading) 'Χρόνος 10″': answer,
         if (answering && !rank) 'Πάσο': pass,
         if (judging) ...{
-          'Σωστό': () => judge(true),
-          'Λάθος': () => judge(false),
+          'Σωστό': () => judge(true, remote: true),
+          'Λάθος': () => judge(false, remote: true),
         },
         if (reviewing && !rank && !expired) 'Αλλαγή απόφασης': reconsider,
         if (reviewing && canLock) 'Κλείδωμα': lock,
       },
-      child: LateTapGuard(
-        phase: phase.name,
-        seconds: locking ? seconds : null,
-        child: buildBoard(
-          judgeWords != null &&
-                  (buzzer ? lan.hostJudgeAllowed : lan.localJudgeAllowed)
-              ? JudgePanel(
-                  game: s.game,
-                  card: '$index:$fastest',
-                  turn: (s, buzzer ? 'buzzer $index' : turn),
-                  words: judgeWords,
-                  seconds: seconds,
-                )
-              : null,
-          paused,
-        ),
+      child: buildBoard(
+        judgeWords != null &&
+                (buzzer ? lan.hostJudgeAllowed : lan.localJudgeAllowed)
+            ? JudgePanel(
+                game: s.game,
+                card: '$index:$fastest',
+                turn: (s, buzzer ? 'buzzer $index' : turn),
+                words: judgeWords,
+                seconds: seconds,
+              )
+            : null,
+        paused,
       ),
     );
   }

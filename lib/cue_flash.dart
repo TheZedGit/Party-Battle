@@ -28,6 +28,8 @@ class _CueFlashState extends State<CueFlash>
       )..addStatusListener((status) {
         if (status.isCompleted) setState(() => _correct = null);
       });
+  late final _curve = CurvedAnimation(parent: _fade, curve: Curves.easeInCubic);
+  late final _opacity = ReverseAnimation(_curve);
   bool? _correct;
 
   void _show(bool correct) {
@@ -37,6 +39,7 @@ class _CueFlashState extends State<CueFlash>
 
   @override
   void dispose() {
+    _curve.dispose();
     _fade.dispose();
     super.dispose();
   }
@@ -50,12 +53,7 @@ class _CueFlashState extends State<CueFlash>
         IgnorePointer(
           child: ExcludeSemantics(
             child: RepaintBoundary(
-              child: FadeTransition(
-                opacity: ReverseAnimation(
-                  CurvedAnimation(parent: _fade, curve: Curves.easeInCubic),
-                ),
-                child: _edge(correct),
-              ),
+              child: FadeTransition(opacity: _opacity, child: _edge(correct)),
             ),
           ),
         ),

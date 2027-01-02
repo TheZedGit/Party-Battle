@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:party_battle/actions.dart';
 import 'package:party_battle/cue_flash.dart';
+import 'package:party_battle/lan/bridge.dart';
 import 'package:party_battle/quiz.dart';
 import 'package:party_battle/round_ui.dart';
 
@@ -130,6 +131,53 @@ void main() {
     await t.pumpWidget(app(QuizGame(session: s)));
     await wait(t, 3);
     expect(s.exposed, hasLength(2));
+  });
+
+  testWidgets('a judge on another phone locks by hand', (t) async {
+    final s = await quiz(t);
+    LanFrame frame() => t.widget<LanFrame>(find.byType(LanFrame));
+    await words.tap(t, 'Απάντησαν');
+    frame().judgeActions['Σωστό']!();
+    await t.pump();
+    expect(frame().seconds, isNull);
+    await wait(t, 10);
+    expect(s.exposed, hasLength(1));
+    frame().judgeActions['Κλείδωμα']!();
+    await t.pump();
+    expect(s.exposed, hasLength(2));
+  });
+
+  testWidgets('connected phones see the countdown of the lock', (t) async {
+    await quiz(t);
+    LanFrame frame() => t.widget<LanFrame>(find.byType(LanFrame));
+    await words.tap(t, 'Απάντησαν');
+    await words.tap(t, 'Σωστό');
+    expect(frame().seconds, 3);
+    await wait(t, 2);
+    // Their guard drops late taps once a clock at one second disappears.
+    expect((frame().phase, frame().seconds), ('review', 1));
+    await wait(t, 1);
+    expect((frame().phase, frame().seconds), ('read', null));
+  });
+
+  testWidgets('a sheet over the game holds the decision', (t) async {
+    final s = await quiz(t);
+    await words.tap(t, 'Απάντησαν');
+    await words.tap(t, 'Σωστό');
+    await wait(t, 2);
+    final context = t.element(find.byType(QuizGame));
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (_) => const Text('Συσκευές'),
+    );
+    await t.pumpAndSettle();
+    await wait(t, 10);
+    expect(s.exposed, hasLength(1));
+    Navigator.pop(context);
+    await t.pumpAndSettle();
+    await words.tap(t, 'Αλλαγή απόφασης');
+    await wait(t, 10);
+    expect(s.exposed, hasLength(1));
   });
 
   testWidgets('Head Guess flashes without holding the next card', (t) async {
