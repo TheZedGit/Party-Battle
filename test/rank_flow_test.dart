@@ -131,6 +131,11 @@ void main() {
     }
     await _tap(t, 'Υποβολή');
     expect(find.text('Χωρίς πόντο'), findsOneWidget);
+    // The verdict comes before the list, so six options never push it away.
+    expect(
+      t.getBottomLeft(find.text('Χωρίς πόντο')).dy,
+      lessThanOrEqualTo(t.getTopLeft(find.text('Σωστή σειρά')).dy),
+    );
     expect(find.text('Πηγή: Wikidata'), findsOneWidget);
     for (final height in _heights.values) {
       expect(find.text('ύψος $height μ.'), findsOneWidget);

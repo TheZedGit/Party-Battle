@@ -471,6 +471,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
     if (phase == _Step.countdown)
       return RoundTimer(seconds: seconds, showSecondsMark: false);
     if (phase == _Step.done) return const SizedBox.shrink();
+    final verdict = heading(success ? 'Σωστά!  +$points' : 'Χωρίς πόντο');
     final content = <Widget>[
       if (phase != _Step.buzz && !(rank && phase == _Step.answer))
         hint('${s.teams[0]}  ${scores[0]}   •   ${scores[1]}  ${s.teams[1]}'),
@@ -534,6 +535,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
         if (expired) hint('Έληξε ο χρόνος'),
         if (rank) ...[
           hint(card['criterion']),
+          verdict,
           heading('Σωστή σειρά'),
           BoardEnd(top, top: true),
           for (int i = 0; i < solution.length; i++) BoardAnswer(answerItem(i)),
@@ -556,7 +558,7 @@ class _QuizGameState extends State<QuizGame> with RoundClock<QuizGame> {
             child: const Text('Λάθος'),
           ),
         ] else ...[
-          heading(success ? 'Σωστά!  +$points' : 'Χωρίς πόντο'),
+          if (!rank) verdict,
           if (!rank && !expired)
             TextButton(
               onPressed: () => accept(() => phase = _Step.judge),
