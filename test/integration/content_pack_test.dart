@@ -19,13 +19,13 @@ void main() {
           final numeric = patterns.where((p) => p != 'knowledge').toList();
           var knowledgeRemaining = patterns.length - numeric.length;
           var numericRemaining = numeric.length;
-          expect(knowledgeRemaining, greaterThan(1));
+          expect(knowledgeRemaining, greaterThan(4));
           expect(numericRemaining, greaterThan(1));
           for (final (index, pattern) in patterns.indexed) {
             if (knowledgeRemaining > 0 && numericRemaining > 0) {
               expect(
                 pattern == 'knowledge',
-                index % 3 != 2,
+                index % 5 != 4,
                 reason: '$profile $level',
               );
             }

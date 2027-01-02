@@ -53,8 +53,7 @@ void main() {
     () async {
       final bank = await Catalog.load(
         bundle: _QuizBundle([
-          _quizCard('k1', 'Easy', 'knowledge'),
-          _quizCard('k2', 'Easy', 'knowledge'),
+          for (var i = 0; i < 5; i++) _quizCard('k$i', 'Easy', 'knowledge'),
           _quizCard('m1', 'Medium', 'knowledge'),
           _quizCard('m2', 'Medium', 'knowledge'),
           _quizCard('m3', 'Medium', 'knowledge'),
@@ -75,16 +74,18 @@ void main() {
       ];
 
       final easy = patterns('Easy');
-      expect(easy[0], 'knowledge');
-      expect(easy[1], 'knowledge');
+      // One sum after every four knowledge questions.
+      expect(easy.take(4), everyElement('knowledge'));
+      expect(easy[4], isNot('knowledge'));
+      expect(easy[5], 'knowledge');
       final numeric = easy.where((pattern) => pattern != 'knowledge').toList();
       expect(numeric.take(3), unorderedEquals(['add', 'divide', 'multiply']));
       expect(numeric.skip(3), unorderedEquals(['add', 'divide', 'multiply']));
       expect(patterns('Medium'), [
         'knowledge',
         'knowledge',
-        'add',
         'knowledge',
+        'add',
       ]);
       expect(patterns('Hard').take(2), unorderedEquals(['add', 'divide']));
       expect(patterns('Hard').last, 'add');
@@ -192,7 +193,7 @@ void main() {
     final bank = await Catalog.load();
     for (final p in ['Casual', 'Standard', 'Competitive']) {
       for (final entry in {
-        'Rapid Quiz': 239,
+        'Rapid Quiz': 512,
         'Rank It': 36,
         'Head Guess': {'Casual': 56, 'Standard': 58, 'Competitive': 57}[p]!,
         'Ten Seconds': 50,
